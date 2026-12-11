@@ -1,6 +1,6 @@
 # Off the Clock
 
-**Beta, in development, early access.** Five small, thinky browser games, served at **https://games.productadvisory.co** with GitHub Pages.
+**Beta, in development, early access.** Six small, thinky browser games, served at **https://games.productadvisory.co** with GitHub Pages.
 
 | Game | What it is | Link |
 | --- | --- | --- |
@@ -8,6 +8,7 @@
 | Strata | Drop sliding slabs to build a tower; overhang is trimmed. | `/#strata` |
 | Stackwise | Falling blocks in three colors; a one-color row scores triple. | `/#stack` |
 | Bloom | One tap a round starts a chain reaction of blooms. | `/#bloom` |
+| Roadmap | Fit the most valuable features into five sprints; same backlog for everyone each day. | `/#roadmap` |
 | Daily Flip | One shared lights-off puzzle a day. | `/#flip` |
 
 The whole site is one file, `index.html`: plain HTML, CSS and JavaScript, with no build step and no dependencies
