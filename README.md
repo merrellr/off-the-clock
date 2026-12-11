@@ -1,6 +1,6 @@
 # Off the Clock
 
-Five small, thinky browser games, served at **https://games.productadvisory.co** with GitHub Pages.
+**Beta, in development, early access.** Five small, thinky browser games, served at **https://games.productadvisory.co** with GitHub Pages.
 
 | Game | What it is | Link |
 | --- | --- | --- |
