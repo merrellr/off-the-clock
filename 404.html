@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Off the Clock</title>
+<link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
+<!-- Any unknown address goes to the games. A game name in the path (/bloom, /merge) opens that game. -->
+<script>
+  (function(){ var g = location.pathname.replace(/^\/+|\/+$/g, "").toLowerCase(); var ok = ["merge","strata","stack","bloom","flip"]; location.replace("/" + (ok.indexOf(g) > -1 ? "#" + g : "")); })();
+</script>
+</head>
+<body><p><a href="/">Go to Off the Clock</a></p></body>
+</html>
