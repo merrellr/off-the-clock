@@ -20,6 +20,11 @@
 <link rel="icon" href="/images/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/images/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Off the Clock">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f5f2ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141513" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -138,6 +143,25 @@ h1 em{color:var(--accent)}
 main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
 .stage{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0}
 .hud{width:100%;max-width:400px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.hud .hscore{margin-left:auto}
+.iconbtn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;flex:none;align-self:center;touch-action:manipulation;padding:0}
+.iconbtn:hover{border-color:var(--muted)}
+.iconbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.iconbtn .i-out,.full .iconbtn .i-in{display:none}
+.full .iconbtn .i-out{display:inline}
+/* Full screen: the playfield fills the screen, sized to fit, around the notch and home bar */
+body.full{overflow:hidden;overscroll-behavior:none}
+body.full .stage{position:fixed;inset:0;z-index:40;border:0;border-radius:0;background:var(--bg);justify-content:flex-start;gap:10px;overflow:auto;-webkit-overflow-scrolling:touch;
+  padding:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+body.full .hud,body.full .screen,body.full .ctl,body.full .pad,body.full .flip{max-width:var(--fitw,400px)}
+body.full .stage:has(.flip.rm) .hud,body.full .stage:has(.flip.rm) .screen{max-width:var(--fitw,560px)}
+body.full .hud .name{font-size:clamp(24px,3.4vw,38px)}
+body.full .hud .score{font-size:clamp(22px,3vw,32px)}
+body.full .ctl .btn{min-height:clamp(36px,4.5vw,46px);font-size:clamp(13px,1.6vw,15px);padding-inline:clamp(14px,2vw,20px)}
+/* centered when it fits, and scrolls from the top when it doesn't */
+body.full .stage>.hud{margin-top:auto;flex:none}
+body.full .stage::after{content:"";flex:none;margin-top:auto}
+button,a,.cell,.rmcell,.rmcard{touch-action:manipulation}
 .hud .name{font-family:var(--display);font-size:28px;line-height:1;margin:0;font-weight:400}
 .hud .score{font-family:var(--mono);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
 .hud small{display:block;font-family:var(--body);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:right}
@@ -269,7 +293,7 @@ label.fld .row{gap:8px}
 .err{color:var(--danger);font-size:13px;margin:0;min-height:1em}
 .dlg .err:empty{display:none}
 canvas#card{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;z-index:20;max-width:calc(100vw - 32px);text-align:center}
+.toast{z-index:60;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;max-width:calc(100vw - 32px);text-align:center}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 footer{color:var(--muted);font-size:12.5px;text-align:center}
 footer a{color:inherit}
@@ -301,7 +325,8 @@ footer a{color:inherit}
     <section class="stage" id="stage" aria-labelledby="gname" tabindex="-1">
       <div class="hud">
         <h2 class="name" id="gname">Merge Jar</h2>
-        <div><small id="slabel">Score</small><div class="score" id="score" aria-live="off">0</div></div>
+        <div class="hscore"><small id="slabel">Score</small><div class="score" id="score" aria-live="off">0</div></div>
+        <button type="button" class="iconbtn" id="fsBtn" aria-pressed="false" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="i-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
       </div>
       <div class="screen" id="screen">
         <canvas id="cv" width="360" height="540" role="img" aria-label="Game board"></canvas>
@@ -473,11 +498,21 @@ const Sound = {
     this.noiseBuf = buf;
     return c;
   },
-  // first tap or key on the page: browsers only allow sound after one
+  // A tap or key press lets the page make sound. iPhone and iPad only count a finished tap (touchend or click),
+  // so this runs on all of them, and keeps trying until the audio is really running.
   unlock(){
-    if (!this.ensure()) return;
-    if (!this.welcomed){ this.welcomed = true; this.play("welcome"); }
-    if (this.music !== "off") this.startMusic();
+    // play through the ring/silent switch, like a game or video would (Safari 17 and later)
+    try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch(e){}
+    const c = this.ensure(); if (!c) return;
+    if (!this.primed){   // older iOS: a silent sound started inside the tap finishes the unlock
+      try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); this.primed = true; } catch(e){}
+    }
+    const go = () => {
+      if (c.state !== "running") return;
+      if (!this.welcomed){ this.welcomed = true; this.play("welcome"); }
+      if (this.music !== "off") this.startMusic();
+    };
+    if (c.state === "running") go(); else c.resume().then(go).catch(() => {});
   },
   setVol(v){ this.vol = v; LS.set("otc-vol", v); if (this.out) this.out.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05); },
   setFx(on){ this.fx = on; LS.set("otc-fx", on); },
@@ -562,7 +597,7 @@ const Sound = {
     if (this.music === "light" && s === 0 && bar % 2 === 1) this.tone(mtof(ch[2] + 24), 0.6, {type:"triangle", vol:0.06, at, bus:B});
   }
 };
-["pointerdown", "keydown"].forEach(ev => window.addEventListener(ev, () => Sound.unlock(), {capture:true, passive:true}));
+["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(ev => window.addEventListener(ev, () => { if (!Sound.ctx || Sound.ctx.state !== "running" || !Sound.welcomed) Sound.unlock(); }, {capture:true, passive:true}));
 document.addEventListener("visibilitychange", () => { if (!Sound.ctx) return; if (document.hidden) Sound.ctx.suspend().catch(() => {}); else Sound.ctx.resume().catch(() => {}); });
 // a soft click for buttons around the page (the games make their own sounds)
 document.addEventListener("click", e => { if (e.target.closest(".btn, .pick, .tabs button, .linkbtn, .seg button")) Sound.play("tick"); });
@@ -940,7 +975,8 @@ const cv = $("#cv"), ctx = cv.getContext("2d");
 let VW = 360, VH = 540;
 function sizeCanvas(w, h){
   VW = w; VH = h;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  // enough pixels for the size it is shown at (bigger in full screen), so it stays sharp
+  const shown = cv.clientWidth || w, dpr = Math.min(3, (window.devicePixelRatio || 1) * Math.max(1, shown / w));
   cv.width = w * dpr; cv.height = h * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
@@ -1757,7 +1793,7 @@ const glyphs = {
 $("#picker").innerHTML = GAMES.map(g => `<button type="button" class="pick" data-id="${g.id}" aria-pressed="false">${glyphs[g.id]}<span class="txt"><b>${g.name}</b><span data-tag>${g.tag}</span></span></button>`).join("");
 function refreshPicks(){ GAMES.forEach(g => { const b = LS.get("otc-best-" + g.id, 0), el = $(`.pick[data-id="${g.id}"] [data-tag]`); el.textContent = b ? "Your best: " + fmt(b) : g.tag; el.title = g.tag; }); }
 refreshPicks();
-$("#picker").addEventListener("click", e => { const b = e.target.closest(".pick"); if (b && (!current || b.dataset.id !== current.id || !session)) select(b.dataset.id, true); });
+$("#picker").addEventListener("click", e => { const b = e.target.closest(".pick"); if (b && (!current || b.dataset.id !== current.id || !session)){ if (GAMES.some(g => g.id === b.dataset.id && g.dom)) autoFull(); select(b.dataset.id, true); } });
 
 function renderSideExtra(){ if (!current) return; if (session && current.refresh) current.refresh(); else $("#extra").innerHTML = current.extra(); }
 
@@ -1793,6 +1829,7 @@ function select(id, user){
     idleDraw();
   }
   refreshBoard();
+  Full.fit();
 }
 
 function play(saved){
@@ -1812,7 +1849,8 @@ function play(saved){
   if (saved){ if (!g.dom) session.pause(true); toast(g.dom ? "Picked up where you left off" : "Picked up where you left off. Press Resume when you're ready."); }
   session.autosave = setInterval(() => saveNow(false), 4000);
   // bring the playfield into view on small screens, and keep keys from scrolling the page
-  if (!g.dom){ const r = $("#screen").getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) $("#screen").scrollIntoView({block:"center", behavior: reduceMotion ? "auto" : "smooth"}); }
+  Full.fit();
+  if (!g.dom && !Full.on){ const r = $("#screen").getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) $("#screen").scrollIntoView({block:"center", behavior: reduceMotion ? "auto" : "smooth"}); }
 }
 // a snapshot of the game in progress: every few seconds on this device, and to your account when you pause, switch away or leave
 function saveNow(push){
@@ -1848,16 +1886,56 @@ $("#mapSeg").addEventListener("keydown", e => {
   const list = MAPS[current.id], i = list.indexOf(mapOf(current.id)), j = clamp(i + (e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1), 0, list.length - 1);
   LS.set("otc-map-" + current.id, list[j]); renderDiff(); $(`#mapSeg button[data-m="${list[j]}"]`).focus(); Sound.play("tick");
 });
+/* ---------- full screen: the game fills the phone or tablet ---------- */
+const coarse = matchMedia("(pointer: coarse)").matches, smallScreen = () => Math.min(screen.width, screen.height) < 600;
+const Full = {
+  on:false, api:false,
+  toggle(v = !this.on, remember = true){
+    if (v === this.on) return;
+    this.on = v; if (remember) LS.set("otc-full", v);
+    document.body.classList.toggle("full", v);
+    const b = $("#fsBtn"); b.setAttribute("aria-pressed", v ? "true" : "false"); b.setAttribute("aria-label", v ? "Exit full screen" : "Full screen"); b.title = b.getAttribute("aria-label");
+    const el = document.documentElement, fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    if (v){
+      // the browser's own full screen where it has one (iPad, Android, computers); iPhone uses the page itself
+      const rq = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (rq && !fsEl()){ try { const r = rq.call(el, {navigationUI:"hide"}); this.api = true; if (r && r.catch) r.catch(() => { this.api = false; }); } catch(e){ this.api = false; } }
+    } else if (fsEl()){ const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const r = ex && ex.call(document); if (r && r.catch) r.catch(() => {}); } catch(e){} this.api = false; }
+    say(v ? "Full screen" : "Full screen off");
+    requestAnimationFrame(() => this.fit());
+  },
+  // the biggest playfield that fits on screen with the score above and the buttons below
+  fit(){
+    const st = $("#stage");
+    if (!this.on || !current){ st.style.removeProperty("--fitw"); if (current && current.canvas) refit(); return; }
+    const cs = getComputedStyle(st), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const shown = [...st.children].filter(el => el.id !== "screen" && el.offsetParent !== null && el.offsetHeight > 0);
+    const other = shown.reduce((a, el) => a + el.offsetHeight, 0) + 10*shown.length;
+    const availW = st.clientWidth - padX, availH = innerHeight - padY - other;
+    let w = current.dom ? Math.min(availW, current.id === "roadmap" ? 720 : 520) : Math.min(availW, availH * current.canvas[0] / current.canvas[1]);
+    st.style.setProperty("--fitw", Math.max(240, Math.floor(w)) + "px");
+    if (current.canvas) refit();
+  }
+};
+// after the playfield changes size, give the canvas the pixels for it and redraw anything idle
+const refit = () => { if (!current || !current.canvas) return; requestAnimationFrame(() => { sizeCanvas(...current.canvas); if (idleDraw) idleDraw(); }); };
+$("#fsBtn").addEventListener("click", () => Full.toggle());
+["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => { if (Full.on && Full.api && !(document.fullscreenElement || document.webkitFullscreenElement)) Full.toggle(false); }));
+let fitT = 0;
+window.addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(() => Full.fit(), 80); });
+// On a phone, a game opens full screen unless the player has turned that off
+const autoFull = () => { if (coarse && smallScreen() && LS.get("otc-full", true)) Full.toggle(true, false); };
 const resumeOrStart = () => { const sv = current && Saves.get(current.id); play(sv || undefined); };
 // the first time someone starts a game, show its tutorial first; they can skip straight to playing
-$("#startBtn").addEventListener("click", () => { if (current && !LS.get("otc-learned-" + current.id, 0) && $("#startBtn").textContent === "Start") Learn.open(current, play); else resumeOrStart(); });
-$("#newBtn").addEventListener("click", () => { if (current){ Saves.clear(current.id); play(); } });
+$("#startBtn").addEventListener("click", () => { autoFull(); if (current && !LS.get("otc-learned-" + current.id, 0) && $("#startBtn").textContent === "Start") Learn.open(current, play); else resumeOrStart(); });
+$("#newBtn").addEventListener("click", () => { if (current){ autoFull(); Saves.clear(current.id); play(); } });
 $("#pauseBtn").addEventListener("click", () => { if (session) session.pause(!session.paused); });
 $("#restartBtn").addEventListener("click", () => { if (!current) return; if (session) session.discard = true; Saves.clear(current.id); play(); });
 window.addEventListener("keydown", e => {
   if (typing(e) || modal() || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "Escape" && Full.on && !Full.api){ Full.toggle(false); }
   if ((e.key === "p" || e.key === "P" || e.key === "Escape") && session && !current.dom){ e.preventDefault(); session.pause(e.key === "Escape" ? true : !session.paused); }
-  else if ((e.key === "Enter" || e.key === " ") && !$("#intro").hidden && document.activeElement === document.body){ e.preventDefault(); resumeOrStart(); }
+  else if ((e.key === "Enter" || e.key === " ") && !$("#intro").hidden && document.activeElement === document.body){ e.preventDefault(); autoFull(); resumeOrStart(); }
 });
 // Pause when the player looks away: another tab, another window, or the phone locks.
 document.addEventListener("visibilitychange", () => { if (!document.hidden || !session) return; if (current.dom) saveNow(true); else session.pause(true); });
