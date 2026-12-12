@@ -60,6 +60,21 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
 .themebtn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 12px;font:600 12.5px var(--body);cursor:pointer}
 .themebtn:hover{color:var(--ink);border-color:var(--muted)}
 .topbtns{display:flex;gap:8px}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font:600 12px var(--body)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.fld{display:flex;flex-direction:column;gap:6px;font:600 14px var(--body)}
+.fld input{font:500 16px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.fld input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.fld small{font:500 12.5px var(--body);color:var(--muted)}
+.chk.small{font:500 13.5px var(--body);align-items:flex-start}
+.chk.small input{margin-top:1px;flex:none}
+.dlg .ok{margin:0;color:var(--accent);font:600 14px var(--body)}
+.dlg .ok:empty{display:none}
+.dlg .links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0}
+.dlg .fine{font-size:12px;margin:0}
+#signin [hidden]{display:none}
+#signin a{color:var(--accent);font-weight:600}
+#signin .eyebrow{margin:0}
 .diffbox{display:flex;flex-direction:column;align-items:center;gap:6px}
 .diffbox[hidden]{display:none}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
@@ -350,6 +365,26 @@ footer a{color:inherit}
   </div>
 </dialog>
 
+<dialog id="signin" aria-labelledby="siTitle" aria-describedby="siLede">
+  <form class="dlg" id="siForm" novalidate>
+    <div class="eyebrow">Off the Clock &middot; Product Advisory account</div>
+    <h2 id="siTitle">Sign in</h2>
+    <p class="note" id="siLede"></p>
+    <div data-for="in up"><button type="button" class="btn gbtn" id="siGoogle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10l3.7-2.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Continue with Google</button></div>
+    <div class="or" data-for="in up" aria-hidden="true"><span>or</span></div>
+    <label class="fld" data-for="up">Your name <input id="siName" autocomplete="name" maxlength="80"><small>Private. The leaderboard shows only your nickname.</small></label>
+    <label class="fld" data-for="in up reset">Email <input id="siEmail" type="email" autocomplete="email" inputmode="email" maxlength="200"></label>
+    <label class="fld" data-for="in up">Password <input id="siPw" type="password" autocomplete="current-password" maxlength="200"></label>
+    <label class="fld" data-for="code">6-digit code <input id="siCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></label>
+    <label class="chk small" data-for="up"><input type="checkbox" id="siTerms"> <span>I agree to the <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+    <p class="err" id="siErr" role="alert"></p>
+    <p class="ok" id="siMsg" role="status"></p>
+    <div class="row"><button type="submit" class="btn primary" id="siSubmit">Sign in</button><button type="button" class="btn" id="siCancel">Not now</button></div>
+    <p class="note links" data-for="in"><button type="button" class="linkbtn" data-go="reset">Forgot your password?</button> <span>New here? <button type="button" class="linkbtn" data-go="up">Create an account</button></span></p>
+    <p class="note links" data-for="up reset"><span>Already have an account? <button type="button" class="linkbtn" data-go="in">Sign in</button></span></p>
+    <p class="note fine" data-for="in up">By continuing with Google you agree to the <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>. You can play without an account: your scores stay on this device.</p>
+  </form>
+</dialog>
 <dialog id="sound" aria-labelledby="sndTitle">
   <form method="dialog" class="dlg">
     <h2 id="sndTitle">Sound</h2>
@@ -371,6 +406,7 @@ footer a{color:inherit}
       <div class="meta" id="ovBest"></div>
     </div>
     <p class="saved" id="ovSaved" role="status"></p>
+    <button type="button" class="btn primary" id="ovIn" hidden>Sign in to post this score</button>
     <label class="fld" for="nick">Your name on the boards (up to 12 characters)
       <span class="row" style="flex-wrap:nowrap"><input id="nick" maxlength="12" autocomplete="nickname" placeholder="Anonymous" enterkeyhint="done"><button type="button" class="btn" id="nickBtn">Save name</button></span>
     </label>
@@ -538,6 +574,22 @@ function applyTheme(){
   renderSideExtra(); if (idleDraw) idleDraw();
 }
 $("#themeBtn").addEventListener("click", () => { LS.set("otc-theme", darkNow() ? "light" : "dark"); applyTheme(); });
+/* ---------- sign-in dialog ---------- */
+$("#ovIn").addEventListener("click", () => {
+  const token = pending;
+  SignIn.open(async () => {
+    $("#ovIn").hidden = true;
+    if (pending !== token) return;
+    $("#ovSaved").textContent = "Posting your score…";
+    await new Promise(r => setTimeout(r, 50)); await Cloud.syncing;
+    if (token && token.g) showRanks(token.g.id, token);
+  });
+});
+$("#siForm").addEventListener("submit", e => { e.preventDefault(); SignIn.submit(); });
+$("#siGoogle").addEventListener("click", () => SignIn.google());
+$("#siCancel").addEventListener("click", () => $("#signin").close());
+$("#signin").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b){ SignIn.show(b.dataset.go); ($("#signin").querySelector('[data-for~="' + b.dataset.go + '"] input:not([type=checkbox])') || $("#siSubmit")).focus(); } });
+$("#signin").addEventListener("close", () => { if (SignIn.mfa){ SignIn.mfa.reject(Object.assign(new Error("cancelled"), {code:"auth/user-cancelled"})); SignIn.mfa = null; } $("#siPw").value = ""; $("#siCode").value = ""; });
 /* ---------- sound settings ---------- */
 const MUSIC_OPTS = [["off", "Off"]].concat(Object.keys(STYLES).map(k => [k, STYLES[k].name]));
 $("#musics").innerHTML = MUSIC_OPTS.map(([k, n]) => `<label><input type="radio" name="music" value="${k}"> ${n}</label>`).join("");
@@ -631,44 +683,59 @@ const Saves = {
 };
 const ago = t => { const m = Math.round((Date.now() - t)/60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m/60) + " hr ago" : Math.round(m/1440) + (m < 2880 ? " day ago" : " days ago"); };
 
-/* ---------- online: shared leaderboards and your account (Firebase). Everything above works without it. ---------- */
-// The web config identifies the Firebase project; it is public by design. Security comes from firestore.rules.
-const FB_CONFIG = null;
+/* ---------- online: shared leaderboards and your Product Advisory account (Firebase). Everything above works without it. ---------- */
+// The same Firebase project as assessment.productadvisory.co, so one account works on both. This web config only
+// names the project and is public by design; what anyone can read or write is set by firestore.rules in that project.
+const FB_CONFIG = {
+  apiKey:"AIzaSyAcECtS5c6WeOhKlwRK-LYFE47npbuq_eU", authDomain:"auth.productadvisory.co", projectId:"product-advisory-lms",
+  storageBucket:"product-advisory-lms.firebasestorage.app", messagingSenderId:"1081134406437", appId:"1:1081134406437:web:72e28604d093219e7698cc"
+};
 const FB_URL = "https://www.gstatic.com/firebasejs/10.13.0/";
 const EMU = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has("emulator");
+const OFFLINE = /^(localhost|127\.0\.0\.1|)$/.test(location.hostname) && !EMU;   // a local copy stays off the real project
+// One board per game, period and period key; one row per player on each: gameBoards/{game}_{d|w|a}_{key}/rows/{uid}
+const boardId = (g, p) => `${g}_${PKEY[p]}_${periodKey(p)}`;
 const Cloud = {
-  ok:false, user:null, db:null, auth:null, m:null, ready:null,
-  get configured(){ return !!(FB_CONFIG || EMU); },
-  get google(){ return !!(this.user && this.user.providerData.some(p => p.providerId === "google.com")); },
+  ok:false, user:null, db:null, auth:null, m:null, ready:null, syncing:null,
+  get configured(){ return !OFFLINE; },
+  get signedIn(){ return !!(this.ok && this.user); },
   init(){
     if (this.ready) return this.ready;
     if (!this.configured) return this.ready = Promise.resolve(false);
     return this.ready = (async () => {
       const [appM, authM, fsM] = await Promise.all(["app", "auth", "firestore"].map(n => import(FB_URL + "firebase-" + n + ".js")));
       const m = this.m = {...appM, ...authM, ...fsM};
-      const app = m.initializeApp(EMU ? {apiKey:"demo-key", authDomain:"127.0.0.1", projectId:"demo-otc", appId:"demo"} : FB_CONFIG);
+      const app = m.initializeApp(EMU ? {apiKey:"demo-key", authDomain:"127.0.0.1", projectId:"demo-otc", appId:"demo"} : FB_CONFIG, "off-the-clock");
       this.auth = m.getAuth(app);
       // a local copy, so scores made offline are sent when the connection comes back
       try { this.db = m.initializeFirestore(app, {localCache: m.persistentLocalCache({tabManager: m.persistentMultipleTabManager()})}); }
       catch(e){ this.db = m.getFirestore(app); }
       if (EMU){ m.connectAuthEmulator(this.auth, "http://127.0.0.1:9099", {disableWarnings:true}); m.connectFirestoreEmulator(this.db, "127.0.0.1", 8080); }
       this.user = await new Promise(res => { const off = m.onAuthStateChanged(this.auth, u => { off(); res(u); }); });
-      if (!this.user) this.user = (await m.signInAnonymously(this.auth)).user;
-      m.onAuthStateChanged(this.auth, u => { this.user = u; Account.render(); });
       this.ok = true;
-      if (EMU) window.otcCloud = this;   // lets the emulator tests drive sign-in without a Google pop-up
+      m.onAuthStateChanged(this.auth, u => { const was = this.user && this.user.uid; this.user = u; Account.render(); if (u && u.uid !== was) this.syncing = this.joined(); });
+      if (EMU) window.otcCloud = this;   // lets the emulator tests sign in without a pop-up
       Account.render();
-      this.sync().catch(e => console.warn("Off the Clock: sync", e.code || e.message));
+      if (this.user) this.syncing = this.joined();
       return true;
     })().catch(e => { console.warn("Off the Clock: online scores are off.", e && (e.code || e.message)); this.ok = false; Account.render(); return false; });
   },
+  // Signed in on this device. Scores played here before signing in go to the account; another account's are cleared first.
+  async joined(){
+    const uid = this.user.uid, owner = LS.get("otc-uid", "");
+    if (owner && owner !== uid) clearDevice();
+    if (owner !== uid){ const all = Runs.all(); all.forEach(r => { delete r.up; }); Runs.save(all); LS.set("otc-uid", uid); }
+    try { await this.sync(owner !== uid); GAME_IDS.forEach(g => { const s = LS.get("otc-save-" + g, null); if (s) this.putSave(s); }); }
+    catch(e){ console.warn("Off the Clock: sync", e.code || e.message); }
+  },
   ref(...path){ return this.m.doc(this.db, ...path); },
-  boardRef(g, p){ return this.ref("boards", `${g}_${PKEY[p]}_${periodKey(p)}_${this.user.uid}`); },
+  rows(g, p){ return this.m.collection(this.db, "gameBoards", boardId(g, p), "rows"); },
+  rowRef(g, p){ return this.ref("gameBoards", boardId(g, p), "rows", this.user.uid); },
   // put your best for a period on the board, only if it beats what is there
   async raise(g, p, s, d){
-    if (!this.ok || !(s > 0)) return;
-    const m = this.m, ref = this.boardRef(g, p);
-    let cur = null; try { const d = await m.getDoc(ref); cur = d.exists() ? d.data() : null; } catch(e){}
+    if (!this.signedIn || !(s > 0)) return;
+    const m = this.m, ref = this.rowRef(g, p);
+    let cur = null; try { const x = await m.getDoc(ref); cur = x.exists() ? x.data() : null; } catch(e){}
     if (cur && cur.s >= s && cur.n === myName()) return;
     const data = {g, p:PKEY[p], k:periodKey(p), uid:this.user.uid, n:myName(), s:Math.max(s, cur ? cur.s : 0), t:m.serverTimestamp()};
     const dd = cur && cur.s > s ? cur.d : d; if (DIFFS.includes(dd)) data.d = dd;
@@ -676,93 +743,182 @@ const Cloud = {
   },
   // a finished run: into your history, then onto any board where it is your best
   async submit(run){
-    if (!(await this.init())) return false;
+    if (!(await this.init()) || !this.user) return false;
     const m = this.m;
-    m.setDoc(this.ref("players", this.user.uid, "runs", run.id), runDoc(run)).catch(e => console.warn("Off the Clock: history", e.code || e.message));
+    m.setDoc(this.ref("gamePlayers", this.user.uid, "runs", run.id), runDoc(run)).catch(e => console.warn("Off the Clock: history", e.code || e.message));
     Runs.markSent([run.id]);
     await Promise.all(["day", "week", "all"].map(p => run.s >= Runs.best(run.g, p) ? this.raise(run.g, p, run.s, run.d) : null));
     return true;
   },
   async top(g, p){
-    const m = this.m, q = m.query(m.collection(this.db, "boards"), m.where("g", "==", g), m.where("p", "==", PKEY[p]), m.where("k", "==", periodKey(p)), m.orderBy("s", "desc"), m.limit(10));
-    return (await m.getDocs(q)).docs.map(d => d.data());
+    const m = this.m;
+    return (await m.getDocs(m.query(this.rows(g, p), m.orderBy("s", "desc"), m.limit(10)))).docs.map(d => d.data());
   },
-  // where you stand: your row, how many beat it, how many players in all
-  async standing(g, p){
-    const m = this.m, base = [m.collection(this.db, "boards"), m.where("g", "==", g), m.where("p", "==", PKEY[p]), m.where("k", "==", periodKey(p))];
-    const mine = await m.getDoc(this.boardRef(g, p));
-    const total = (await m.getCountFromServer(m.query(...base))).data().count;
-    if (!mine.exists()) return {total, row:null};
-    const row = mine.data(), above = (await m.getCountFromServer(m.query(...base, m.where("s", ">", row.s)))).data().count;
-    return {total, row, rank:above + 1};
+  // where you stand: your row, how many beat it, how many players in all. Signed out, where a score of s would stand.
+  async standing(g, p, s){
+    const m = this.m, total = (await m.getCountFromServer(this.rows(g, p))).data().count;
+    let row = null;
+    if (this.user){ const mine = await m.getDoc(this.rowRef(g, p)); row = mine.exists() ? mine.data() : null; }
+    const at = row ? row.s : s;
+    if (!(at > 0)) return {total, row};
+    const above = (await m.getCountFromServer(m.query(this.rows(g, p), m.where("s", ">", at)))).data().count;
+    return {total, row, rank:above + 1, would: !row};
   },
   async setName(n){
-    if (!this.ok) return;
-    const m = this.m, uid = this.user.uid;
-    m.setDoc(this.ref("players", uid), {n, t:Date.now()}).catch(() => {});
-    try {
-      const rows = await m.getDocs(m.query(m.collection(this.db, "boards"), m.where("uid", "==", uid)));
-      rows.docs.forEach(d => m.updateDoc(d.ref, {n, t:m.serverTimestamp()}).catch(() => {}));
-    } catch(e){ console.warn("Off the Clock: rename", e.code || e.message); }
+    if (!this.signedIn) return;
+    const m = this.m;
+    m.setDoc(this.ref("gamePlayers", this.user.uid), {n, t:Date.now()}).catch(() => {});
+    await Promise.all(GAME_IDS.flatMap(g => ["day", "week", "all"].map(async p => {
+      try { const ref = this.rowRef(g, p), x = await m.getDoc(ref); if (x.exists() && x.data().n !== n) await m.updateDoc(ref, {n, t:m.serverTimestamp()}); } catch(e){}
+    })));
   },
-  putSave(s){ if (!this.ok || !s) return; this.m.setDoc(this.ref("players", this.user.uid, "saves", s.g), {g:s.g, t:s.t, day:s.day, score:s.score, state:JSON.stringify(s.state)}).catch(() => {}); },
-  delSave(g){ if (!this.ok) return; this.m.deleteDoc(this.ref("players", this.user.uid, "saves", g)).catch(() => {}); },
+  putSave(s){ if (!this.signedIn || !s) return; this.m.setDoc(this.ref("gamePlayers", this.user.uid, "saves", s.g), {g:s.g, t:s.t, day:s.day, score:s.score, state:JSON.stringify(s.state)}).catch(() => {}); },
+  delSave(g){ if (!this.signedIn) return; this.m.deleteDoc(this.ref("gamePlayers", this.user.uid, "saves", g)).catch(() => {}); },
   // bring this device and the account into step: send runs not yet sent, fetch the rest, newest saved games win
   async sync(full){
-    if (!this.ok) return;
+    if (!this.signedIn) return;
     const m = this.m, uid = this.user.uid, unsent = Runs.all().filter(r => !r.up);
     for (let i = 0; i < unsent.length; i += 400){
       const b = m.writeBatch(this.db);
-      unsent.slice(i, i + 400).forEach(r => b.set(this.ref("players", uid, "runs", r.id), runDoc(r)));
+      unsent.slice(i, i + 400).forEach(r => b.set(this.ref("gamePlayers", uid, "runs", r.id), runDoc(r)));
       b.commit().catch(e => console.warn("Off the Clock: history", e.code || e.message));
     }
     Runs.markSent(unsent.map(r => r.id));
     const [runs, saves, me] = await Promise.all([
-      m.getDocs(m.query(m.collection(this.db, "players", uid, "runs"), m.orderBy("t", "desc"), m.limit(1000))),
-      m.getDocs(m.collection(this.db, "players", uid, "saves")),
-      m.getDoc(this.ref("players", uid))
+      m.getDocs(m.query(m.collection(this.db, "gamePlayers", uid, "runs"), m.orderBy("t", "desc"), m.limit(1000))),
+      m.getDocs(m.collection(this.db, "gamePlayers", uid, "saves")),
+      m.getDoc(this.ref("gamePlayers", uid))
     ]);
     const added = Runs.merge(runs.docs.map(d => ({id:d.id, ...d.data()})));
     saves.docs.forEach(d => { const s = d.data(), here = LS.get("otc-save-" + s.g, null); if (!here || here.t < s.t){ try { LS.set("otc-save-" + s.g, {...s, state:JSON.parse(s.state)}); } catch(e){} } });
     if (me.exists() && me.data().n && !LS.get("otc-nick", "")) LS.set("otc-nick", me.data().n);
+    else if (!me.exists() && LS.get("otc-nick", "")) m.setDoc(this.ref("gamePlayers", uid), {n:LS.get("otc-nick", ""), t:Date.now()}).catch(() => {});
     syncBests();
-    if (added || unsent.length || full) for (const g of GAME_IDS) for (const p of ["day", "week", "all"]) { const r = Runs.bestRun(g, p); if (r) await this.raise(g, p, r.s, r.d); }
-    if (added || full){ refreshPicks(); Mine.render(); refreshBoard(); if (current && !session) select(current.id); }
-  },
-  async signIn(){
-    const m = this.m, prov = new m.GoogleAuthProvider();
-    prov.setCustomParameters({prompt:"select_account"});
-    try { await m.linkWithPopup(this.user, prov); await this.linked(); }   // same player, now with Google: nothing to move
-    catch(e){
-      if (e.code === "auth/credential-already-in-use" || e.code === "auth/email-already-in-use") await this.switchTo(m.GoogleAuthProvider.credentialFromError(e));
-      else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request" && e.code !== "auth/user-cancelled"){
-        console.warn("Off the Clock: sign-in", e.code || e.message);
-        toast(e.code === "auth/popup-blocked" ? "Your browser blocked the sign-in window. Allow pop-ups and try again." : "Sign-in didn't work. Please try again.");
-      }
-    }
-  },
-  async linked(){ await this.user.reload(); this.user = this.auth.currentUser; Account.render(); toast("Signed in. Your scores are kept on every device."); await this.sync(true); },
-  // This Google account already plays on another device: take this device's anonymous rows off the boards, then bring its history across.
-  async switchTo(cred){
-    const m = this.m;
-    try { const mine = await m.getDocs(m.query(m.collection(this.db, "boards"), m.where("uid", "==", this.user.uid))); await Promise.all(mine.docs.map(d => m.deleteDoc(d.ref))); } catch(err){}
-    this.user = cred ? (await m.signInWithCredential(this.auth, cred)).user : (await m.signInWithPopup(this.auth, new m.GoogleAuthProvider())).user;
-    const all = Runs.all(); all.forEach(r => { delete r.up; }); Runs.save(all);
-    LS.set("otc-nick", "");
-    toast("Signed in. Your scores are kept on every device.");
-    await this.sync(true);
-    GAME_IDS.forEach(g => { const s = Saves.get(g); if (s) this.putSave(s); });
-    Account.render();
+    if (added || unsent.length || full) for (const g of GAME_IDS) for (const p of ["day", "week", "all"]){ const r = Runs.bestRun(g, p); if (r) await this.raise(g, p, r.s, r.d); }
+    refreshPicks(); Mine.render(); refreshBoard(); Account.render();
+    if (current && !session && (added || full)) select(current.id);
   },
   async signOut(){
-    if (!confirm("Sign out? Your scores and saved games stay in your Google account, and this device starts fresh.")) return;
+    if (!confirm("Sign out? Your scores and saved games stay in your account, and this device starts fresh.")) return;
     if (session) teardown();
     await this.m.signOut(this.auth);
-    ["otc-runs", "otc-scores", "otc-nick", ...GAME_IDS.flatMap(g => ["otc-best-" + g, "otc-save-" + g])].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
-    this.user = (await this.m.signInAnonymously(this.auth)).user;
-    LS.set("otc-runs", []);
+    clearDevice();
     Account.render(); refreshPicks(); Mine.render(); refreshBoard(); if (current) select(current.id);
     toast("Signed out");
+  }
+};
+// forget the signed-in player's scores and saves on this device (their account keeps them)
+function clearDevice(){
+  ["otc-runs", "otc-scores", "otc-nick", "otc-uid", ...GAME_IDS.flatMap(g => ["otc-best-" + g, "otc-save-" + g])].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
+  LS.set("otc-runs", []);
+}
+
+/* ---------- sign in with a Product Advisory account, in the games' own look ---------- */
+const AUTH_ERR = {
+  "auth/email-already-in-use":"That email already has an account. Sign in instead.",
+  "auth/invalid-email":"That email address doesn't look right.",
+  "auth/weak-password":"Use at least 8 characters for your password.",
+  "auth/wrong-password":"That email and password don't match.",
+  "auth/invalid-credential":"That email and password don't match.",
+  "auth/invalid-login-credentials":"That email and password don't match.",
+  "auth/user-not-found":"That email and password don't match.",
+  "auth/user-disabled":"This account is turned off. Contact Product Advisory for help.",
+  "auth/too-many-requests":"Too many tries. Wait a few minutes, then try again.",
+  "auth/network-request-failed":"We couldn't reach the sign-in service. Check your connection, then try again.",
+  "auth/popup-blocked":"Your browser blocked the Google window. Allow pop-ups for this site, then try again.",
+  "auth/unauthorized-domain":"Sign-in isn't switched on for this site yet. Please try again later.",
+  "auth/operation-not-allowed":"That way of signing in isn't available right now.",
+  "auth/invalid-verification-code":"That code didn't match. Codes change every 30 seconds, so try the current one.",
+  "auth/invalid-totp-code":"That code didn't match. Codes change every 30 seconds, so try the current one.",
+  "auth/missing-code":"Enter the 6-digit code from your authenticator app."
+};
+const QUIET = new Set(["auth/popup-closed-by-user", "auth/cancelled-popup-request", "auth/user-cancelled"]);
+const SignIn = {
+  mode:"in", mfa:null, back:null,
+  open(then){
+    this.back = then || null;
+    if (!Cloud.ok){ Cloud.init().then(on => on ? this.open(then) : toast("Sign-in can't be reached right now. Please try again in a moment.")); return; }
+    if (session && !current.dom) session.pause(true);
+    this.show("in");
+    try { $("#signin").showModal(); } catch(e){ $("#signin").setAttribute("open", ""); }
+    $("#siEmail").focus();
+  },
+  show(mode){
+    this.mode = mode; const dlg = $("#signin");
+    dlg.dataset.mode = mode;
+    $("#siTitle").textContent = {in:"Sign in", up:"Create your account", reset:"Reset your password", code:"Enter your code"}[mode];
+    $("#siLede").textContent = {in:"Use your Product Advisory account, the same one as the assessment. Signing in posts your scores to the leaderboard and keeps your games on every device.", up:"One free account for Off the Clock and the Product Advisory assessment.", reset:"Enter your email and we'll send you a link to choose a new password.", code:"Open your authenticator app and enter the current 6-digit code for Product Advisory."}[mode];
+    $("#siSubmit").textContent = {in:"Sign in", up:"Create account", reset:"Send reset link", code:"Verify"}[mode];
+    $("#siPw").autocomplete = mode === "up" ? "new-password" : "current-password";
+    dlg.querySelectorAll("[data-for]").forEach(el => { el.hidden = !el.dataset.for.split(" ").includes(mode); el.querySelectorAll("input").forEach(i => i.disabled = el.hidden); });
+    this.err(""); $("#siMsg").textContent = "";
+    if (mode === "code") $("#siCode").focus();
+  },
+  err(t){ $("#siErr").textContent = t; },
+  busy(on){ $("#signin").querySelectorAll("button, input").forEach(b => { if (on) b.dataset.was = b.disabled ? "1" : ""; b.disabled = on ? true : b.dataset.was === "1"; }); },
+  // The account may ask for a second step: a code from an authenticator app.
+  async twoStep(run){
+    try { return await run(); }
+    catch(e){
+      if (!e || e.code !== "auth/multi-factor-auth-required") throw e;
+      const m = Cloud.m, resolver = m.getMultiFactorResolver(Cloud.auth, e), hint = resolver.hints.find(h => h.factorId === m.TotpMultiFactorGenerator.FACTOR_ID);
+      if (!hint) throw Object.assign(new Error("unsupported"), {code:"auth/operation-not-allowed"});
+      return new Promise((resolve, reject) => { this.mfa = {resolver, hint, resolve, reject}; this.busy(false); this.show("code"); });
+    }
+  },
+  done(isNew){
+    const dlg = $("#signin"); if (dlg.open) dlg.close();
+    toast(isNew ? "Welcome! Your scores now post to the leaderboard." : "Signed in. Your scores now post to the leaderboard.");
+    const f = this.back; this.back = null; if (f) setTimeout(f, 300);
+  },
+  async submit(){
+    const m = Cloud.m, a = Cloud.auth, email = $("#siEmail").value.trim(), pw = $("#siPw").value;
+    this.err("");
+    if (this.mode === "code"){
+      const code = $("#siCode").value.replace(/\D/g, "");
+      if (code.length !== 6) return this.err(AUTH_ERR["auth/missing-code"]);
+      const x = this.mfa; this.busy(true);
+      try { const cred = await x.resolver.resolveSignIn(m.TotpMultiFactorGenerator.assertionForSignIn(x.hint.uid, code)); this.mfa = null; x.resolve(cred); }
+      catch(e){ this.err(AUTH_ERR[e.code] || "That didn't work. Try again."); }
+      finally { this.busy(false); }
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return this.err("Enter your email address, like name@company.com.");
+    if (this.mode === "reset"){
+      this.busy(true);
+      try { await m.sendPasswordResetEmail(a, email); }
+      catch(e){ if (e.code !== "auth/user-not-found" && e.code !== "auth/invalid-email"){ this.busy(false); return this.err(AUTH_ERR[e.code] || "That didn't work. Try again."); } }
+      this.busy(false); $("#siMsg").textContent = "If there's an account for " + email + ", a reset link is on its way. Check your inbox.";
+      return;
+    }
+    if (!pw) return this.err("Enter your password.");
+    if (this.mode === "up"){
+      const name = $("#siName").value.trim();
+      if (!name) return this.err("Enter your name. It stays private: the leaderboard only shows your nickname.");
+      if (pw.length < 8) return this.err(AUTH_ERR["auth/weak-password"]);
+      if (!$("#siTerms").checked) return this.err("Please agree to the Terms of Use and Privacy Policy to create an account.");
+      this.busy(true);
+      try {
+        const cred = await m.createUserWithEmailAndPassword(a, email, pw);
+        await m.updateProfile(cred.user, {displayName:name});
+        m.sendEmailVerification(cred.user).catch(() => {});
+        await m.setDoc(Cloud.ref("progress", cred.user.uid), {courses:{}, agreedToTermsAt:new Date().toISOString()}, {merge:true});
+        this.busy(false); this.done(true);
+      } catch(e){ this.busy(false); this.err(AUTH_ERR[e.code] || "Something went wrong creating your account. Please try again."); }
+      return;
+    }
+    this.busy(true);
+    try { await this.twoStep(() => m.signInWithEmailAndPassword(a, email, pw)); this.busy(false); this.done(false); }
+    catch(e){ this.busy(false); if (this.mode !== "code") this.err(AUTH_ERR[e.code] || "That didn't work. Try again."); }
+  },
+  async google(){
+    const m = Cloud.m; this.err("");
+    try {
+      const r = await this.twoStep(() => m.signInWithPopup(Cloud.auth, new m.GoogleAuthProvider()));
+      const isNew = !!(m.getAdditionalUserInfo(r) || {}).isNewUser;
+      if (isNew) m.setDoc(Cloud.ref("progress", r.user.uid), {agreedToTermsAt:new Date().toISOString()}, {merge:true}).catch(() => {});
+      this.done(isNew);
+    } catch(e){ if (!QUIET.has(e.code)) this.err(AUTH_ERR[e.code] || "Google sign-in didn't work. Try again."); }
   }
 };
 
@@ -780,7 +936,7 @@ function local(e){
   return {x:(e.clientX - r.left) * VW / r.width, y:(e.clientY - r.top) * VH / r.height};
 }
 function rr(x, y, w, h, r){ ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
-const modal = () => $("#over").open || $("#learn").open || $("#sound").open;
+const modal = () => $("#over").open || $("#learn").open || $("#sound").open || $("#signin").open;
 const typing = e => { const t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable); };
 const say = t => { $("#live").textContent = ""; setTimeout(() => $("#live").textContent = t, 30); };
 
@@ -1862,6 +2018,7 @@ function finish(g, score, meta){
   $("#ovTitle").textContent = g.id === "flip" ? (meta.practice ? "Solved (practice)" : "Solved") : isBest ? "New personal best" : "Run complete";
   $("#ovScore").textContent = fmt(score);
   $("#ovBest").textContent = g.id === "flip" ? `${meta.moves} taps · par ${meta.par} · ${Math.floor(meta.secs/60)}:${String(meta.secs%60).padStart(2,"0")}` : g.id === "strata" ? `${meta.layers} layer${meta.layers === 1 ? "" : "s"} · best ` + fmt(Math.max(prevBest, score)) : g.id === "roadmap" ? "Sprints " + meta.log.join(" · ") + " · best " + fmt(Math.max(prevBest, score)) : "Best " + fmt(Math.max(prevBest, score));
+  $("#ovIn").hidden = true;
   $("#ovSaved").textContent = !counted ? "Practice round: only your first solve each day counts." : Cloud.configured && score > 0 ? "Saved to your scores. Checking where you stand…" : "Saved to your scores.";
   $("#nick").value = LS.get("otc-nick", "");
   $("#nickErr").textContent = "";
@@ -1870,9 +2027,20 @@ function finish(g, score, meta){
   try { $("#over").showModal(); } catch(e){ $("#over").setAttribute("open", ""); }
   $("#againBtn").focus();
   $("#intro").hidden = !!g.dom; $("#startBtn").textContent = "Play again"; $("#newBtn").hidden = true; $("#introTut").hidden = false;
-  if (run && Cloud.configured) Cloud.submit(run).then(ok => ok && run.s > 0 ? showRanks(g.id, token) : ($("#ovSaved").textContent = "Saved to your scores on this device."));
+  if (run && Cloud.configured) Cloud.submit(run).then(ok => ok && run.s > 0 ? showRanks(g.id, token) : run.s > 0 && Cloud.ok && !Cloud.user ? showWouldBe(g.id, run.s, token) : (pending === token && ($("#ovSaved").textContent = "Saved to your scores on this device.")));
 }
 // after a run is saved online: your place today, this week and all time
+// Not signed in: where this run would stand, and a way to post it
+async function showWouldBe(g, s, token){
+  const say2 = t => { if (pending === token) $("#ovSaved").textContent = t; };
+  try {
+    const st = await Promise.all(["day", "week", "all"].map(p => Cloud.standing(g, p, s)));
+    if (pending !== token) return;
+    const [d, w, a] = st;
+    say2(`Saved on this device. You'd be #${fmt(d.rank)} of ${fmt(d.total + 1)} today` + (a.rank ? ` and #${fmt(a.rank)} all time` : "") + ". Sign in to post it.");
+    $("#ovIn").hidden = false;
+  } catch(e){ say2("Saved on this device. Sign in to post it to the leaderboard."); $("#ovIn").hidden = false; }
+}
 async function showRanks(g, token){
   const say2 = t => { if (pending === token) $("#ovSaved").textContent = t; };
   try {
@@ -1976,13 +2144,14 @@ async function refreshBoard(){
   if (n !== boardSeq) return;
   if (!on) return local("The shared leaderboard can't be reached right now, so these are your best runs on this device.");
   try {
-    const [rows, st] = await Promise.all([Cloud.top(g, p), Cloud.standing(g, p).catch(() => null)]);
+    const mineBest = Runs.best(g, p);
+    const [rows, st] = await Promise.all([Cloud.top(g, p), Cloud.standing(g, p, mineBest).catch(() => null)]);
     if (n !== boardSeq) return;
-    const uid = Cloud.user.uid;
+    const uid = Cloud.user ? Cloud.user.uid : "";
     list.innerHTML = rows.length ? rows.map((r, i) => `<li class="${r.uid === uid ? "me" : ""}"><span class="r">${i+1}</span><span class="n"></span><span class="s">${r.d && r.d !== "normal" ? `<span class="tag">${DIFF_NAME[r.d]}</span>` : ""}${fmt(r.s)}</span></li>`).join("") : empty(`No scores ${when}. Yours could be first.`);
     [...list.querySelectorAll(".n")].forEach((el, i) => el.textContent = rows[i].n + (rows[i].uid === uid ? " (you)" : ""));
     const players = x => fmt(x) + (x === 1 ? " player" : " players");
-    me.textContent = !st ? "" : st.row ? `You're #${st.rank} of ${players(st.total)} ${p === "all" ? "all time" : when}, with ${fmt(st.row.s)}.` : st.total ? `${players(st.total)} ${p === "all" ? "so far" : when}. Finish a game to join them.` : "";
+    me.textContent = !st ? "" : st.would && st.rank ? `Your best ${p === "all" ? "" : when + " "}(${fmt(mineBest)}) would be #${fmt(st.rank)} of ${players(st.total + 1)}. Sign in to post it.` : st.row ? `You're #${st.rank} of ${players(st.total)} ${p === "all" ? "all time" : when}, with ${fmt(st.row.s)}.` : st.total ? `${players(st.total)} ${p === "all" ? "so far" : when}. Finish a game to join them.` : "";
     note.textContent = "Everyone's best, one row per player. Names are filtered and capped at 12 characters.";
   } catch(e){
     if (n !== boardSeq) return;
@@ -2013,13 +2182,12 @@ const Account = {
       <form class="namef" id="nameForm" hidden><label class="sr" for="nameIn">Your name on the boards</label><input id="nameIn" maxlength="12" autocomplete="nickname" placeholder="Anonymous" enterkeyhint="done"><button type="submit" class="btn">Save</button><button type="button" class="btn" id="nameCancel">Cancel</button></form>
       <p class="err" id="nameErr" role="alert"></p>`;
     if (!c.configured) html += `<p class="note">Your scores and games in progress are saved on this device.</p>`;
-    else if (!c.ok) html += `<p class="note">Your scores are saved on this device, and they reach the shared leaderboard when you're online.</p>`;
-    else if (c.google) html += `<p class="note">Signed in with Google<span id="whoMail"></span>, so your scores and saved games are on every device. <button type="button" class="linkbtn" id="outBtn">Sign out</button></p>`;
-    else html += `<button type="button" class="btn gbtn" id="gBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10l3.7-2.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Sign in with Google</button>
-      <p class="note">Optional. Keeps your scores and saved games on every device. Only your nickname is ever shown, never your Google name or email.</p>`;
+    else if (c.signedIn) html += `<p class="note">Signed in<span id="whoMail"></span>. Your scores post to the leaderboard, and your games are on every device. <button type="button" class="linkbtn" id="outBtn">Sign out</button></p>`;
+    else html += `<button type="button" class="btn primary" id="inBtn">Sign in to post your scores</button>
+      <p class="note">Playing without an account? Your scores and games stay on this device. Sign in with your Product Advisory account, or create one free, to post them to the leaderboard and play on any device.</p>`;
     el.innerHTML = html;
     $("#whoName").textContent = name;
-    if ($("#whoMail") && c.user && c.user.email) $("#whoMail").textContent = " (" + c.user.email + ")";
+    if ($("#whoMail") && c.user && c.user.email) $("#whoMail").textContent = " as " + c.user.email;
     const form = $("#nameForm");
     $("#nameEdit").addEventListener("click", () => { form.hidden = false; $("#nameEdit").hidden = true; $("#nameIn").value = LS.get("otc-nick", ""); $("#nameIn").focus(); });
     $("#nameCancel").addEventListener("click", () => { form.hidden = true; $("#nameEdit").hidden = false; $("#nameErr").textContent = ""; $("#nameEdit").focus(); });
@@ -2031,10 +2199,11 @@ const Account = {
       if (nn !== LS.get("otc-nick", "")){ LS.set("otc-nick", nn); Cloud.setName(nn || "Anonymous").then(() => setTimeout(refreshBoard, 400)); toast(nn ? "You're " + nn + " on the boards" : "You're Anonymous on the boards"); }
       this.render(); $("#nameEdit").focus();
     });
-    $("#gBtn")?.addEventListener("click", () => Cloud.signIn());
+    $("#inBtn")?.addEventListener("click", () => SignIn.open());
     $("#outBtn")?.addEventListener("click", () => Cloud.signOut());
   }
 };
+
 
 function toast(t){ const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 2400); }
 
