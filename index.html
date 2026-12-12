@@ -59,6 +59,38 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
 .topbar a:hover{color:var(--ink)}
 .themebtn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 12px;font:600 12.5px var(--body);cursor:pointer}
 .themebtn:hover{color:var(--ink);border-color:var(--muted)}
+.topbtns{display:flex;gap:8px}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font:600 12px var(--body)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.fld{display:flex;flex-direction:column;gap:6px;font:600 14px var(--body)}
+.fld input{font:500 16px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.fld input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.fld small{font:500 12.5px var(--body);color:var(--muted)}
+.chk.small{font:500 13.5px var(--body);align-items:flex-start}
+.chk.small input{margin-top:1px;flex:none}
+.dlg .ok{margin:0;color:var(--accent);font:600 14px var(--body)}
+.dlg .ok:empty{display:none}
+.dlg .links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0}
+.dlg .fine{font-size:12px;margin:0}
+#signin [hidden]{display:none}
+#signin a{color:var(--accent);font-weight:600}
+#signin .eyebrow{margin:0}
+.diffbox{display:flex;flex-direction:column;align-items:center;gap:6px}
+.diffbox[hidden]{display:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
+.seg button{appearance:none;border:0;background:none;color:var(--muted);font:600 13.5px var(--body);padding:7px 14px;border-radius:999px;cursor:pointer;min-height:34px}
+.seg button[aria-checked="true"]{background:var(--ink);color:var(--surface)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:10px;font:600 15px var(--body)}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.seg-group{border:0;padding:0;margin:0}
+.seg-group legend{font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.musics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.musics label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:600 14px var(--body);cursor:pointer}
+.musics label:has(input:checked){border-color:var(--accent);background:var(--sunk)}
+.musics input{accent-color:var(--accent)}
+.vol{display:flex;align-items:center;gap:12px;font:600 15px var(--body)}
+.vol input{flex:1;accent-color:var(--accent)}
 header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
 .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
 h1{font-family:var(--display);font-weight:400;font-size:clamp(40px,7vw,60px);line-height:1;margin:4px 0 0;text-wrap:balance}
@@ -194,6 +226,32 @@ ol.lb .s{font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nu
 ol.lb li.me{color:var(--accent)}
 .empty{color:var(--muted);font-size:14px;margin:0}
 .note{font-size:12.5px;color:var(--muted);margin:0}
+ol.lb li.me{font-weight:700}
+ol.lb li.none{display:block;border:0}
+.lbme{margin:0;font-size:13.5px;font-weight:600;color:var(--ink)}
+.lbme:empty{display:none}
+dl.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+dl.stats div{background:var(--sunk);border-radius:10px;padding:8px 10px;min-width:0}
+dl.stats dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+dl.stats dd{margin:2px 0 0;font:700 20px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.panel h3{margin:4px 0 0;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+ol.recent{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+ol.recent li{display:flex;gap:8px;align-items:baseline;padding:6px 2px;border-bottom:1px solid var(--line);font-size:14px}
+ol.recent li:last-child{border-bottom:0}
+ol.recent .s{font:700 14px var(--mono);font-variant-numeric:tabular-nums}
+ol.recent .meta{margin-left:auto;font-size:12px}
+ol.recent li.none{display:block;border:0;color:var(--muted)}
+ol.recent li.inprog .s{color:var(--muted)}
+.tag{font:700 10.5px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid currentColor;border-radius:999px;padding:3px 6px}
+.acct{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.acct .who{margin:0;font-size:14px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.acct .err:empty{display:none}
+.namef{display:flex;gap:6px;flex-wrap:wrap}
+.namef input{flex:1 1 140px;min-width:0;font:500 16px var(--body);padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.gbtn svg{width:18px;height:18px;flex:none}
+.saved{margin:0;font-size:14px;font-weight:600;color:var(--accent);min-height:1.3em}
+#nick{flex:1;min-width:0}
 
 dialog{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:20px;padding:0;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px)}
 dialog::backdrop{background:rgba(10,10,8,.45)}
@@ -202,7 +260,9 @@ dialog::backdrop{background:rgba(10,10,8,.45)}
 .big{font-family:var(--mono);font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 label.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
 input#nick{font:500 16px var(--body);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+label.fld .row{gap:8px}
 .err{color:var(--danger);font-size:13px;margin:0;min-height:1em}
+.dlg .err:empty{display:none}
 canvas#card{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;font-weight:600;z-index:20;max-width:calc(100vw - 32px);text-align:center}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -219,7 +279,7 @@ footer a{color:inherit}
 <div class="wrap">
   <div class="topbar">
     <a href="https://assessment.productadvisory.co/">&larr; Product Advisory</a>
-    <button type="button" class="themebtn" id="themeBtn" aria-label="Switch light or dark look">Dark</button>
+    <span class="topbtns"><button type="button" class="themebtn" id="soundBtn" aria-haspopup="dialog">Sound</button><button type="button" class="themebtn" id="themeBtn" aria-label="Switch light or dark look">Dark</button></span>
   </div>
   <header>
     <div>
@@ -243,7 +303,8 @@ footer a{color:inherit}
         <div class="overlay" id="intro">
           <h2 id="introTitle">Merge Jar</h2>
           <p id="introText"></p>
-          <div class="row"><button class="btn primary" id="startBtn" type="button">Start</button><button class="btn" id="introTut" type="button">How to play</button></div>
+          <div class="diffbox" id="diffBox"><div class="seg" id="diff" role="radiogroup" aria-label="Difficulty" aria-describedby="diffNote"><button type="button" role="radio" data-d="easy">Easy</button><button type="button" role="radio" data-d="normal">Normal</button><button type="button" role="radio" data-d="hard">Hard</button></div><p class="hint" id="diffNote"></p></div>
+          <div class="row"><button class="btn primary" id="startBtn" type="button">Start</button><button class="btn" id="newBtn" type="button" hidden>New game</button><button class="btn" id="introTut" type="button">How to play</button></div>
           <p class="hint" id="introHint"></p>
         </div>
       </div>
@@ -262,9 +323,12 @@ footer a{color:inherit}
         <ul class="how" id="how"></ul>
         <div class="side-extra" id="extra"></div>
       </div>
-      <div class="panel">
-        <h2>Score higher</h2>
-        <ul class="how" id="tips"></ul>
+      <div class="panel" id="minePanel">
+        <div class="phead"><h2>Your scores</h2><span class="meta" id="mineGame"></span></div>
+        <dl class="stats" id="stats"></dl>
+        <h3>Recent runs</h3>
+        <ol class="recent" id="recent"></ol>
+        <div class="acct" id="acct"></div>
       </div>
       <div class="panel">
         <h2>Leaderboard</h2>
@@ -273,12 +337,17 @@ footer a{color:inherit}
           <button type="button" role="tab" data-p="week" aria-selected="false">This week</button>
           <button type="button" role="tab" data-p="all" aria-selected="false">All time</button>
         </div>
-        <ol class="lb" id="lb"></ol>
+        <ol class="lb" id="lb" aria-live="off"></ol>
+        <p class="lbme" id="lbme"></p>
         <p class="note" id="lbnote"></p>
+      </div>
+      <div class="panel">
+        <h2>Score higher</h2>
+        <ul class="how" id="tips"></ul>
       </div>
     </aside>
   </main>
-  <footer>Off the Clock &middot; scores are kept in this browser. <a href="https://assessment.productadvisory.co/">Back to Product Advisory</a></footer>
+  <footer>Off the Clock &middot; finished games are saved automatically, and only your nickname appears on the boards. <a href="https://assessment.productadvisory.co/">Back to Product Advisory</a></footer>
 </div>
 
 <dialog id="learn" aria-labelledby="lnTitle">
@@ -296,6 +365,38 @@ footer a{color:inherit}
   </div>
 </dialog>
 
+<dialog id="signin" aria-labelledby="siTitle" aria-describedby="siLede">
+  <form class="dlg" id="siForm" novalidate>
+    <div class="eyebrow">Off the Clock &middot; Product Advisory account</div>
+    <h2 id="siTitle">Sign in</h2>
+    <p class="note" id="siLede"></p>
+    <div data-for="in up"><button type="button" class="btn gbtn" id="siGoogle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10l3.7-2.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Continue with Google</button></div>
+    <div class="or" data-for="in up" aria-hidden="true"><span>or</span></div>
+    <label class="fld" data-for="up">Your name <input id="siName" autocomplete="name" maxlength="80"><small>Private. The leaderboard shows only your nickname.</small></label>
+    <label class="fld" data-for="in up reset">Email <input id="siEmail" type="email" autocomplete="email" inputmode="email" maxlength="200"></label>
+    <label class="fld" data-for="in up">Password <input id="siPw" type="password" autocomplete="current-password" maxlength="200"></label>
+    <label class="fld" data-for="code">6-digit code <input id="siCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></label>
+    <label class="chk small" data-for="up"><input type="checkbox" id="siTerms"> <span>I agree to the <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+    <p class="err" id="siErr" role="alert"></p>
+    <p class="ok" id="siMsg" role="status"></p>
+    <div class="row"><button type="submit" class="btn primary" id="siSubmit">Sign in</button><button type="button" class="btn" id="siCancel">Not now</button></div>
+    <p class="note links" data-for="in"><button type="button" class="linkbtn" data-go="reset">Forgot your password?</button> <span>New here? <button type="button" class="linkbtn" data-go="up">Create an account</button></span></p>
+    <p class="note links" data-for="up reset"><span>Already have an account? <button type="button" class="linkbtn" data-go="in">Sign in</button></span></p>
+    <p class="note fine" data-for="in up">By continuing with Google you agree to the <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>. You can play without an account: your scores stay on this device.</p>
+  </form>
+</dialog>
+<dialog id="sound" aria-labelledby="sndTitle">
+  <form method="dialog" class="dlg">
+    <h2 id="sndTitle">Sound</h2>
+    <label class="chk"><input type="checkbox" id="fxOn"> Sound effects</label>
+    <fieldset class="seg-group"><legend>Music</legend>
+      <div class="musics" id="musics"></div>
+    </fieldset>
+    <label class="vol">Volume <input type="range" id="volIn" min="0" max="1" step="0.05"></label>
+    <p class="note">All the music is made live in your browser, and it speeds up as the game does.</p>
+    <div class="row"><button class="btn primary" value="done">Done</button></div>
+  </form>
+</dialog>
 <dialog id="over" aria-labelledby="ovTitle">
   <form class="dlg" method="dialog" id="overForm">
     <div class="eyebrow" id="ovGame">Merge Jar</div>
@@ -304,13 +405,14 @@ footer a{color:inherit}
       <div class="big" id="ovScore">0</div>
       <div class="meta" id="ovBest"></div>
     </div>
-    <label class="fld" for="nick">Name on the board (up to 12 characters)
-      <input id="nick" maxlength="12" autocomplete="nickname" placeholder="Anonymous" enterkeyhint="done">
+    <p class="saved" id="ovSaved" role="status"></p>
+    <button type="button" class="btn primary" id="ovIn" hidden>Sign in to post this score</button>
+    <label class="fld" for="nick">Your name on the boards (up to 12 characters)
+      <span class="row" style="flex-wrap:nowrap"><input id="nick" maxlength="12" autocomplete="nickname" placeholder="Anonymous" enterkeyhint="done"><button type="button" class="btn" id="nickBtn">Save name</button></span>
     </label>
     <p class="err" id="nickErr" role="alert"></p>
     <div class="row">
-      <button type="button" class="btn primary" id="postBtn">Post score</button>
-      <button type="button" class="btn" id="againBtn">Play again</button>
+      <button type="button" class="btn primary" id="againBtn">Play again</button>
     </div>
     <canvas id="card" width="1200" height="630" role="img" aria-label="Share card with your score"></canvas>
     <div class="row">
@@ -336,6 +438,126 @@ const LS = {
   get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 };
+/* ---------- sound: effects and music, made live in the browser (no audio files) ---------- */
+const mtof = n => 440 * Math.pow(2, (n - 69) / 12);
+// Four original styles. Chords are MIDI notes, one chord per bar; patterns are 16 steps per bar.
+const STYLES = {
+  arcade:{name:"Upbeat arcade", bpm:132, chords:[[60,64,67],[55,59,62],[57,60,64],[53,57,60]],
+    kick:"x.......x.......", snare:"....x.......x...", hat:"x.x.x.x.x.x.x.x.", bass:"x...x...x.x.x...", lead:"x.xxx.x.x.xx.x.x", arp:[0,1,2,3,2,1,2,3]},
+  dance:{name:"Dance party", bpm:124, chords:[[57,60,64],[53,57,60],[60,64,67],[55,59,62]],
+    kick:"x...x...x...x...", snare:"....x.......x...", hat:"..x...x...x...x.", bass:"..x...x...x...xx", stab:"...x..x....x..x.", lead:".......x......x."},
+  light:{name:"Light and musical", bpm:108, chords:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],
+    kick:"x.......x.......", shaker:"..x...x...x...x.", bass:"x.....x.x.......", mar:"x.x.xx.x.x.xx.x.", arp:[0,2,1,2,0,2,1,3]},
+  lofi:{name:"Chill lo-fi", bpm:78, chords:[[62,65,69,72],[55,59,62,65],[60,64,67,71],[57,60,64,67]],
+    kick:"x.....x...x.....", snare:"....x.......x...", hat:"x.x.x.x.x.x.x.x.", bass:"x.......x.....x.", keys:"x.......x......."}
+};
+const Sound = {
+  ctx:null, out:null, fxBus:null, musBus:null, noiseBuf:null,
+  fx: LS.get("otc-fx", true), music: LS.get("otc-music", "off"), vol: LS.get("otc-vol", 0.7),
+  pace:1, target:1, step:0, nextAt:0, timer:null, welcomed:false, last:{},
+  ensure(){
+    if (this.ctx){ if (this.ctx.state === "suspended" && !document.hidden) this.ctx.resume().catch(() => {}); return this.ctx; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    const c = this.ctx = new AC();
+    const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(c.destination);
+    this.out = c.createGain(); this.out.gain.value = this.vol; this.out.connect(comp);
+    this.fxBus = c.createGain(); this.fxBus.gain.value = 0.9; this.fxBus.connect(this.out);
+    this.musBus = c.createGain(); this.musBus.gain.value = 0.5; this.musBus.connect(this.out);
+    const len = c.sampleRate * 0.5, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this.noiseBuf = buf;
+    return c;
+  },
+  // first tap or key on the page: browsers only allow sound after one
+  unlock(){
+    if (!this.ensure()) return;
+    if (!this.welcomed){ this.welcomed = true; this.play("welcome"); }
+    if (this.music !== "off") this.startMusic();
+  },
+  setVol(v){ this.vol = v; LS.set("otc-vol", v); if (this.out) this.out.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05); },
+  setFx(on){ this.fx = on; LS.set("otc-fx", on); },
+  setMusic(style){ this.music = style; LS.set("otc-music", style); if (style === "off") this.stopMusic(); else { this.ensure(); this.startMusic(true); } },
+  // how fast the game is going right now: 1 is normal; music and ticks speed up with it
+  setPace(p){ this.target = clamp(p || 1, 0.8, 1.7); },
+  duck(on){ if (this.musBus) this.musBus.gain.setTargetAtTime(on ? 0.18 : 0.5, this.ctx.currentTime, 0.2); },
+
+  // building blocks
+  tone(f, dur, o = {}){
+    const c = this.ctx, t = (o.at || c.currentTime) + 0.005, g = c.createGain(), osc = c.createOscillator();
+    osc.type = o.type || "sine"; osc.frequency.setValueAtTime(f, t);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+    if (o.detune) osc.detune.value = o.detune;
+    const v = o.vol == null ? 0.3 : o.vol, a = o.attack || 0.004;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let node = osc;
+    if (o.lp){ const f2 = c.createBiquadFilter(); f2.type = "lowpass"; f2.frequency.value = o.lp; f2.Q.value = o.q || 0.7; osc.connect(f2); node = f2; }
+    node.connect(g); g.connect(o.bus || this.fxBus); osc.start(t); osc.stop(t + dur + 0.05);
+  },
+  noise(dur, o = {}){
+    const c = this.ctx, t = (o.at || c.currentTime) + 0.005, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = this.noiseBuf; f.type = o.type || "highpass"; f.frequency.value = o.freq || 6000; f.Q.value = o.q || 0.8;
+    const v = o.vol == null ? 0.15 : o.vol;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(o.bus || this.fxBus); src.start(t); src.stop(t + dur + 0.02);
+  },
+  // effects
+  play(name, x = 0){
+    if (!this.fx || !this.ctx || this.ctx.state !== "running") return;
+    const now = this.ctx.currentTime;
+    // the same quick sound at most once every 30ms, so chains don't turn into noise
+    if (this.last[name] && now - this.last[name] < 0.03) return; this.last[name] = now;
+    const p = this.pace, T2 = (f, d, o) => this.tone(f, d, o);
+    switch (name){
+      case "welcome": [72, 76, 79, 84].forEach((n, i) => T2(mtof(n), 0.35, {type:"triangle", vol:0.22, at:now + i*0.09})); break;
+      case "tick": T2(1800 * p, 0.03, {type:"square", vol:0.05, lp:4000}); break;
+      case "tock": T2(1100 * p, 0.03, {type:"square", vol:0.045, lp:3000}); break;
+      case "load": T2(880 * Math.min(p, 1.3), 0.09, {vol:0.12, to:1320 * Math.min(p, 1.3)}); break;
+      case "drop": T2(260, 0.16, {vol:0.32, to:90}); this.noise(0.05, {freq:1500, type:"lowpass", vol:0.08}); break;
+      case "thud": T2(180, 0.22, {vol:0.4, to:55}); this.noise(0.08, {freq:900, type:"lowpass", vol:0.12}); break;
+      case "pop": T2(mtof(72 + Math.min(x, 24)), 0.12, {type:"triangle", vol:0.16}); break;
+      case "merge": T2(mtof(64 + x*2), 0.14, {type:"triangle", vol:0.22}); T2(mtof(71 + x*2), 0.2, {type:"sine", vol:0.16, at:now + 0.05}); break;
+      case "clear": [0, 4, 7, 12].forEach((n, i) => T2(mtof(72 + n + x), 0.18, {type:"square", vol:0.07, lp:3500, at:now + i*0.05})); break;
+      case "big": [0, 4, 7, 12, 16].forEach((n, i) => T2(mtof(67 + n), 0.3, {type:"triangle", vol:0.2, at:now + i*0.07})); this.noise(0.4, {freq:7000, vol:0.04, at:now + 0.3}); break;
+      case "miss": T2(220, 0.3, {type:"sawtooth", vol:0.1, lp:900, to:140}); break;
+      case "warn": T2(990, 0.06, {type:"square", vol:0.07, lp:2500}); break;
+      case "over": [67, 64, 60, 55].forEach((n, i) => T2(mtof(n), 0.32, {type:"triangle", vol:0.2, at:now + i*0.16})); break;
+      case "best": [60, 64, 67, 72, 76, 79, 84].forEach((n, i) => T2(mtof(n), 0.28, {type:"square", vol:0.08, lp:3800, at:now + i*0.075})); T2(mtof(84), 0.8, {type:"triangle", vol:0.2, at:now + 0.55}); break;
+    }
+  },
+
+  // music: a small step sequencer that looks a little ahead
+  startMusic(restart){
+    if (!this.ctx || this.music === "off") return;
+    if (this.timer && !restart) return;
+    clearInterval(this.timer); this.step = 0; this.nextAt = this.ctx.currentTime + 0.1;
+    this.timer = setInterval(() => this.schedule(), 25);
+  },
+  stopMusic(){ clearInterval(this.timer); this.timer = null; },
+  schedule(){
+    const c = this.ctx, st = STYLES[this.music]; if (!st || c.state !== "running") return;
+    this.pace += (this.target - this.pace) * 0.02;   // ease into a new tempo
+    while (this.nextAt < c.currentTime + 0.12){ this.note(st, this.step, this.nextAt); this.nextAt += 60 / (st.bpm * this.pace) / 4; this.step = (this.step + 1) % 128; }
+  },
+  note(st, n, at){
+    const s = n % 16, bar = Math.floor(n / 16), ch = st.chords[bar % st.chords.length], B = this.musBus, on = k => st[k] && st[k][s] === "x";
+    const swing = this.music === "lofi" && s % 2 ? 0.035 : 0; at += swing;
+    if (on("kick")){ this.tone(150, 0.22, {vol:0.5, to:45, at, bus:B}); }
+    if (on("snare")){ this.noise(this.music === "dance" ? 0.12 : 0.16, {freq:1800, type:"bandpass", q:0.6, vol:this.music === "lofi" ? 0.12 : 0.2, at, bus:B}); }
+    if (on("hat")) this.noise(this.music === "dance" ? 0.09 : 0.03, {freq:8000, vol:this.music === "lofi" ? 0.03 : 0.06, at, bus:B});
+    if (on("shaker")) this.noise(0.05, {freq:6000, vol:0.04, at, bus:B});
+    if (on("bass")) this.tone(mtof(ch[0] - 24), this.music === "lofi" ? 0.5 : 0.2, {type:this.music === "dance" ? "sawtooth" : "triangle", lp:this.music === "dance" ? 600 : 900, vol:this.music === "dance" ? 0.22 : 0.28, at, bus:B});
+    if (on("lead")){ const k = st.arp ? st.arp[s % st.arp.length] : (bar + s) % ch.length; this.tone(mtof(ch[k % ch.length] + 12), 0.11, {type:"square", lp:3000, vol:0.06, at, bus:B}); }
+    if (on("stab")) ch.forEach(m => this.tone(mtof(m + 12), 0.12, {type:"sawtooth", lp:2200, vol:0.035, at, bus:B}));
+    if (on("mar")){ const k = st.arp[(s + bar) % st.arp.length]; const f = mtof(ch[k % ch.length] + 12); this.tone(f, 0.28, {vol:0.14, at, bus:B}); this.tone(f * 4, 0.07, {vol:0.03, at, bus:B}); }
+    if (on("keys")) ch.forEach((m, i) => this.tone(mtof(m), 1.6, {type:"triangle", vol:0.05, attack:0.03, detune:i % 2 ? 6 : -6, lp:1800, at:at + i*0.02, bus:B}));
+    if (this.music === "lofi" && s === 8 && bar % 2) this.tone(mtof(ch[(bar >> 1) % ch.length] + 24), 0.6, {vol:0.05, attack:0.02, at, bus:B});
+    if (this.music === "light" && s === 0 && bar % 2 === 1) this.tone(mtof(ch[2] + 24), 0.6, {type:"triangle", vol:0.06, at, bus:B});
+  }
+};
+["pointerdown", "keydown"].forEach(ev => window.addEventListener(ev, () => Sound.unlock(), {capture:true, passive:true}));
+document.addEventListener("visibilitychange", () => { if (!Sound.ctx) return; if (document.hidden) Sound.ctx.suspend().catch(() => {}); else Sound.ctx.resume().catch(() => {}); });
+// a soft click for buttons around the page (the games make their own sounds)
+document.addEventListener("click", e => { if (e.target.closest(".btn, .pick, .tabs button, .linkbtn, .seg button")) Sound.play("tick"); });
 
 /* ---------- theme: follows the device, with a remembered override ---------- */
 const T = {};
@@ -352,6 +574,39 @@ function applyTheme(){
   renderSideExtra(); if (idleDraw) idleDraw();
 }
 $("#themeBtn").addEventListener("click", () => { LS.set("otc-theme", darkNow() ? "light" : "dark"); applyTheme(); });
+/* ---------- sign-in dialog ---------- */
+$("#ovIn").addEventListener("click", () => {
+  const token = pending;
+  SignIn.open(async () => {
+    $("#ovIn").hidden = true;
+    if (pending !== token) return;
+    $("#ovSaved").textContent = "Posting your score…";
+    await new Promise(r => setTimeout(r, 50)); await Cloud.syncing;
+    if (token && token.g) showRanks(token.g.id, token);
+  });
+});
+$("#siForm").addEventListener("submit", e => { e.preventDefault(); SignIn.submit(); });
+$("#siGoogle").addEventListener("click", () => SignIn.google());
+$("#siCancel").addEventListener("click", () => $("#signin").close());
+$("#signin").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b){ SignIn.show(b.dataset.go); ($("#signin").querySelector('[data-for~="' + b.dataset.go + '"] input:not([type=checkbox])') || $("#siSubmit")).focus(); } });
+$("#signin").addEventListener("close", () => { if (SignIn.mfa){ SignIn.mfa.reject(Object.assign(new Error("cancelled"), {code:"auth/user-cancelled"})); SignIn.mfa = null; } $("#siPw").value = ""; $("#siCode").value = ""; });
+/* ---------- sound settings ---------- */
+const MUSIC_OPTS = [["off", "Off"]].concat(Object.keys(STYLES).map(k => [k, STYLES[k].name]));
+$("#musics").innerHTML = MUSIC_OPTS.map(([k, n]) => `<label><input type="radio" name="music" value="${k}"> ${n}</label>`).join("");
+const MUSIC_SHORT = {arcade:"Arcade", dance:"Dance", light:"Light", lofi:"Lo-fi"};
+const soundLabel = () => { $("#soundBtn").textContent = Sound.music !== "off" ? "Music: " + MUSIC_SHORT[Sound.music] : Sound.fx ? "Sound on" : "Sound off"; $("#soundBtn").setAttribute("aria-label", "Sound settings: effects " + (Sound.fx ? "on" : "off") + ", music " + (Sound.music === "off" ? "off" : STYLES[Sound.music].name)); };
+soundLabel();
+$("#soundBtn").addEventListener("click", () => {
+  if (session && !current.dom) session.pause(true);
+  $("#fxOn").checked = Sound.fx; $("#volIn").value = Sound.vol;
+  document.querySelectorAll('#musics input').forEach(i => i.checked = i.value === Sound.music);
+  try { $("#sound").showModal(); } catch(e){ $("#sound").setAttribute("open", ""); }
+});
+$("#fxOn").addEventListener("change", e => { Sound.setFx(e.target.checked); Sound.play("tick"); soundLabel(); });
+$("#musics").addEventListener("change", e => { if (e.target.name === "music"){ Sound.setMusic(e.target.value); soundLabel(); } });
+$("#volIn").addEventListener("input", e => { Sound.setVol(+e.target.value); });
+$("#volIn").addEventListener("change", () => Sound.play("merge", 2));
+$("#sound").addEventListener("close", () => { $("#soundBtn").focus(); });
 const pal = i => T["c" + ((i % 7 + 7) % 7 + 1)];
 // Eleven clearly different colors for orbs and dots: red, orange, yellow, lime, green, teal, blue, indigo, violet, pink, then ink.
 const ORB_L = ["#e04848","#f28c28","#e8b923","#7db83a","#2e9b5e","#1a9ca8","#3b7dd8","#5b4fcf","#9b4dca","#d64c9a","#3a2e28"];
@@ -385,18 +640,285 @@ function nameCheck(raw){
   return hit ? {ok:false, msg:"Please pick a different name. Keep it friendly."} : {ok:true, name:n};
 }
 
-/* ---------- leaderboard store: this browser ---------- */
-const Store = {
-  all(){ return LS.get("otc-scores", []); },
-  submit(g, n, s){
-    const rec = {g, n, s:Math.round(s), t:Date.now(), ga:g, gd:g+"|"+dayKey(), gw:g+"|"+weekKey()};
-    const all = this.all(); all.push(rec); LS.set("otc-scores", all.slice(-300));
-    return rec;
+/* ---------- your scores: every finished run, kept in this browser and, when online, in your account ---------- */
+const GAME_IDS = ["merge", "strata", "stack", "bloom", "roadmap", "flip"];
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const PKEY = {day:"d", week:"w", all:"a"};
+const periodKey = p => p === "day" ? dayKey() : p === "week" ? weekKey() : "all";
+const Runs = {
+  all(){
+    const runs = LS.get("otc-runs", null);
+    if (runs) return runs;
+    // the old browser-only leaderboard becomes the start of your history
+    const old = LS.get("otc-scores", []).map(r => ({id:newId(), g:r.g, s:Math.round(r.s), t:r.t, day:dayKey(new Date(r.t)), week:weekKey(new Date(r.t))}));
+    LS.set("otc-runs", old); return old;
   },
-  top(g, period){
-    const field = period === "day" ? "gd" : period === "week" ? "gw" : "ga";
-    const val = period === "day" ? g+"|"+dayKey() : period === "week" ? g+"|"+weekKey() : g;
-    return this.all().filter(r => r[field] === val).sort((a,b) => b.s - a.s || a.t - b.t).slice(0, 10);
+  save(list){ list.sort((a, b) => a.t - b.t); LS.set("otc-runs", list.slice(-1000)); },
+  add(g, s, d){ const r = {id:newId(), g, s:Math.round(s), t:Date.now(), day:dayKey(), week:weekKey()}; if (d) r.d = d; const all = this.all(); all.push(r); this.save(all); return r; },
+  of(g){ return this.all().filter(r => r.g === g); },
+  inPeriod(g, p){ const k = periodKey(p); return this.of(g).filter(r => p === "all" || (p === "day" ? r.day : r.week) === k); },
+  best(g, p){ return this.inPeriod(g, p).reduce((m, r) => Math.max(m, r.s), 0); },
+  bestRun(g, p){ return this.inPeriod(g, p).reduce((m, r) => !m || r.s > m.s ? r : m, null); },
+  merge(list){ const all = this.all(), have = new Set(all.map(r => r.id)); let n = 0; for (const r of list) if (!have.has(r.id)){ all.push({...r, up:true}); n++; } if (n) this.save(all); return n; },
+  markSent(ids){ const set = new Set(ids), all = this.all(); all.forEach(r => { if (set.has(r.id)) r.up = true; }); this.save(all); }
+};
+// keep each game's personal best in step with the history
+const syncBests = () => GAME_IDS.forEach(g => { const b = Runs.best(g, "all"); if (b > LS.get("otc-best-" + g, 0)) LS.set("otc-best-" + g, b); });
+const myName = () => LS.get("otc-nick", "") || "Anonymous";
+const runDoc = r => { const o = {g:r.g, s:r.s, t:r.t, day:r.day, week:r.week}; if (r.d) o.d = r.d; return o; };
+
+/* ---------- games in progress, saved so a player can stop and come back ---------- */
+const DAILY = g => g === "flip" || g === "roadmap";
+// difficulty: the daily games are the same for everyone; the rest can be eased or sped up, and score by how fast they run
+const DIFFS = ["easy", "normal", "hard"], DIFF_NAME = {easy:"Easy", normal:"Normal", hard:"Hard"};
+const diffOf = g => { const d = LS.get("otc-diff-" + g, "normal"); return DIFFS.includes(d) ? d : "normal"; };
+const Saves = {
+  get(g){
+    const s = LS.get("otc-save-" + g, null);
+    if (s && DAILY(g) && s.day !== dayKey()){ this.clear(g); return null; }   // yesterday's puzzle can't be resumed today
+    return s;
+  },
+  put(g, score, state){ const s = {g, t:Date.now(), day:dayKey(), score:Math.round(score || 0), state}; LS.set("otc-save-" + g, s); return s; },
+  clear(g){ try { localStorage.removeItem("otc-save-" + g); } catch(e){} Cloud.delSave(g); }
+};
+const ago = t => { const m = Math.round((Date.now() - t)/60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m/60) + " hr ago" : Math.round(m/1440) + (m < 2880 ? " day ago" : " days ago"); };
+
+/* ---------- online: shared leaderboards and your Product Advisory account (Firebase). Everything above works without it. ---------- */
+// The same Firebase project as assessment.productadvisory.co, so one account works on both. This web config only
+// names the project and is public by design; what anyone can read or write is set by firestore.rules in that project.
+const FB_CONFIG = {
+  apiKey:"AIzaSyAcECtS5c6WeOhKlwRK-LYFE47npbuq_eU", authDomain:"auth.productadvisory.co", projectId:"product-advisory-lms",
+  storageBucket:"product-advisory-lms.firebasestorage.app", messagingSenderId:"1081134406437", appId:"1:1081134406437:web:72e28604d093219e7698cc"
+};
+const FB_URL = "https://www.gstatic.com/firebasejs/10.13.0/";
+const EMU = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has("emulator");
+const OFFLINE = /^(localhost|127\.0\.0\.1|)$/.test(location.hostname) && !EMU;   // a local copy stays off the real project
+// One board per game, period and period key; one row per player on each: gameBoards/{game}_{d|w|a}_{key}/rows/{uid}
+const boardId = (g, p) => `${g}_${PKEY[p]}_${periodKey(p)}`;
+const Cloud = {
+  ok:false, user:null, db:null, auth:null, m:null, ready:null, syncing:null,
+  get configured(){ return !OFFLINE; },
+  get signedIn(){ return !!(this.ok && this.user); },
+  init(){
+    if (this.ready) return this.ready;
+    if (!this.configured) return this.ready = Promise.resolve(false);
+    return this.ready = (async () => {
+      const [appM, authM, fsM] = await Promise.all(["app", "auth", "firestore"].map(n => import(FB_URL + "firebase-" + n + ".js")));
+      const m = this.m = {...appM, ...authM, ...fsM};
+      const app = m.initializeApp(EMU ? {apiKey:"demo-key", authDomain:"127.0.0.1", projectId:"demo-otc", appId:"demo"} : FB_CONFIG, "off-the-clock");
+      this.auth = m.getAuth(app);
+      // a local copy, so scores made offline are sent when the connection comes back
+      try { this.db = m.initializeFirestore(app, {localCache: m.persistentLocalCache({tabManager: m.persistentMultipleTabManager()})}); }
+      catch(e){ this.db = m.getFirestore(app); }
+      if (EMU){ m.connectAuthEmulator(this.auth, "http://127.0.0.1:9099", {disableWarnings:true}); m.connectFirestoreEmulator(this.db, "127.0.0.1", 8080); }
+      this.user = await new Promise(res => { const off = m.onAuthStateChanged(this.auth, u => { off(); res(u); }); });
+      this.ok = true;
+      m.onAuthStateChanged(this.auth, u => { const was = this.user && this.user.uid; this.user = u; Account.render(); if (u && u.uid !== was) this.syncing = this.joined(); });
+      if (EMU) window.otcCloud = this;   // lets the emulator tests sign in without a pop-up
+      Account.render();
+      if (this.user) this.syncing = this.joined();
+      return true;
+    })().catch(e => { console.warn("Off the Clock: online scores are off.", e && (e.code || e.message)); this.ok = false; Account.render(); return false; });
+  },
+  // Signed in on this device. Scores played here before signing in go to the account; another account's are cleared first.
+  async joined(){
+    const uid = this.user.uid, owner = LS.get("otc-uid", "");
+    if (owner && owner !== uid) clearDevice();
+    if (owner !== uid){ const all = Runs.all(); all.forEach(r => { delete r.up; }); Runs.save(all); LS.set("otc-uid", uid); }
+    try { await this.sync(owner !== uid); GAME_IDS.forEach(g => { const s = LS.get("otc-save-" + g, null); if (s) this.putSave(s); }); }
+    catch(e){ console.warn("Off the Clock: sync", e.code || e.message); }
+  },
+  ref(...path){ return this.m.doc(this.db, ...path); },
+  rows(g, p){ return this.m.collection(this.db, "gameBoards", boardId(g, p), "rows"); },
+  rowRef(g, p){ return this.ref("gameBoards", boardId(g, p), "rows", this.user.uid); },
+  // put your best for a period on the board, only if it beats what is there
+  async raise(g, p, s, d){
+    if (!this.signedIn || !(s > 0)) return;
+    const m = this.m, ref = this.rowRef(g, p);
+    let cur = null; try { const x = await m.getDoc(ref); cur = x.exists() ? x.data() : null; } catch(e){}
+    if (cur && cur.s >= s && cur.n === myName()) return;
+    const data = {g, p:PKEY[p], k:periodKey(p), uid:this.user.uid, n:myName(), s:Math.max(s, cur ? cur.s : 0), t:m.serverTimestamp()};
+    const dd = cur && cur.s > s ? cur.d : d; if (DIFFS.includes(dd)) data.d = dd;
+    m.setDoc(ref, data).catch(e => console.warn("Off the Clock: board", e.code || e.message));
+  },
+  // a finished run: into your history, then onto any board where it is your best
+  async submit(run){
+    if (!(await this.init()) || !this.user) return false;
+    const m = this.m;
+    m.setDoc(this.ref("gamePlayers", this.user.uid, "runs", run.id), runDoc(run)).catch(e => console.warn("Off the Clock: history", e.code || e.message));
+    Runs.markSent([run.id]);
+    await Promise.all(["day", "week", "all"].map(p => run.s >= Runs.best(run.g, p) ? this.raise(run.g, p, run.s, run.d) : null));
+    return true;
+  },
+  async top(g, p){
+    const m = this.m;
+    return (await m.getDocs(m.query(this.rows(g, p), m.orderBy("s", "desc"), m.limit(10)))).docs.map(d => d.data());
+  },
+  // where you stand: your row, how many beat it, how many players in all. Signed out, where a score of s would stand.
+  async standing(g, p, s){
+    const m = this.m, total = (await m.getCountFromServer(this.rows(g, p))).data().count;
+    let row = null;
+    if (this.user){ const mine = await m.getDoc(this.rowRef(g, p)); row = mine.exists() ? mine.data() : null; }
+    const at = row ? row.s : s;
+    if (!(at > 0)) return {total, row};
+    const above = (await m.getCountFromServer(m.query(this.rows(g, p), m.where("s", ">", at)))).data().count;
+    return {total, row, rank:above + 1, would: !row};
+  },
+  async setName(n){
+    if (!this.signedIn) return;
+    const m = this.m;
+    m.setDoc(this.ref("gamePlayers", this.user.uid), {n, t:Date.now()}).catch(() => {});
+    await Promise.all(GAME_IDS.flatMap(g => ["day", "week", "all"].map(async p => {
+      try { const ref = this.rowRef(g, p), x = await m.getDoc(ref); if (x.exists() && x.data().n !== n) await m.updateDoc(ref, {n, t:m.serverTimestamp()}); } catch(e){}
+    })));
+  },
+  putSave(s){ if (!this.signedIn || !s) return; this.m.setDoc(this.ref("gamePlayers", this.user.uid, "saves", s.g), {g:s.g, t:s.t, day:s.day, score:s.score, state:JSON.stringify(s.state)}).catch(() => {}); },
+  delSave(g){ if (!this.signedIn) return; this.m.deleteDoc(this.ref("gamePlayers", this.user.uid, "saves", g)).catch(() => {}); },
+  // bring this device and the account into step: send runs not yet sent, fetch the rest, newest saved games win
+  async sync(full){
+    if (!this.signedIn) return;
+    const m = this.m, uid = this.user.uid, unsent = Runs.all().filter(r => !r.up);
+    for (let i = 0; i < unsent.length; i += 400){
+      const b = m.writeBatch(this.db);
+      unsent.slice(i, i + 400).forEach(r => b.set(this.ref("gamePlayers", uid, "runs", r.id), runDoc(r)));
+      b.commit().catch(e => console.warn("Off the Clock: history", e.code || e.message));
+    }
+    Runs.markSent(unsent.map(r => r.id));
+    const [runs, saves, me] = await Promise.all([
+      m.getDocs(m.query(m.collection(this.db, "gamePlayers", uid, "runs"), m.orderBy("t", "desc"), m.limit(1000))),
+      m.getDocs(m.collection(this.db, "gamePlayers", uid, "saves")),
+      m.getDoc(this.ref("gamePlayers", uid))
+    ]);
+    const added = Runs.merge(runs.docs.map(d => ({id:d.id, ...d.data()})));
+    saves.docs.forEach(d => { const s = d.data(), here = LS.get("otc-save-" + s.g, null); if (!here || here.t < s.t){ try { LS.set("otc-save-" + s.g, {...s, state:JSON.parse(s.state)}); } catch(e){} } });
+    if (me.exists() && me.data().n && !LS.get("otc-nick", "")) LS.set("otc-nick", me.data().n);
+    else if (!me.exists() && LS.get("otc-nick", "")) m.setDoc(this.ref("gamePlayers", uid), {n:LS.get("otc-nick", ""), t:Date.now()}).catch(() => {});
+    syncBests();
+    if (added || unsent.length || full) for (const g of GAME_IDS) for (const p of ["day", "week", "all"]){ const r = Runs.bestRun(g, p); if (r) await this.raise(g, p, r.s, r.d); }
+    refreshPicks(); Mine.render(); refreshBoard(); Account.render();
+    if (current && !session && (added || full)) select(current.id);
+  },
+  async signOut(){
+    if (!confirm("Sign out? Your scores and saved games stay in your account, and this device starts fresh.")) return;
+    if (session) teardown();
+    await this.m.signOut(this.auth);
+    clearDevice();
+    Account.render(); refreshPicks(); Mine.render(); refreshBoard(); if (current) select(current.id);
+    toast("Signed out");
+  }
+};
+// forget the signed-in player's scores and saves on this device (their account keeps them)
+function clearDevice(){
+  ["otc-runs", "otc-scores", "otc-nick", "otc-uid", ...GAME_IDS.flatMap(g => ["otc-best-" + g, "otc-save-" + g])].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
+  LS.set("otc-runs", []);
+}
+
+/* ---------- sign in with a Product Advisory account, in the games' own look ---------- */
+const AUTH_ERR = {
+  "auth/email-already-in-use":"That email already has an account. Sign in instead.",
+  "auth/invalid-email":"That email address doesn't look right.",
+  "auth/weak-password":"Use at least 8 characters for your password.",
+  "auth/wrong-password":"That email and password don't match.",
+  "auth/invalid-credential":"That email and password don't match.",
+  "auth/invalid-login-credentials":"That email and password don't match.",
+  "auth/user-not-found":"That email and password don't match.",
+  "auth/user-disabled":"This account is turned off. Contact Product Advisory for help.",
+  "auth/too-many-requests":"Too many tries. Wait a few minutes, then try again.",
+  "auth/network-request-failed":"We couldn't reach the sign-in service. Check your connection, then try again.",
+  "auth/popup-blocked":"Your browser blocked the Google window. Allow pop-ups for this site, then try again.",
+  "auth/unauthorized-domain":"Sign-in isn't switched on for this site yet. Please try again later.",
+  "auth/operation-not-allowed":"That way of signing in isn't available right now.",
+  "auth/invalid-verification-code":"That code didn't match. Codes change every 30 seconds, so try the current one.",
+  "auth/invalid-totp-code":"That code didn't match. Codes change every 30 seconds, so try the current one.",
+  "auth/missing-code":"Enter the 6-digit code from your authenticator app."
+};
+const QUIET = new Set(["auth/popup-closed-by-user", "auth/cancelled-popup-request", "auth/user-cancelled"]);
+const SignIn = {
+  mode:"in", mfa:null, back:null,
+  open(then){
+    this.back = then || null;
+    if (!Cloud.ok){ Cloud.init().then(on => on ? this.open(then) : toast("Sign-in can't be reached right now. Please try again in a moment.")); return; }
+    if (session && !current.dom) session.pause(true);
+    this.show("in");
+    try { $("#signin").showModal(); } catch(e){ $("#signin").setAttribute("open", ""); }
+    $("#siEmail").focus();
+  },
+  show(mode){
+    this.mode = mode; const dlg = $("#signin");
+    dlg.dataset.mode = mode;
+    $("#siTitle").textContent = {in:"Sign in", up:"Create your account", reset:"Reset your password", code:"Enter your code"}[mode];
+    $("#siLede").textContent = {in:"Use your Product Advisory account, the same one as the assessment. Signing in posts your scores to the leaderboard and keeps your games on every device.", up:"One free account for Off the Clock and the Product Advisory assessment.", reset:"Enter your email and we'll send you a link to choose a new password.", code:"Open your authenticator app and enter the current 6-digit code for Product Advisory."}[mode];
+    $("#siSubmit").textContent = {in:"Sign in", up:"Create account", reset:"Send reset link", code:"Verify"}[mode];
+    $("#siPw").autocomplete = mode === "up" ? "new-password" : "current-password";
+    dlg.querySelectorAll("[data-for]").forEach(el => { el.hidden = !el.dataset.for.split(" ").includes(mode); el.querySelectorAll("input").forEach(i => i.disabled = el.hidden); });
+    this.err(""); $("#siMsg").textContent = "";
+    if (mode === "code") $("#siCode").focus();
+  },
+  err(t){ $("#siErr").textContent = t; },
+  busy(on){ $("#signin").querySelectorAll("button, input").forEach(b => { if (on) b.dataset.was = b.disabled ? "1" : ""; b.disabled = on ? true : b.dataset.was === "1"; }); },
+  // The account may ask for a second step: a code from an authenticator app.
+  async twoStep(run){
+    try { return await run(); }
+    catch(e){
+      if (!e || e.code !== "auth/multi-factor-auth-required") throw e;
+      const m = Cloud.m, resolver = m.getMultiFactorResolver(Cloud.auth, e), hint = resolver.hints.find(h => h.factorId === m.TotpMultiFactorGenerator.FACTOR_ID);
+      if (!hint) throw Object.assign(new Error("unsupported"), {code:"auth/operation-not-allowed"});
+      return new Promise((resolve, reject) => { this.mfa = {resolver, hint, resolve, reject}; this.busy(false); this.show("code"); });
+    }
+  },
+  done(isNew){
+    const dlg = $("#signin"); if (dlg.open) dlg.close();
+    toast(isNew ? "Welcome! Your scores now post to the leaderboard." : "Signed in. Your scores now post to the leaderboard.");
+    const f = this.back; this.back = null; if (f) setTimeout(f, 300);
+  },
+  async submit(){
+    const m = Cloud.m, a = Cloud.auth, email = $("#siEmail").value.trim(), pw = $("#siPw").value;
+    this.err("");
+    if (this.mode === "code"){
+      const code = $("#siCode").value.replace(/\D/g, "");
+      if (code.length !== 6) return this.err(AUTH_ERR["auth/missing-code"]);
+      const x = this.mfa; this.busy(true);
+      try { const cred = await x.resolver.resolveSignIn(m.TotpMultiFactorGenerator.assertionForSignIn(x.hint.uid, code)); this.mfa = null; x.resolve(cred); }
+      catch(e){ this.err(AUTH_ERR[e.code] || "That didn't work. Try again."); }
+      finally { this.busy(false); }
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return this.err("Enter your email address, like name@company.com.");
+    if (this.mode === "reset"){
+      this.busy(true);
+      try { await m.sendPasswordResetEmail(a, email); }
+      catch(e){ if (e.code !== "auth/user-not-found" && e.code !== "auth/invalid-email"){ this.busy(false); return this.err(AUTH_ERR[e.code] || "That didn't work. Try again."); } }
+      this.busy(false); $("#siMsg").textContent = "If there's an account for " + email + ", a reset link is on its way. Check your inbox.";
+      return;
+    }
+    if (!pw) return this.err("Enter your password.");
+    if (this.mode === "up"){
+      const name = $("#siName").value.trim();
+      if (!name) return this.err("Enter your name. It stays private: the leaderboard only shows your nickname.");
+      if (pw.length < 8) return this.err(AUTH_ERR["auth/weak-password"]);
+      if (!$("#siTerms").checked) return this.err("Please agree to the Terms of Use and Privacy Policy to create an account.");
+      this.busy(true);
+      try {
+        const cred = await m.createUserWithEmailAndPassword(a, email, pw);
+        await m.updateProfile(cred.user, {displayName:name});
+        m.sendEmailVerification(cred.user).catch(() => {});
+        await m.setDoc(Cloud.ref("progress", cred.user.uid), {courses:{}, agreedToTermsAt:new Date().toISOString()}, {merge:true});
+        this.busy(false); this.done(true);
+      } catch(e){ this.busy(false); this.err(AUTH_ERR[e.code] || "Something went wrong creating your account. Please try again."); }
+      return;
+    }
+    this.busy(true);
+    try { await this.twoStep(() => m.signInWithEmailAndPassword(a, email, pw)); this.busy(false); this.done(false); }
+    catch(e){ this.busy(false); if (this.mode !== "code") this.err(AUTH_ERR[e.code] || "That didn't work. Try again."); }
+  },
+  async google(){
+    const m = Cloud.m; this.err("");
+    try {
+      const r = await this.twoStep(() => m.signInWithPopup(Cloud.auth, new m.GoogleAuthProvider()));
+      const isNew = !!(m.getAdditionalUserInfo(r) || {}).isNewUser;
+      if (isNew) m.setDoc(Cloud.ref("progress", r.user.uid), {agreedToTermsAt:new Date().toISOString()}, {merge:true}).catch(() => {});
+      this.done(isNew);
+    } catch(e){ if (!QUIET.has(e.code)) this.err(AUTH_ERR[e.code] || "Google sign-in didn't work. Try again."); }
   }
 };
 
@@ -414,11 +936,11 @@ function local(e){
   return {x:(e.clientX - r.left) * VW / r.width, y:(e.clientY - r.top) * VH / r.height};
 }
 function rr(x, y, w, h, r){ ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
-const modal = () => $("#over").open || $("#learn").open;
+const modal = () => $("#over").open || $("#learn").open || $("#sound").open || $("#signin").open;
 const typing = e => { const t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable); };
 const say = t => { $("#live").textContent = ""; setTimeout(() => $("#live").textContent = t, 30); };
 
-let current = null, session = null, period = "day", lastPost = null, idleDraw = null;
+let current = null, session = null, period = "day", idleDraw = null;
 
 function makeSession(){
   const offs = []; let raf = 0, alive = true, last = 0, step = null;
@@ -435,12 +957,15 @@ function makeSession(){
       const tick = now => { if (!alive) return; const dt = Math.min(0.05, (now - last)/1000); last = now; step(s.paused ? 0 : dt); raf = requestAnimationFrame(tick); };
       raf = requestAnimationFrame(tick);
     },
-    pause(v){ if (s.over) return; s.paused = v; $("#pauseBtn").textContent = v ? "Resume" : "Pause"; $("#pauseBtn").setAttribute("aria-pressed", v ? "true" : "false"); if (v) say("Paused"); },
-    end(){ alive = false; cancelAnimationFrame(raf); offs.forEach(f => f()); }
+    pause(v){ if (s.over) return; s.paused = v; Sound.duck(v); if (v) saveNow(true); $("#pauseBtn").textContent = v ? "Resume" : "Pause"; $("#pauseBtn").setAttribute("aria-pressed", v ? "true" : "false"); if (v) say("Paused"); },
+    end(){ alive = false; cancelAnimationFrame(raf); offs.forEach(f => f()); Sound.setPace(1); Sound.duck(false); }
   };
   return s;
 }
-function setScore(v, label){ $("#score").textContent = typeof v === "number" ? fmt(v) : v; if (label) $("#slabel").textContent = label; }
+let scoreLabel = "Score", multShown = "";
+function setScore(v, label){ $("#score").textContent = typeof v === "number" ? fmt(v) : v; if (label){ scoreLabel = label; multShown = ""; $("#slabel").textContent = label; } }
+// the live points multiplier: faster play scores more
+function setMult(m){ const t = "×" + (Math.round(m*10)/10).toFixed(1); if (t === multShown) return; multShown = t; $("#slabel").textContent = scoreLabel + " " + t; $("#slabel").title = "Points are multiplied by " + t.slice(1) + " at this speed"; }
 // draws the paused veil on the canvas after a game's own frame
 function veil(){
   if (!session || !session.paused) return;
@@ -448,6 +973,7 @@ function veil(){
   ctx.fillStyle = T.ink; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
   ctx.font = "400 40px " + T.display; ctx.fillText("Paused", VW/2, VH/2);
   ctx.fillStyle = T.muted; ctx.font = "600 13px " + T.body; ctx.fillText("Press P or Resume to carry on", VW/2, VH/2 + 28);
+  ctx.font = "500 12px " + T.body; ctx.fillText("Your game is saved. You can close this page and come back.", VW/2, VH/2 + 50);
 }
 
 /* ======================================================================
@@ -461,19 +987,26 @@ const MergeJar = {
   extra(){
     return '<h3>Size ladder</h3><div class="ladder" role="img" aria-label="Eleven sizes, smallest to largest">' + this.R.map((r,i) => `<i style="width:${Math.round(r*0.42)}px;height:${Math.round(r*0.42)}px;background:${orbColor(i)}" title="Size ${i+1}"></i>`).join("") + "</div>";
   },
-  start(S, over){
+  start(S, over, sv){
     const R = this.R, W = VW, H = VH, L = 12, RW = W - 12, FLOOR = H - 12, LINE = 96, DROPY = 50;
     const PTS = R.map((_, i) => (i+1)*(i+2));
     const rnd = () => Math.floor(Math.random() * Math.random() * 5.2);
+    const D = S.diff || "normal", GRAV = {easy:1150, normal:1500, hard:1900}[D], COOL = {easy:0.6, normal:0.5, hard:0.4}[D];
+    let fill = 0;
+    // points: faster gravity and a fuller jar both raise the multiplier
+    const mult = () => (GRAV/1500) * (1 + 0.5*fill);
     let balls = [], cur = rnd(), next = rnd(), px = W/2, cool = 0, score = 0, warn = 0, done = false, pops = [];
-    setScore(0, "Score");
+    if (sv){ balls = sv.balls.map(b => ({...b, age:2})); cur = sv.cur; next = sv.next; score = sv.score; }
+    setScore(score, "Score"); setMult(mult());
+    const r1 = v => Math.round(v*10)/10;
+    S.snap = () => done || (!balls.length && !score) ? null : {score, state:{balls:balls.filter(b => !b.dead).map(b => ({x:r1(b.x), y:r1(b.y), vx:r1(b.vx), vy:r1(b.vy), t:b.t})), cur, next, score}};
     const nextEl = () => { $("#extra").innerHTML = '<h3>Next</h3><div class="row"><i style="display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:'+orbColor(next)+';color:'+orbInk(next)+';font:700 11px var(--mono);font-style:normal">'+(next+1)+'</i><span class="meta">size '+(next+1)+'</span></div>' + this.extra(); };
     this.refresh = nextEl; nextEl();
     const drop = () => {
       if (cool > 0 || done || S.paused) return;
       const r = R[cur];
       balls.push({x:clamp(px, L+r, RW-r), y:DROPY, vx:(Math.random()-.5)*4, vy:0, t:cur, age:0});
-      cur = next; next = rnd(); cool = 0.5; nextEl();
+      cur = next; next = rnd(); cool = COOL; nextEl(); Sound.play("drop");
     };
     let downAt = null;
     S.on(cv, "pointermove", e => { px = local(e).x; });
@@ -487,7 +1020,7 @@ const MergeJar = {
     });
 
     function physics(dt){
-      for (const b of balls){ b.vy += 1500*dt; b.vx *= 0.996; b.x += b.vx*dt; b.y += b.vy*dt; b.age += dt; }
+      for (const b of balls){ b.vy += GRAV*dt; b.vx *= 0.996; b.x += b.vx*dt; b.y += b.vy*dt; b.age += dt; }
       const born = [];
       for (let it = 0; it < 5; it++){
         for (let i = 0; i < balls.length; i++){
@@ -499,10 +1032,10 @@ const MergeJar = {
             if (a.t === b.t){
               a.dead = b.dead = true;
               const t = a.t;
-              if (t === R.length - 1){ score += 2000; pops.push({x:(a.x+b.x)/2, y:(a.y+b.y)/2, r:R[t], life:0.6, c:orbColor(t)}); }
+              if (t === R.length - 1){ score += Math.round(2000*mult()); Sound.play("big"); pops.push({x:(a.x+b.x)/2, y:(a.y+b.y)/2, r:R[t], life:0.6, c:orbColor(t)}); }
               else {
                 born.push({x:(a.x+b.x)/2, y:(a.y+b.y)/2, vx:(a.vx+b.vx)/2, vy:Math.min(a.vy,b.vy)/2 - 60, t:t+1, age:0.6});
-                score += PTS[t+1];
+                score += Math.round(PTS[t+1]*mult()); Sound.play("merge", t + 1);
                 pops.push({x:(a.x+b.x)/2, y:(a.y+b.y)/2, r:R[t+1], life:0.35, c:orbColor(t+1)});
               }
               break;
@@ -556,12 +1089,19 @@ const MergeJar = {
       if (warn > 0.05 && !done){ ctx.fillStyle = T.danger; ctx.font = "700 12px " + T.body; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillText("Too high: " + Math.max(0, 2 - warn).toFixed(1) + "s", W/2, LINE - 8); }
     }
 
+    let warnTick = 0;
     S.loop(dt => {
+      if (cool > 0 && cool - dt <= 0 && !done) Sound.play("load");
       cool -= dt;
       if (!done && dt > 0){
         physics(dt/2); physics(dt/2);
         const risky = balls.some(b => b.age > 1.2 && b.y - R[b.t] < LINE && Math.abs(b.vy) < 80);
         warn = risky ? warn + dt : Math.max(0, warn - dt*2);
+        if (warn > 0.05){ warnTick -= dt; if (warnTick <= 0){ Sound.play("warn"); warnTick = Math.max(0.12, 0.5 - warn*0.18); } } else warnTick = 0;
+        // the higher the pile, the faster the music
+        const top = balls.reduce((m, b) => Math.min(m, b.y - R[b.t]), FLOOR);
+        fill = clamp((FLOOR - top)/(FLOOR - LINE), 0, 1);
+        Sound.setPace(GRAV/1500 + 0.45*fill); setMult(mult());
         if (warn > 2){ done = true; S.over = true; setTimeout(() => over(score, {}), 700); }
       }
       pops.forEach(p => p.life -= dt); pops = pops.filter(p => p.life > 0);
@@ -578,28 +1118,33 @@ const Strata = {
   intro:"A slab slides across the top of the tower. Drop it so it lines up. Anything hanging over the edge is trimmed away.",
   how:["Tap, click, or press <kbd>Space</kbd> to drop the slab.", "Overhang is cut off, so the tower narrows.", "Land within a hair of perfect to keep the full width.", "Three perfect drops in a row widen the slab again.", "Miss the tower entirely and the run ends. <kbd>P</kbd> pauses."],
   extra(){ return ""; },
-  start(S, over){
+  start(S, over, sv){
     const W = VW, H = VH, BH = 22, BASEY = H - 70, MAXW = 210;
     let stack = [{x:(W-190)/2, w:190}], cur, falling = [], score = 0, streak = 0, camY = 0, camT = 0, done = false, flash = 0, msg = "";
-    setScore(0, "Height");
+    const D = S.diff || "normal", SP = {easy:[100, 4, 300], normal:[130, 5, 360], hard:[165, 6, 430]}[D];
+    if (sv){ stack = sv.stack; streak = sv.streak; score = sv.score != null ? sv.score : (stack.length - 1)*10; camY = Math.max(0, stack.length*BH - (BASEY - H*0.42)); }
+    setScore(score, "Score");
+    S.snap = () => done || stack.length < 2 ? null : {score, state:{stack:stack.map(b => ({x:Math.round(b.x*10)/10, w:Math.round(b.w*10)/10})), streak, score}};
     const spawn = () => { const w = stack[stack.length-1].w, fromLeft = stack.length % 2 === 0; cur = {x: fromLeft ? -w : W, w, dir: fromLeft ? 1 : -1}; };
     spawn();
-    const speed = () => Math.min(360, 130 + stack.length*5);
+    // a layer is worth 10 points at the normal starting speed, more as the slab speeds up; a perfect drop doubles it
+    const speed = () => Math.min(SP[2], SP[0] + stack.length*SP[1]);
+    setMult(speed()/130);
     const place = () => {
       if (done || !cur) return;
       const prev = stack[stack.length-1], lvl = stack.length;
       const left = Math.max(cur.x, prev.x), right = Math.min(cur.x + cur.w, prev.x + prev.w), ov = right - left;
-      if (ov <= 0){ falling.push({x:cur.x, w:cur.w, y:BASEY - lvl*BH, vy:0, c:lvl}); cur = null; done = true; S.over = true; setTimeout(() => over(stack.length - 1, {}), 900); return; }
-      let nx, nw;
-      if (Math.abs(cur.x - prev.x) <= 4){
-        streak++; nx = prev.x; nw = prev.w; flash = 0.5; msg = streak > 1 ? "Perfect ×" + streak : "Perfect";
+      if (ov <= 0){ Sound.play("miss"); falling.push({x:cur.x, w:cur.w, y:BASEY - lvl*BH, vy:0, c:lvl}); cur = null; done = true; S.over = true; setTimeout(() => over(score, {layers:stack.length - 1}), 900); return; }
+      let nx, nw; const pts = Math.round(10*speed()/130);
+      if (Math.abs(cur.x - prev.x) <= 4){ score += pts;
+        streak++; nx = prev.x; nw = prev.w; flash = 0.5; Sound.play(streak >= 3 ? "big" : "clear", streak*2); msg = streak > 1 ? "Perfect ×" + streak : "Perfect";
         if (streak >= 3 && nw < MAXW){ nw = Math.min(MAXW, nw + 10); nx = clamp(nx - 5, 0, W - nw); }
       } else {
-        streak = 0; nx = left; nw = ov; msg = "";
+        streak = 0; nx = left; nw = ov; msg = ""; Sound.play("drop");
         const cutX = cur.x < prev.x ? cur.x : right, cutW = cur.w - ov;
         falling.push({x:cutX, w:cutW, y:BASEY - lvl*BH, vy:0, c:lvl});
       }
-      stack.push({x:nx, w:nw}); score = stack.length - 1; setScore(score); spawn();
+      score += pts; stack.push({x:nx, w:nw}); setScore(score); spawn(); Sound.setPace(speed()/130); setMult(speed()/130);
     };
     S.on(cv, "pointerdown", e => { e.preventDefault(); place(); });
     S.on(window, "keydown", e => { if (e.key === " " || e.key === "Enter"){ e.preventDefault(); if (!e.repeat) place(); } });
@@ -623,6 +1168,7 @@ const Strata = {
       stack.forEach((s, i) => { const y = BASEY - i*BH + camY; if (y > -BH && y < H) slab(s.x, y, s.w, i); });
       if (cur) slab(cur.x, BASEY - stack.length*BH + camY, cur.w, stack.length);
       falling.forEach(f => { ctx.globalAlpha = 0.75; slab(f.x, f.y + camY, f.w, f.c); ctx.globalAlpha = 1; });
+      ctx.fillStyle = T.muted; ctx.font = "700 11px " + T.mono; ctx.textAlign = "right"; ctx.fillText("LAYER " + (stack.length - 1), W - 12, 20);
       if (flash > 0 && msg){ ctx.globalAlpha = Math.min(1, flash*3); ctx.fillStyle = T.ink; ctx.font = "italic 30px " + T.display; ctx.textAlign = "center"; ctx.fillText(msg, W/2, 64); ctx.globalAlpha = 1; }
       veil();
     });
@@ -643,48 +1189,68 @@ const Stackwise = {
   intro:"Falling blocks come in three colors. Clear lines as usual, but a line made of a single color is a pure line and scores triple.",
   how:["<kbd>←</kbd> <kbd>→</kbd> move, <kbd>↑</kbd> or <kbd>X</kbd> rotate, <kbd>Z</kbd> rotate back.", "<kbd>↓</kbd> soft drop, <kbd>Space</kbd> hard drop, <kbd>C</kbd> hold, <kbd>P</kbd> pause.", "On a phone, use the buttons, or drag the board to move and tap it to rotate.", "Clear a row that is all one color for a pure line bonus.", "Every 10 lines the level and speed go up."],
   extra(){ return '<h3>Colors</h3><div class="row">' + [0,1,2].map(i => `<i style="display:block;width:18px;height:18px;border-radius:4px;background:${stackColor(i)}"></i>`).join("") + '<span class="meta">pure line ×3</span></div>'; },
-  start(S, over){
+  start(S, over, sv){
     const C = 24, COLS = 10, ROWS = 20, PX = 252;
     const board = Array.from({length:ROWS}, () => Array(COLS).fill(-1));
-    let bag = [], queue = [], piece = null, hold = null, held = false, score = 0, lines = 0, level = 1, grav = 0, lockT = 0, resets = 0, done = false, banner = "", bannerT = 0, clearing = null;
+    const D = S.diff || "normal", GMUL = {easy:1.4, normal:1, hard:0.75}[D], L0 = D === "hard" ? 3 : 1;
+    let bag = [], queue = [], piece = null, hold = null, held = false, score = 0, lines = 0, level = L0, grav = 0, lockT = 0, resets = 0, done = false, banner = "", bannerT = 0, clearing = null;
     setScore(0, "Score");
     const draw7 = () => { if (!bag.length){ bag = Object.keys(SHAPES); for (let i = bag.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } } return bag.pop(); };
     const mk = (k, col) => ({k, m:SHAPES[k].map(r => r.slice()), col: col ?? Math.floor(Math.random()*3), x: k === "O" ? 4 : 3, y: k === "I" ? -1 : 0});
+    if (sv){
+      sv.board.forEach((row, r) => { board[r] = row.slice(); });
+      bag = sv.bag.slice(); queue = sv.queue.map(q => mk(q.k, q.col)); hold = sv.hold; held = sv.held; score = sv.score; lines = sv.lines; level = sv.level;
+      setScore(score);
+    }
     while (queue.length < 3) queue.push(mk(draw7()));
     const hit = (m, x, y) => { for (let r = 0; r < m.length; r++) for (let c = 0; c < m[r].length; c++) if (m[r][c]){ const X = x+c, Y = y+r; if (X < 0 || X >= COLS || Y >= ROWS) return true; if (Y >= 0 && board[Y][X] >= 0) return true; } return false; };
-    const spawn = () => { piece = queue.shift(); piece.x = piece.k === "O" ? 4 : 3; piece.y = piece.k === "I" ? -1 : 0; queue.push(mk(draw7())); held = false; lockT = 0; resets = 0; if (hit(piece.m, piece.x, piece.y)) end(); };
+    const spawn = () => { Sound.play("load"); piece = queue.shift(); piece.x = piece.k === "O" ? 4 : 3; piece.y = piece.k === "I" ? -1 : 0; queue.push(mk(draw7())); held = false; lockT = 0; resets = 0; if (hit(piece.m, piece.x, piece.y)) end(); };
     const end = () => { if (done) return; done = true; S.over = true; setTimeout(() => over(score, {lines}), 800); };
-    const interval = () => Math.max(0.07, 0.8 - (level-1)*0.07);
+    // line points scale with the level and with how fast pieces fall: slower falls score less, faster more
+    const interval = () => Math.max(0.05, Math.max(0.07, 0.8 - (level-1)*0.07)*GMUL);
+    const mult = () => level/GMUL;
     const live = () => piece && !done && !clearing && !S.paused;
     const touched = () => { if (hit(piece.m, piece.x, piece.y+1) && resets < 15){ lockT = 0; resets++; } };
-    const move = dx => { if (!live()) return; if (!hit(piece.m, piece.x+dx, piece.y)){ piece.x += dx; touched(); } };
+    const move = dx => { if (!live()) return; if (!hit(piece.m, piece.x+dx, piece.y)){ piece.x += dx; touched(); Sound.play("tick"); } };
     const rotate = dir => {
       if (!live() || piece.k === "O") return;
       const m = dir > 0 ? rotCW(piece.m) : rotCCW(piece.m);
-      for (const [kx, ky] of [[0,0],[-1,0],[1,0],[-2,0],[2,0],[0,-1]]) if (!hit(m, piece.x+kx, piece.y+ky)){ piece.m = m; piece.x += kx; piece.y += ky; touched(); return; }
+      for (const [kx, ky] of [[0,0],[-1,0],[1,0],[-2,0],[2,0],[0,-1]]) if (!hit(m, piece.x+kx, piece.y+ky)){ piece.m = m; piece.x += kx; piece.y += ky; touched(); Sound.play("tock"); return; }
     };
     const soft = () => { if (!live()) return; if (!hit(piece.m, piece.x, piece.y+1)){ piece.y++; score += 1; setScore(score); grav = 0; } };
-    const hard = () => { if (!live()) return; let n = 0; while (!hit(piece.m, piece.x, piece.y+1)){ piece.y++; n++; } score += n*2; lock(); };
+    const hard = () => { if (!live()) return; let n = 0; while (!hit(piece.m, piece.x, piece.y+1)){ piece.y++; n++; } score += n*2; Sound.play("thud"); lock(); };
     const doHold = () => { if (!live() || held) return; const k = piece.k, col = piece.col; if (hold){ queue.unshift(mk(hold.k, hold.col)); } hold = {k, col}; spawn(); held = true; };
     function lock(){
       let topOut = false;
       piece.m.forEach((row, r) => row.forEach((v, c) => { if (v){ const Y = piece.y + r; if (Y < 0) topOut = true; else board[Y][piece.x + c] = piece.col; } }));
       piece = null;
       if (topOut){ end(); return; }
+      Sound.play("drop");
       const full = []; for (let r = 0; r < ROWS; r++) if (board[r].every(v => v >= 0)) full.push(r);
       if (full.length){
         const pure = full.filter(r => board[r].every(v => v === board[r][0])).length;
-        const base = [0, 100, 300, 500, 800][full.length] * level, bonus = pure * 2 * (base / full.length);
+        const base = Math.round([0, 100, 300, 500, 800][full.length] * mult()), bonus = pure * 2 * (base / full.length);
         const prevLevel = level;
-        score += base + bonus; lines += full.length; level = Math.floor(lines/10) + 1;
+        score += base + bonus; lines += full.length; level = Math.floor(lines/10) + L0; setMult(mult());
         banner = pure ? (pure > 1 ? pure + " pure lines" : "Pure line") + " ×3" : (full.length === 4 ? "Four lines" : level > prevLevel ? "Level " + level : ""); bannerT = banner ? 1.2 : 0;
         if (banner) say(banner.replace("×3", "triple score"));
+        Sound.play(pure || full.length === 4 || level > prevLevel ? "big" : "clear", full.length*2);
+        Sound.setPace(1 + (level - 1)*0.06);
         clearing = {rows: full, t: 0.18};
       } else spawn();
       setScore(score);
     }
     const finishClear = () => { clearing.rows.sort((a,b) => a-b).forEach(r => { board.splice(r, 1); board.unshift(Array(COLS).fill(-1)); }); clearing = null; spawn(); };
-    spawn();
+    if (sv && sv.piece && !hit(sv.piece.m, sv.piece.x, sv.piece.y)){ piece = {...sv.piece, m:sv.piece.m.map(r => r.slice())}; lockT = 0; resets = 0; }
+    else spawn();
+    Sound.setPace(1 + (level - 1)*0.06); setMult(mult());
+    S.snap = () => {
+      if (done || (!score && board.every(r => r.every(v => v < 0)))) return null;
+      // a row clearing right now is saved as already cleared
+      let b = board.map(r => r.slice());
+      if (clearing){ clearing.rows.slice().sort((x, y) => x - y).forEach(r => { b.splice(r, 1); b.unshift(Array(COLS).fill(-1)); }); }
+      return {score, state:{board:b, bag:bag.slice(), queue:queue.map(q => ({k:q.k, col:q.col})), piece: piece && !clearing ? {k:piece.k, m:piece.m, col:piece.col, x:piece.x, y:piece.y} : null, hold, held, score, lines, level}};
+    };
 
     // keyboard
     S.on(window, "keydown", e => {
@@ -769,7 +1335,7 @@ const DailyFlip = {
   intro:"Tapping a tile flips it and its four neighbors. Turn every tile off. Everyone gets the same puzzle each day.",
   how:["Tap a tile to flip it and the tiles above, below, left, and right.", "Goal: every tile off.", "Par is the number of taps the puzzle was built with.", "Fewer taps and less time score higher. The clock starts on your first tap.", "Your first solve of the day goes on the board. Replays are for practice.", "Keys: arrows move between tiles, <kbd>Enter</kbd> flips, <kbd>U</kbd> undoes."],
   extra(){ return ""; },
-  start(S, over){
+  start(S, over, sv){
     const N = 5, today = dayKey(), num = Math.round((new Date(today + "T12:00:00") - new Date("2026-10-01T12:00:00"))/864e5) + 1;
     const seed = [...today].reduce((h, ch) => Math.imul(h ^ ch.charCodeAt(0), 16777619), 2166136261);
     const rand = mulberry(seed), par = 6 + Math.floor(rand()*4);
@@ -780,6 +1346,9 @@ const DailyFlip = {
     const start = Array(N*N).fill(0); cells.forEach(i => flipAt(start, i));
     const played = LS.get("otc-flip-" + today, null);
     let b = start.slice(), hist = [], t0 = null, solved = false, elapsed = 0, focusI = 12;
+    if (sv && sv.b && sv.b.length === N*N){ b = sv.b.slice(); hist = sv.hist.slice(); elapsed = sv.elapsed; if (hist.length) t0 = performance.now() - elapsed*1000; }
+    // the clock only runs while the page is open
+    S.snap = () => solved || !hist.length ? null : {score:0, state:{b:b.slice(), hist:hist.slice(), elapsed:Math.round(elapsed*10)/10}};
     const box = $("#flip"); box.hidden = false; cv.hidden = true;
     setScore("—", "Score");
     box.innerHTML = `<div class="meta">Puzzle #${num} · par ${par}</div><div class="board" id="fb" role="grid" aria-label="Daily Flip board, 5 by 5"></div>
@@ -799,6 +1368,7 @@ const DailyFlip = {
       if (solved) return;
       if (t0 == null) t0 = performance.now();
       flipAt(b, i); hist.push(i); paint(); stat();
+      Sound.play("pop", 12 - b.reduce((a, v) => a + v, 0) % 12);
       if (b.every(v => !v)){
         solved = true; S.over = true; fb.classList.add("solved");
         const moves = hist.length, secs = Math.round(elapsed);
@@ -809,7 +1379,7 @@ const DailyFlip = {
         setTimeout(() => over(score, meta), 900);
       }
     };
-    const undo = () => { if (solved || !hist.length) return; flipAt(b, hist.pop()); paint(); stat(); };
+    const undo = () => { if (solved || !hist.length) return; flipAt(b, hist.pop()); paint(); stat(); Sound.play("tock"); };
     S.on(fb, "click", e => { const el = e.target.closest(".cell"); if (el) tap(+el.dataset.i); });
     S.on(fb, "keydown", e => {
       const el = e.target.closest(".cell"); if (!el) return;
@@ -820,7 +1390,8 @@ const DailyFlip = {
     S.on(window, "keydown", e => { if (e.key === "u" || e.key === "U"){ undo(); } });
     S.on($("#fundo"), "click", undo);
     S.on($("#freset"), "click", () => { if (solved) return; b = start.slice(); hist = []; paint(); stat(); });
-    S.loop(() => { if (!solved && t0 != null){ elapsed = (performance.now() - t0)/1000; stat(); } });
+    let lastSec = -1;
+    S.loop(() => { if (!solved && t0 != null){ elapsed = (performance.now() - t0)/1000; stat(); const sec = Math.floor(elapsed); if (sec !== lastSec){ lastSec = sec; Sound.setPace(1 + Math.min(0.4, elapsed/300)); } } });
   }
 };
 
@@ -830,25 +1401,31 @@ const DailyFlip = {
 const Bloom = {
   id:"bloom", name:"Bloom", tag:"One tap, big chains", canvas:[360, 540],
   intro:"Dots drift across the field. You get one tap a round: it opens a bloom, and any dot that touches a bloom blooms too. Catch enough dots to clear the round.",
-  how:["Tap or click once to open a bloom. That is your only tap this round.", "A dot that touches a bloom blooms too, so one tap can set off a long chain.", "Catch at least the target number of dots to clear the round.", "Miss the target and you lose one of your three lives.", "Keys: arrows move the aim, <kbd>Space</kbd> blooms, <kbd>P</kbd> pauses."],
+  how:["Tap or click once to open a bloom. That is your only tap this round.", "A dot that touches a bloom blooms too, so one tap can set off a long chain.", "Catch at least the target number of dots to clear the round.", "Miss the target and you lose a life. You get three, or four on Easy.", "Keys: arrows move the aim, <kbd>Space</kbd> blooms, <kbd>P</kbd> pauses."],
   extra(){ return ""; },
-  start(S, over){
+  start(S, over, sv){
     const W = VW, H = VH, TOP = 58, L = 6, RT = W - 6, B = H - 6, DR = 6, BR = 42;
-    let level = 1, lives = 3, score = 0, dots = [], blooms = [], floats = [], tapped = false, caught = 0, need = 0, total = 0;
+    const D = S.diff || "normal", SPD = {easy:0.8, normal:1, hard:1.25}[D], NEED = {easy:-0.05, normal:0, hard:0.04}[D], LIVES = D === "easy" ? 4 : 3;
+    // points follow how fast the dots move
+    const mult = () => SPD*(47 + level*3)/50;
+    let level = 1, lives = LIVES, score = 0, dots = [], blooms = [], floats = [], tapped = false, caught = 0, need = 0, total = 0;
     let phase = "play", timer = 0, msg = "", sub = "", aim = {x:W/2, y:(TOP+H)/2}, showAim = false, done = false;
     setScore(0, "Score");
     const setup = () => {
       total = Math.min(60, 14 + level*4);
-      need = Math.min(total - 2, Math.ceil(total * Math.min(0.85, 0.12 + level*0.08)));
+      need = Math.max(2, Math.min(total - 2, Math.ceil(total * Math.min(0.88, 0.12 + level*0.08 + NEED))));
       dots = [];
       for (let i = 0; i < total; i++){
-        const a = Math.random()*Math.PI*2, sp = 32 + Math.random()*30 + level*3;
+        const a = Math.random()*Math.PI*2, sp = (32 + Math.random()*30 + level*3)*SPD;
         dots.push({x:L+DR + Math.random()*(RT-L-2*DR), y:TOP+DR + Math.random()*(B-TOP-2*DR), vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, c:i % 10});
       }
       blooms = []; tapped = false; caught = 0; phase = "play"; msg = "Round " + level; sub = "Catch " + need + " of " + total; timer = 1.4;
+      Sound.play("load"); Sound.setPace(SPD + (level - 1)*0.06); setMult(mult());
     };
-    setup();
-    const bloomAt = (x, y) => { if (phase !== "play" || tapped || done || S.paused) return; tapped = true; blooms.push({x, y, age:0, d:0, c:-1}); };
+    if (sv){ ({level, lives, score, dots, blooms, caught, need, total, tapped, phase, timer, msg, sub} = sv); setScore(score); Sound.setPace(SPD + (level - 1)*0.06); setMult(mult()); }
+    else setup();
+    S.snap = () => done || (level === 1 && !tapped && !score) ? null : {score, state:{level, lives, score, dots, blooms, caught, need, total, tapped, phase, timer, msg, sub}};
+    const bloomAt = (x, y) => { if (phase !== "play" || tapped || done || S.paused) return; tapped = true; blooms.push({x, y, age:0, d:0, c:-1}); Sound.play("drop"); };
     S.on(cv, "pointermove", e => { const p = local(e); aim.x = p.x; aim.y = Math.max(TOP, p.y); showAim = e.pointerType === "mouse"; });
     S.on(cv, "pointerdown", e => { e.preventDefault(); const p = local(e); if (p.y < TOP) return; aim.x = p.x; aim.y = p.y; bloomAt(p.x, p.y); });
     S.on(cv, "pointerleave", () => { showAim = false; });
@@ -876,9 +1453,9 @@ const Bloom = {
             const r = rOf(b);
             if ((d.x-b.x)**2 + (d.y-b.y)**2 < (r+DR)**2){
               dots.splice(i, 1);
-              const depth = b.d + 1, pts = 10*depth;
+              const depth = b.d + 1, pts = Math.round(10*depth*mult());
               blooms.push({x:d.x, y:d.y, age:0, d:depth, c:d.c});
-              caught++; score += pts; setScore(score);
+              caught++; score += pts; setScore(score); Sound.play("pop", depth*2);
               floats.push({x:d.x, y:d.y - 12, t:0.8, s:"+" + pts});
               break;
             }
@@ -887,12 +1464,12 @@ const Bloom = {
         blooms = blooms.filter(b => b.age < 2.05);
         if (phase === "play" && tapped && !blooms.length){
           if (caught >= need){
-            const bonus = 50*level + (caught - need)*20;
+            const bonus = Math.round((50*level + (caught - need)*20)*mult());
             score += bonus; setScore(score);
-            msg = "Round cleared"; sub = "+" + fmt(bonus) + " bonus"; say("Round " + level + " cleared");
+            msg = "Round cleared"; sub = "+" + fmt(bonus) + " bonus"; say("Round " + level + " cleared"); Sound.play("clear");
             level++; phase = "next"; timer = 1.6;
           } else {
-            lives--;
+            lives--; if (lives > 0) Sound.play("miss");
             if (lives <= 0){ done = true; S.over = true; msg = "Out of lives"; sub = "Caught " + caught + " of " + need; timer = 99; setTimeout(() => over(score, {round:level}), 1100); }
             else { msg = "Missed the target"; sub = lives + (lives === 1 ? " life" : " lives") + " left"; phase = "next"; timer = 1.6; say(msg + ", " + sub); }
           }
@@ -907,7 +1484,7 @@ const Bloom = {
       ctx.textBaseline = "alphabetic"; ctx.font = "700 11px " + T.mono; ctx.fillStyle = T.muted;
       ctx.textAlign = "left"; ctx.fillText("ROUND " + level, 12, 20);
       ctx.textAlign = "center"; ctx.fillStyle = T.ink; ctx.fillText(Math.min(caught, 999) + " / " + need, W/2, 20);
-      for (let i = 0; i < 3; i++){ ctx.fillStyle = i < lives ? T.danger : T.line; ctx.beginPath(); ctx.arc(W - 16 - i*16, 16, 5, 0, 7); ctx.fill(); }
+      for (let i = 0; i < LIVES; i++){ ctx.fillStyle = i < lives ? T.danger : T.line; ctx.beginPath(); ctx.arc(W - 16 - i*16, 16, 5, 0, 7); ctx.fill(); }
       ctx.fillStyle = T.line; rr(12, 30, W-24, 8, 4); ctx.fill();
       ctx.fillStyle = caught >= need ? T.accent : T.c2; rr(12, 30, Math.max(8, (W-24)*Math.min(1, caught/need)), 8, 4); ctx.fill();
       for (const b of blooms){
@@ -954,7 +1531,7 @@ const Roadmap = {
   intro:"Fit the most valuable features into each sprint. Five sprints make a quarter.",
   how:["Tap a feature in the backlog, then tap the board: its top-left corner goes where you tap.", "Tap a placed feature to pick it back up. <kbd>R</kbd> or Rotate turns the one you're holding.", "The board is one sprint: 8 days by 4 people. Ship it when you're happy.", "Features you don't ship lose 1 point each sprint. Five sprints make a quarter.", "Everyone gets the same backlog each day. Keys: <kbd>1</kbd>–<kbd>8</kbd> pick a feature, arrows move on the board, <kbd>Enter</kbd> places, <kbd>S</kbd> ships."],
   extra(){ return '<h3>Themes</h3><div class="row">' + RM_THEMES.map((t, i) => `<span class="row" style="gap:5px"><i style="display:block;width:14px;height:14px;border-radius:4px;background:${rmCol(i)}"></i><span class="meta">${t.n}</span></span>`).join("") + "</div>"; },
-  start(S, over){
+  start(S, over, sv){
     const COLS = 8, ROWS = 4, HAND = 8, SPRINTS = 5, FULL = 15, BAL = 10, today = dayKey();
     const rand = mulberry([..."roadmap|" + today].reduce((h, ch) => Math.imul(h ^ ch.charCodeAt(0), 16777619), 2166136261));
     const deck = [];
@@ -965,7 +1542,10 @@ const Roadmap = {
     }
     let di = 0, hand = [], placed = [], sel = null, sprint = 1, total = 0, log = [], done = false, busy = false, focusI = 0;
     const refill = () => { while (hand.length < HAND && di < deck.length) hand.push(deck[di++]); };
-    refill();
+    const card = o => Object.assign(deck[o.id], {v:o.v, r:o.r});
+    if (sv){ di = sv.di; sprint = sv.sprint; total = sv.total; log = sv.log.slice(); hand = sv.hand.map(card); placed = sv.placed.map(o => ({c:card(o), x:o.x, y:o.y})); }
+    else refill();
+    S.snap = () => done || (sprint === 1 && !placed.length) ? null : {score:total, state:{di, sprint, total, log, hand:hand.map(c => ({id:c.id, v:c.v, r:c.r})), placed:placed.map(p => ({id:p.c.id, v:p.c.v, r:p.c.r, x:p.x, y:p.y}))}};
     const dims = c => c.r ? [c.h, c.w] : [c.w, c.h];
     const occ = () => { const o = Array(COLS*ROWS).fill(null); placed.forEach(p => { const [w, h] = dims(p.c); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o[(p.y+y)*COLS + p.x + x] = p; }); return o; };
     const fits = (c, x, y) => { const [w, h] = dims(c); if (x + w > COLS || y + h > ROWS) return false; const o = occ(); for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) if (o[(y+yy)*COLS + x + xx]) return false; return true; };
@@ -976,7 +1556,7 @@ const Roadmap = {
       return {base, full, bal, sum: base + full + bal};
     };
     const box = $("#flip"); box.hidden = false; box.classList.add("rm"); cv.hidden = true;
-    setScore(0, "Score");
+    setScore(total, "Score");
     box.innerHTML = `<div class="rmtop"><span class="meta" id="rmSprint"></span><span class="rmlog" id="rmLog"></span></div>
       <div class="rmboard" id="rmBoard" role="group" aria-label="Sprint board, 8 days by 4 people. Use the arrow keys to move."></div>
       <div class="meta" id="rmStat"></div>
@@ -1015,18 +1595,19 @@ const Roadmap = {
       const x = i % COLS, y = Math.floor(i/COLS), [w, h] = dims(sel), good = fits(sel, x, y);
       for (let yy = y; yy < Math.min(ROWS, y + h); yy++) for (let xx = x; xx < Math.min(COLS, x + w); xx++) cells[yy*COLS + xx].classList.add(good ? "ok" : "bad");
     }
-    function pickUp(p){ if (done || busy) return; placed = placed.filter(q => q !== p); hand.unshift(p.c); sel = p.c; render(); say(p.c.name + " picked up"); }
+    function pickUp(p){ if (done || busy) return; placed = placed.filter(q => q !== p); hand.unshift(p.c); sel = p.c; render(); Sound.play("tock"); say(p.c.name + " picked up"); }
     function place(i){
       if (done || busy) return;
       const x = i % COLS, y = Math.floor(i/COLS);
       if (!sel){ const p = occ()[i]; if (p) pickUp(p); return; }
-      if (!fits(sel, x, y)){ ghost(i); say("It doesn't fit there"); return; }
+      if (!fits(sel, x, y)){ ghost(i); say("It doesn't fit there"); Sound.play("warn"); return; }
+      Sound.play("drop");
       placed.push({c:sel, x, y}); hand = hand.filter(c => c !== sel); say(sel.name + " placed"); sel = null; render(); ghost(i);
     }
-    function rotate(){ if (!sel || done) return; sel.r = !sel.r; render(); const f = document.activeElement; if (f && f.classList.contains("rmcell")) ghost(+f.dataset.i); }
+    function rotate(){ if (!sel || done) return; sel.r = !sel.r; render(); Sound.play("tock"); const f = document.activeElement; if (f && f.classList.contains("rmcell")) ghost(+f.dataset.i); }
     function ship(){
       if (done || busy) return;
-      const sc = sprintScore(); total += sc.sum; log.push(sc.sum); setScore(total);
+      const sc = sprintScore(); total += sc.sum; log.push(sc.sum); setScore(total); Sound.play(sc.full || sc.bal ? "big" : "clear");
       say(`Sprint ${sprint} shipped: ${sc.sum} points` + (sc.full ? ", full sprint bonus" : "") + (sc.bal ? ", balanced bonus" : ""));
       board.classList.add("shipped");
       if (sprint === SPRINTS){ done = true; S.over = true; sel = null; render(); setTimeout(() => { if (board.isConnected) over(total, {log}); }, 700); return; }
@@ -1036,10 +1617,10 @@ const Roadmap = {
         board.classList.remove("shipped");
         placed = []; sel = null; sprint++;
         hand.forEach(c => c.v = Math.max(1, c.v - 1));
-        refill(); render();
+        refill(); render(); Sound.play("load"); Sound.setPace(1 + (sprint - 1)*0.08);
       }, 450);
     }
-    S.on($("#rmHand"), "click", e => { const b = e.target.closest(".rmcard"); if (!b || done) return; const k = +b.dataset.k, c = hand[k]; sel = sel === c ? null : c; render(); $(`.rmcard[data-k="${k}"]`)?.focus(); });
+    S.on($("#rmHand"), "click", e => { const b = e.target.closest(".rmcard"); if (!b || done) return; const k = +b.dataset.k, c = hand[k]; sel = sel === c ? null : c; render(); Sound.play("tick"); $(`.rmcard[data-k="${k}"]`)?.focus(); });
     S.on(board, "click", e => { const el = e.target.closest(".rmcell"); if (el) place(+el.dataset.i); });
     S.on(board, "pointerover", e => { const el = e.target.closest(".rmcell"); if (el) ghost(+el.dataset.i); });
     S.on(board, "pointerleave", clearGhost);
@@ -1082,7 +1663,7 @@ $("#picker").addEventListener("click", e => { const b = e.target.closest(".pick"
 function renderSideExtra(){ if (!current) return; if (session && current.refresh) current.refresh(); else $("#extra").innerHTML = current.extra(); }
 
 function teardown(){
-  if (session){ session.cleanup?.(); session.end(); session = null; }
+  if (session){ saveNow(true); clearInterval(session.autosave); session.cleanup?.(); session.end(); session = null; }
   current && (current.refresh = null);
   $("#pad").hidden = true; $("#pad").innerHTML = ""; $("#flip").hidden = true; $("#flip").innerHTML = ""; $("#flip").className = "flip"; $("#ctl").hidden = true; cv.hidden = false;
 }
@@ -1097,12 +1678,15 @@ function select(id, user){
   $("#how").innerHTML = current.how.map(h => `<li>${h}</li>`).join("");
   $("#tips").innerHTML = TIPS[current.id].map(h => `<li>${h}</li>`).join("");
   $("#extra").innerHTML = current.extra();
-  setScore(0, current.id === "strata" ? "Height" : "Score");
-  const best = LS.get("otc-best-" + current.id, 0);
-  $("#introText").textContent = current.intro + (best ? " Your best: " + fmt(best) + "." : "");
+  setScore(0, "Score");
+  const best = LS.get("otc-best-" + current.id, 0), sv = Saves.get(current.id);
+  $("#introText").textContent = sv ? `You have a game in progress: ${fmt(sv.score)} points${sv.state && sv.state.diff ? " on " + DIFF_NAME[sv.state.diff] : ""}, saved ${ago(sv.t)}.` : current.intro + (best ? " Your best: " + fmt(best) + "." : "");
   $("#introHint").textContent = current.id === "stack" ? "Tip: a keyboard is easiest, but the buttons work well on a phone." : "";
-  $("#startBtn").textContent = "Start";
-  if (current.dom){ $("#intro").hidden = true; idleDraw = null; play(); if (!LS.get("otc-learned-" + current.id, 0)) Learn.open(current); }
+  $("#startBtn").textContent = sv ? "Resume" : "Start";
+  $("#newBtn").hidden = !sv; $("#introTut").hidden = !!sv;
+  renderDiff();
+  Mine.render();
+  if (current.dom){ $("#intro").hidden = true; idleDraw = null; play(sv); if (!LS.get("otc-learned-" + current.id, 0)) Learn.open(current); }
   else {
     $("#intro").hidden = false;
     sizeCanvas(...current.canvas);
@@ -1112,29 +1696,61 @@ function select(id, user){
   refreshBoard();
 }
 
-function play(){
+function play(saved){
   teardown();
   $("#intro").hidden = true;
   idleDraw = null;
   if (current.canvas) sizeCanvas(...current.canvas);
   session = makeSession();
-  const g = current;
+  const g = current; session.g = g;
+  if (!DAILY(g.id)) session.diff = saved && saved.state && DIFFS.includes(saved.state.diff) ? saved.state.diff : diffOf(g.id);
   if (!g.dom){ $("#ctl").hidden = false; $("#pauseBtn").textContent = "Pause"; $("#pauseBtn").setAttribute("aria-pressed", "false"); }
-  g.start(session, (score, meta) => finish(g, score, meta));
+  if (saved && saved.state){
+    try { g.start(session, (score, meta) => finish(g, score, meta), saved.state); }
+    catch(e){ console.warn("Off the Clock: couldn't resume", e); Saves.clear(g.id); teardown(); const d = session && session.diff; session = makeSession(); session.g = g; session.diff = d; g.start(session, (score, meta) => finish(g, score, meta)); saved = null; }
+  } else { saved = null; g.start(session, (score, meta) => finish(g, score, meta)); }
+  if (saved){ if (!g.dom) session.pause(true); toast(g.dom ? "Picked up where you left off" : "Picked up where you left off. Press Resume when you're ready."); }
+  session.autosave = setInterval(() => saveNow(false), 4000);
   // bring the playfield into view on small screens, and keep keys from scrolling the page
   if (!g.dom){ const r = $("#screen").getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) $("#screen").scrollIntoView({block:"center", behavior: reduceMotion ? "auto" : "smooth"}); }
 }
+// a snapshot of the game in progress: every few seconds on this device, and to your account when you pause, switch away or leave
+function saveNow(push){
+  const s = session; if (!s || s.over || s.discard || !s.snap || !s.g) return;
+  let snap = null; try { snap = s.snap(); } catch(e){ console.warn("Off the Clock: save", e); }
+  if (!snap) return;
+  const rec = Saves.put(s.g.id, snap.score, s.diff ? {...snap.state, diff:s.diff} : snap.state);
+  if (push) Cloud.putSave(rec);
+}
+// Easy, Normal or Hard on the start screen. A game in progress keeps the level it started on; New game uses this one.
+function renderDiff(){
+  const box = $("#diff"), on = current && !DAILY(current.id) && !Saves.get(current.id);
+  $("#diffBox").hidden = !on; if (!on) return;
+  const d = diffOf(current.id);
+  box.querySelectorAll("button").forEach(b => { const sel = b.dataset.d === d; b.setAttribute("aria-checked", sel ? "true" : "false"); b.tabIndex = sel ? 0 : -1; });
+  $("#diffNote").textContent = {easy:"Slower, with more room. Each point counts for a little less.", normal:"The standard pace.", hard:"Faster from the start, and every point counts for more."}[d];
+}
+$("#diff").addEventListener("click", e => { const b = e.target.closest("button[data-d]"); if (!b || !current) return; LS.set("otc-diff-" + current.id, b.dataset.d); renderDiff(); b.focus(); });
+$("#diff").addEventListener("keydown", e => {
+  if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key) || !current) return;
+  e.preventDefault(); e.stopPropagation();
+  const i = DIFFS.indexOf(diffOf(current.id)), j = clamp(i + (e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1), 0, 2);
+  LS.set("otc-diff-" + current.id, DIFFS[j]); renderDiff(); $(`#diff button[data-d="${DIFFS[j]}"]`).focus(); Sound.play("tick");
+});
+const resumeOrStart = () => { const sv = current && Saves.get(current.id); play(sv || undefined); };
 // the first time someone starts a game, show its tutorial first; they can skip straight to playing
-$("#startBtn").addEventListener("click", () => { if (current && !LS.get("otc-learned-" + current.id, 0) && $("#startBtn").textContent === "Start") Learn.open(current, play); else play(); });
+$("#startBtn").addEventListener("click", () => { if (current && !LS.get("otc-learned-" + current.id, 0) && $("#startBtn").textContent === "Start") Learn.open(current, play); else resumeOrStart(); });
+$("#newBtn").addEventListener("click", () => { if (current){ Saves.clear(current.id); play(); } });
 $("#pauseBtn").addEventListener("click", () => { if (session) session.pause(!session.paused); });
-$("#restartBtn").addEventListener("click", () => { if (current) play(); });
+$("#restartBtn").addEventListener("click", () => { if (!current) return; if (session) session.discard = true; Saves.clear(current.id); play(); });
 window.addEventListener("keydown", e => {
   if (typing(e) || modal() || e.metaKey || e.ctrlKey || e.altKey) return;
   if ((e.key === "p" || e.key === "P" || e.key === "Escape") && session && !current.dom){ e.preventDefault(); session.pause(e.key === "Escape" ? true : !session.paused); }
-  else if ((e.key === "Enter" || e.key === " ") && !$("#intro").hidden && document.activeElement === document.body){ e.preventDefault(); play(); }
+  else if ((e.key === "Enter" || e.key === " ") && !$("#intro").hidden && document.activeElement === document.body){ e.preventDefault(); resumeOrStart(); }
 });
 // Pause when the player looks away: another tab, another window, or the phone locks.
-document.addEventListener("visibilitychange", () => { if (document.hidden && session && !current.dom) session.pause(true); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden || !session) return; if (current.dom) saveNow(true); else session.pause(true); });
+window.addEventListener("pagehide", () => saveNow(true));
 window.addEventListener("blur", () => { if (session && !current.dom && current.id !== "merge") session.pause(true); });
 
 /* ---------- tutorials: short animated lessons, then how to score more ---------- */
@@ -1189,7 +1805,7 @@ const LEARN = {
        c.save(); c.setLineDash([6, 6]); c.strokeStyle = warn ? T.danger : T.line; c.lineWidth = 1.5; c.beginPath(); c.moveTo(46, LN); c.lineTo(w-46, LN); c.stroke(); c.restore();
        [[72,126,4,24],[124,130,3,20],[178,126,4,24],[234,130,3,20],[262,108,1,13],[98,86,3,20],[150,84,4,24],[206,88,3,20],[128,42,2,16]].forEach(([x,y,tt,r]) => dOrb(c, x, y, tt, r));
        if (warn) dText(c, "Too high: " + k.toFixed(1) + "s", 236, LN - 8, 12, T.danger, "700"); }},
-    {t:"Score higher", d:"A merge into size n scores n × (n + 1): size 4 is 20, size 10 is 110. Two 11s vanish for 2,000. Keep your biggest orb in a bottom corner and line the sizes up beside it from big to small, so each merge rolls into the next. Check the Next orb before you drop.",
+    {t:"Score higher", d:"A merge into size n scores n × (n + 1): size 4 is 20, size 10 is 110. Two 11s vanish for 2,000. All of that is multiplied by the number beside the score, which rises with the difficulty and as the jar fills. Keep your biggest orb in a bottom corner and line the sizes up beside it from big to small, so each merge rolls into the next. Check the Next orb before you drop.",
      demo(c, w, h, t){ dBg(c, w, h); const F = h - 8; c.fillStyle = T.surface; rr2(c, 10, 8, w-20, F-8, 10); c.fill();
        const S = [[6,37],[5,31],[4,25],[3,21],[2,17],[1,13]]; let x = 14; const pos = S.map(([tt, r]) => { x += r; const p = [x, F - r, tt, r]; x += r; return p; });
        pos.forEach(([px, py, tt, r]) => dOrb(c, px, py, tt, r));
@@ -1216,7 +1832,7 @@ const LEARN = {
        for (let k = 0; k < n; k++){ const grow = k === 2 ? 10 : 0; dSlab(c, 110 - grow/2, base - (3+k)*14, 100 + grow, 3+k); }
        if (n > 0) dSerif(c, "Perfect ×" + n, 160, 34, 24);
        if (n === 3) dText(c, "+10 width", 262, base - 5*14 + 10, 12, T.accent, "700"); }},
-    {t:"Score higher", d:"Each layer is a point. Watch the leading edge of the slab, not its middle, and tap a beat early: the slab speeds up as you climb. When the tower gets narrow, slow down and go for perfects to win width back.",
+    {t:"Score higher", d:"Each layer is worth 10 points at the starting speed and more as the slab speeds up, and a perfect drop doubles it. Watch the leading edge of the slab, not its middle, and tap a beat early: the slab speeds up as you climb. When the tower gets narrow, slow down and go for perfects to win width back.",
      demo(c, w, h, t){ dBg(c, w, h); const off = (t*18) % 140, base = h + 40 + off; c.fillStyle = T.muted; c.font = "600 10px " + T.mono; c.textAlign = "left";
        for (let i = 0; i < 26; i++){ const y = base - i*14; if (y < -14 || y > h) continue; const wv = Math.max(36, 150 - i*4); dSlab(c, 160 - wv/2 + ((i*7)%9 - 4), y, wv, i); if (i % 10 === 0 && i){ c.fillStyle = T.muted; c.fillRect(0, y, 10, 1); c.fillText(i, 14, y + 4); } } }}
   ],
@@ -1247,7 +1863,7 @@ const LEARN = {
        else if (!done){ for (let k = 6; k < 9; k++) dCell(c, x0+k*s, y0+11*s, 2, s); }
        else dSerif(c, "Pure line ×3", 160, 30, 22, 2.8 - p);
        [0,1,2].forEach(i => { c.fillStyle = stackColor(i); rr2(c, 252, 40 + i*22, 16, 16, 3); c.fill(); }); dText(c, "3 colors", 260, 116, 11, T.muted, "700"); }},
-    {t:"Score higher", d:"Rows score 100, 300, 500 or 800 times the level, and a pure line triples its share. Hard drops add 2 points a row. Check the colors in Next, use Hold to save a color for later, keep the stack flat, and leave one column open for the long piece.",
+    {t:"Score higher", d:"Rows score 100, 300, 500 or 800 times the multiplier beside the score (the level, more on Hard, less on Easy), and a pure line triples its share. Hard drops add 2 points a row. Check the colors in Next, use Hold to save a color for later, keep the stack flat, and leave one column open for the long piece.",
      demo(c, w, h, t){ dBg(c, w, h); const s = 12, x0 = 70, y0 = 8; dBoard(c, x0, y0, 10, 12, s);
        for (let r = 8; r < 12; r++) for (let cc = 0; cc < 9; cc++) dCell(c, x0+cc*s, y0+r*s, r < 10 ? 0 : r === 10 ? 1 : 2, s);
        const k = Math.floor(t*1.4) % 4; c.strokeStyle = T.ink; c.lineWidth = 2; c.strokeRect(x0+9*s+1, y0+(8)*s+1, s-2, 4*s-2);
@@ -1320,7 +1936,7 @@ const LEARN = {
        c.fillStyle = T.line; rr2(c, 40, 88, w-80, 12, 6); c.fill(); c.fillStyle = n >= need ? T.accent : T.c2; rr2(c, 40, 88, Math.max(12, (w-80)*Math.min(1, n/need)), 12, 6); c.fill();
        if (n >= need) dSerif(c, "Round cleared", w/2, 136, 24);
        for (let i = 0; i < 3; i++){ c.fillStyle = T.danger; c.beginPath(); c.arc(w - 24 - i*16, 18, 5, 0, 7); c.fill(); } }},
-    {t:"Score higher", d:"A dot is worth 10 points times its place in the chain, so long chains pay far more than big first blooms. Clearing a round adds a bonus, plus 20 for every dot past the target. Tap where dots are about to bunch up, not where they are now.",
+    {t:"Score higher", d:"A dot is worth 10 points times its place in the chain, times the multiplier beside the score, which rises with the dots' speed. So long chains pay far more than big first blooms. Clearing a round adds a bonus, plus 20 for every dot past the target. Tap where dots are about to bunch up, not where they are now.",
      demo(c, w, h, t){ dBg(c, w, h); c.fillStyle = T.surface; rr2(c, 6, 6, w-12, h-12, 10); c.fill();
        const pts = [[60,110],[100,86],[140,104],[180,80],[220,98],[260,72]];
        pts.forEach(([x, y], i) => { c.globalAlpha = 0.22; c.fillStyle = i ? orbColor(i+3) : T.accent; c.beginPath(); c.arc(x, y, 24, 0, 7); c.fill(); c.globalAlpha = 1; if (i) dText(c, "+" + 10*i, x, y + 5, 13, T.ink, "700"); });
@@ -1334,7 +1950,7 @@ const TIPS = {
   stack:["Clearing four rows at once scores 8× a single row.", "Build rows one color at a time for pure lines, which triple a row's score.", "Hold a piece to save its color for the row that needs it.", "Keep the stack flat and leave one column open for the long piece.", "Hard drop when you are sure: it adds 2 points a row."],
   flip:["Order never matters, and tapping a tile twice cancels out.", "Chase the lights: tap below each lit tile, row by row, to push them to the bottom.", "Look for plus shapes in the starting pattern: each is one tap.", "The clock starts on your first tap, so plan first.", "Matching par keeps the full 1,000 before time; going under par earns nothing extra."],
   roadmap:["Compare points per cell, not just points: a 9-point 2×2 beats a 10-point 4×2.", "Fill all 32 cells for +15: keep a few 1×1 and 2×1 features to plug gaps.", "Ship at least one Growth, Quality and Platform feature each sprint for +10.", "Unshipped features lose 1 point every sprint, so ship high-value work early.", "Rotate with R or the Rotate button: a 4×1 can run down one day instead of across."],
-  bloom:["A dot's points are 10 × its place in the chain, so long chains beat big first blooms.", "Tap where dots are about to bunch up, not where they are now.", "Edges and corners trap dots, which makes them good chain starters.", "Every dot past the target adds 20 to the round bonus.", "Rounds get busier and faster, so early rounds are the time to build a cushion."]
+  bloom:["A dot's points are 10 × its place in the chain × the speed multiplier, so long chains beat big first blooms.", "Tap where dots are about to bunch up, not where they are now.", "Edges and corners trap dots, which makes them good chain starters.", "Every dot past the target adds 20 to the round bonus.", "Rounds get busier and faster, so early rounds are the time to build a cushion."]
 };
 
 const lnCv = $("#lnCv"), lnCtx = lnCv.getContext("2d");
@@ -1390,43 +2006,67 @@ let pending = null;
 function finish(g, score, meta){
   if (current !== g) return;
   $("#ctl").hidden = true;
-  const prevBest = LS.get("otc-best-" + g.id, 0), isBest = score > prevBest && !(meta && meta.practice);
+  Saves.clear(g.id);
+  const counted = !(meta && meta.practice);
+  const prevBest = Math.max(LS.get("otc-best-" + g.id, 0), Runs.best(g.id, "all")), isBest = counted && score > prevBest;
   if (isBest){ LS.set("otc-best-" + g.id, score); refreshPicks(); }
-  pending = {g, score, meta, posted:false};
+  Sound.setPace(1); Sound.play(isBest && prevBest > 0 ? "best" : "over");
+  const run = counted ? Runs.add(g.id, score, session && session.diff) : null;
+  pending = {g, score, meta, run};
+  const token = pending;
   $("#ovGame").textContent = g.name;
   $("#ovTitle").textContent = g.id === "flip" ? (meta.practice ? "Solved (practice)" : "Solved") : isBest ? "New personal best" : "Run complete";
   $("#ovScore").textContent = fmt(score);
-  $("#ovBest").textContent = g.id === "flip" ? `${meta.moves} taps · par ${meta.par} · ${Math.floor(meta.secs/60)}:${String(meta.secs%60).padStart(2,"0")}` : g.id === "strata" ? "layers high · best " + fmt(Math.max(prevBest, score)) : g.id === "roadmap" ? "Sprints " + meta.log.join(" · ") + " · best " + fmt(Math.max(prevBest, score)) : "Best " + fmt(Math.max(prevBest, score));
+  $("#ovBest").textContent = g.id === "flip" ? `${meta.moves} taps · par ${meta.par} · ${Math.floor(meta.secs/60)}:${String(meta.secs%60).padStart(2,"0")}` : g.id === "strata" ? `${meta.layers} layer${meta.layers === 1 ? "" : "s"} · best ` + fmt(Math.max(prevBest, score)) : g.id === "roadmap" ? "Sprints " + meta.log.join(" · ") + " · best " + fmt(Math.max(prevBest, score)) : "Best " + fmt(Math.max(prevBest, score));
+  $("#ovIn").hidden = true;
+  $("#ovSaved").textContent = !counted ? "Practice round: only your first solve each day counts." : Cloud.configured && score > 0 ? "Saved to your scores. Checking where you stand…" : "Saved to your scores.";
   $("#nick").value = LS.get("otc-nick", "");
   $("#nickErr").textContent = "";
-  const canPost = !(g.id === "flip" && meta.practice) && score > 0;
-  $("#postBtn").disabled = !canPost; $("#postBtn").textContent = canPost ? "Post score" : g.id === "flip" ? "Already posted today" : "Nothing to post";
   drawCard();
+  Mine.render(); refreshBoard();
   try { $("#over").showModal(); } catch(e){ $("#over").setAttribute("open", ""); }
-  (canPost ? $("#nick") : $("#againBtn")).focus();
-  $("#intro").hidden = !!g.dom; $("#startBtn").textContent = "Play again";
+  $("#againBtn").focus();
+  $("#intro").hidden = !!g.dom; $("#startBtn").textContent = "Play again"; $("#newBtn").hidden = true; $("#introTut").hidden = false;
+  if (run && Cloud.configured) Cloud.submit(run).then(ok => ok && run.s > 0 ? showRanks(g.id, token) : run.s > 0 && Cloud.ok && !Cloud.user ? showWouldBe(g.id, run.s, token) : (pending === token && ($("#ovSaved").textContent = "Saved to your scores on this device.")));
+}
+// after a run is saved online: your place today, this week and all time
+// Not signed in: where this run would stand, and a way to post it
+async function showWouldBe(g, s, token){
+  const say2 = t => { if (pending === token) $("#ovSaved").textContent = t; };
+  try {
+    const st = await Promise.all(["day", "week", "all"].map(p => Cloud.standing(g, p, s)));
+    if (pending !== token) return;
+    const [d, w, a] = st;
+    say2(`Saved on this device. You'd be #${fmt(d.rank)} of ${fmt(d.total + 1)} today` + (a.rank ? ` and #${fmt(a.rank)} all time` : "") + ". Sign in to post it.");
+    $("#ovIn").hidden = false;
+  } catch(e){ say2("Saved on this device. Sign in to post it to the leaderboard."); $("#ovIn").hidden = false; }
+}
+async function showRanks(g, token){
+  const say2 = t => { if (pending === token) $("#ovSaved").textContent = t; };
+  try {
+    await Promise.race([Cloud.m.waitForPendingWrites(Cloud.db), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 6000))]);
+    const st = await Promise.all(["day", "week", "all"].map(p => Cloud.standing(g, p)));
+    const parts = st.map((x, i) => x.row ? `${["Today", "This week", "All time"][i]} #${x.rank} of ${fmt(x.total)}` : "").filter(Boolean);
+    say2("Saved. " + (parts.length ? parts.join(" · ") : "")); refreshBoard();
+  } catch(e){ say2("Saved on this device. It reaches the leaderboard as soon as you're back online."); }
+}
+function saveName(){
+  const chk = nameCheck($("#nick").value);
+  if (!chk.ok){ $("#nickErr").textContent = chk.msg; $("#nick").focus(); return false; }
+  const n = chk.name === "Anonymous" ? "" : chk.name;
+  $("#nick").value = n;
+  if (n !== LS.get("otc-nick", "")){ LS.set("otc-nick", n); Cloud.setName(n || "Anonymous").then(() => setTimeout(refreshBoard, 400)); Account.render(); toast(n ? "You're " + n + " on the boards" : "You're Anonymous on the boards"); }
+  drawCard();
+  return true;
 }
 
 $("#nick").addEventListener("input", () => { $("#nickErr").textContent = ""; drawCard(); });
-$("#nick").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); post(); } });
+$("#nick").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); saveName(); } });
+$("#nickBtn").addEventListener("click", saveName);
 $("#overForm").addEventListener("submit", e => e.preventDefault());
-function post(){
-  if (!pending || pending.posted || $("#postBtn").disabled) return;
-  const chk = nameCheck($("#nick").value);
-  if (!chk.ok){ $("#nickErr").textContent = chk.msg; $("#nick").focus(); return; }
-  if (chk.name !== "Anonymous") LS.set("otc-nick", chk.name);
-  Store.submit(pending.g.id, chk.name, pending.score);
-  pending.posted = true; lastPost = {n:chk.name, s:Math.round(pending.score), g:pending.g.id};
-  $("#postBtn").disabled = true; $("#postBtn").textContent = "Posted";
-  const rank = Store.top(pending.g.id, period).findIndex(r => r.n === lastPost.n && r.s === lastPost.s);
-  toast(rank > -1 ? "Posted. You're #" + (rank + 1) + " " + (period === "day" ? "today" : period === "week" ? "this week" : "all time") : "Score posted");
-  refreshBoard();
-  $("#againBtn").focus();
-}
-$("#postBtn").addEventListener("click", post);
 $("#againBtn").addEventListener("click", () => { $("#over").close(); if (current.dom) select(current.id); else play(); });
 $("#closeBtn").addEventListener("click", () => $("#over").close());
-$("#over").addEventListener("close", () => { if (current && !current.dom) $("#startBtn").focus(); });
+$("#over").addEventListener("close", () => { const n = nameCheck($("#nick").value); if (n.ok && (n.name === "Anonymous" ? "" : n.name) !== LS.get("otc-nick", "")) saveName(); if (current && !current.dom) $("#startBtn").focus(); });
 
 function shareText(){
   if (!pending) return "";
@@ -1436,7 +2076,7 @@ function shareText(){
     return `Off the Clock · Daily Flip #${meta.num}\n${meta.moves} taps (par ${meta.par}) · ${Math.floor(meta.secs/60)}:${String(meta.secs%60).padStart(2,"0")}\n${row}\nhttps://${SITE}#flip`;
   }
   if (g.id === "roadmap") return `Off the Clock · Roadmap ${dayKey()}\n${fmt(score)} points · sprints ${meta.log.join(" / ")}\nhttps://${SITE}#roadmap`;
-  const unit = g.id === "strata" ? " layers" : " points";
+  const unit = " points";
   return `I got ${fmt(score)}${unit} in ${g.name} on Off the Clock. Can you beat it?\nhttps://${SITE}#${g.id}`;
 }
 function drawCard(){
@@ -1451,7 +2091,7 @@ function drawCard(){
   x.font = "italic 60px " + T.display; x.fillStyle = T.accent;
   const nm = nameCheck($("#nick").value); x.fillText(nm.ok ? nm.name : "Anonymous", 80, 410);
   x.fillStyle = T.muted; x.font = "500 30px " + T.body;
-  const sub = g.id === "flip" ? `Puzzle #${meta.num} · ${meta.moves} taps, par ${meta.par}` : g.id === "strata" ? "layers high" : g.id === "stack" ? `${meta.lines || 0} lines cleared` : g.id === "bloom" ? `reached round ${meta.round}` : g.id === "roadmap" ? `sprints: ${meta.log.join(" · ")}` : "points";
+  const sub = g.id === "flip" ? `Puzzle #${meta.num} · ${meta.moves} taps, par ${meta.par}` : g.id === "strata" ? `${meta.layers} layer${meta.layers === 1 ? "" : "s"} high` : g.id === "stack" ? `${meta.lines || 0} lines cleared` : g.id === "bloom" ? `reached round ${meta.round}` : g.id === "roadmap" ? `sprints: ${meta.log.join(" · ")}` : "points";
   x.fillText(sub + "  ·  " + new Date().toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}), 80, 460);
   x.fillStyle = T.ink; x.font = "600 30px " + T.body; x.fillText(SITE, 80, 560);
 }
@@ -1485,19 +2125,92 @@ $("#tabs").addEventListener("keydown", e => {
   e.preventDefault(); const j = (i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length; tabs[j].focus(); tabs[j].click();
 });
 document.querySelectorAll("#tabs button").forEach(x => x.tabIndex = x.getAttribute("aria-selected") === "true" ? 0 : -1);
-function refreshBoard(){
+// The shared board for the chosen period, one row per player, and where you stand on it.
+// Without a connection it shows your own best runs on this device instead.
+let boardSeq = 0;
+async function refreshBoard(){
   if (!current) return;
-  const g = current.id, rows = Store.top(g, period);
-  $("#lb").innerHTML = rows.length
-    ? rows.map((r, i) => `<li class="${lastPost && lastPost.g === g && lastPost.n === r.n && lastPost.s === r.s ? "me" : ""}"><span class="r">${i+1}</span><span class="n"></span><span class="s">${fmt(r.s)}</span></li>`).join("")
-    : `<li style="display:block;border:0"><p class="empty">No scores ${period === "day" ? "today" : period === "week" ? "this week" : "yet"}. Yours could be first.</p></li>`;
-  [...$("#lb").querySelectorAll(".n")].forEach((el, i) => el.textContent = rows[i].n);
-  $("#lbnote").textContent = "Scores saved in this browser. Names are filtered and capped at 12 characters.";
+  const g = current.id, p = period, n = ++boardSeq, when = p === "day" ? "today" : p === "week" ? "this week" : "yet";
+  const list = $("#lb"), me = $("#lbme"), note = $("#lbnote");
+  const empty = msg => `<li class="none"><p class="empty">${msg}</p></li>`;
+  const local = msg => {
+    const rows = Runs.inPeriod(g, p).sort((a, b) => b.s - a.s || a.t - b.t).slice(0, 10);
+    list.innerHTML = rows.length ? rows.map((r, i) => `<li><span class="r">${i+1}</span><span class="n">${ago(r.t)}</span><span class="s">${fmt(r.s)}</span></li>`).join("") : empty(`No runs ${when}. Yours could be first.`);
+    me.textContent = ""; note.textContent = msg;
+  };
+  if (!Cloud.configured) return local("Your best runs on this device.");
+  if (!Cloud.ok){ list.innerHTML = empty("Loading the leaderboard…"); me.textContent = ""; }
+  const on = await Cloud.init();
+  if (n !== boardSeq) return;
+  if (!on) return local("The shared leaderboard can't be reached right now, so these are your best runs on this device.");
+  try {
+    const mineBest = Runs.best(g, p);
+    const [rows, st] = await Promise.all([Cloud.top(g, p), Cloud.standing(g, p, mineBest).catch(() => null)]);
+    if (n !== boardSeq) return;
+    const uid = Cloud.user ? Cloud.user.uid : "";
+    list.innerHTML = rows.length ? rows.map((r, i) => `<li class="${r.uid === uid ? "me" : ""}"><span class="r">${i+1}</span><span class="n"></span><span class="s">${r.d && r.d !== "normal" ? `<span class="tag">${DIFF_NAME[r.d]}</span>` : ""}${fmt(r.s)}</span></li>`).join("") : empty(`No scores ${when}. Yours could be first.`);
+    [...list.querySelectorAll(".n")].forEach((el, i) => el.textContent = rows[i].n + (rows[i].uid === uid ? " (you)" : ""));
+    const players = x => fmt(x) + (x === 1 ? " player" : " players");
+    me.textContent = !st ? "" : st.would && st.rank ? `Your best ${p === "all" ? "" : when + " "}(${fmt(mineBest)}) would be #${fmt(st.rank)} of ${players(st.total + 1)}. Sign in to post it.` : st.row ? `You're #${st.rank} of ${players(st.total)} ${p === "all" ? "all time" : when}, with ${fmt(st.row.s)}.` : st.total ? `${players(st.total)} ${p === "all" ? "so far" : when}. Finish a game to join them.` : "";
+    note.textContent = "Everyone's best, one row per player. Names are filtered and capped at 12 characters.";
+  } catch(e){
+    if (n !== boardSeq) return;
+    console.warn("Off the Clock: leaderboard", e.code || e.message);
+    local(e.code === "failed-precondition" ? "The shared leaderboard is still being set up. Here are your best runs on this device." : "The shared leaderboard can't be reached right now, so these are your best runs on this device.");
+  }
 }
+
+/* ---------- your scores and your account ---------- */
+const Mine = {
+  render(){
+    if (!current) return;
+    const g = current.id, runs = Runs.of(g), best = Math.max(Runs.best(g, "all"), LS.get("otc-best-" + g, 0));
+    const cells = [["Best ever", best], ["Today", Runs.best(g, "day")], ["This week", Runs.best(g, "week")], ["Games played", runs.length]];
+    $("#mineGame").textContent = current.name;
+    $("#stats").innerHTML = cells.map(([k, v], i) => `<div><dt>${k}</dt><dd>${i < 3 && !v ? "–" : fmt(v)}</dd></div>`).join("");
+    const recent = runs.slice(-5).reverse();
+    $("#recent").innerHTML = recent.length ? recent.map(r => `<li><span class="s">${fmt(r.s)}</span>${r.s && r.s === best ? '<span class="tag">best</span>' : ""}${r.d && r.d !== "normal" ? `<span class="tag">${DIFF_NAME[r.d]}</span>` : ""}<span class="meta">${ago(r.t)}</span></li>`).join("") : '<li class="none">No games yet. Every finished game is saved here.</li>';
+    const sv = Saves.get(g);
+    if (sv && !(session && session.g === current)) $("#recent").insertAdjacentHTML("afterbegin", `<li class="inprog"><span class="s">${fmt(sv.score)}</span><span class="tag">in progress</span><span class="meta">saved ${ago(sv.t)}</span></li>`);
+  }
+};
+const Account = {
+  render(){
+    const el = $("#acct"); if (!el) return;
+    const name = myName(), c = Cloud;
+    let html = `<p class="who">On the boards as <b id="whoName"></b> <button type="button" class="linkbtn" id="nameEdit">Change name</button></p>
+      <form class="namef" id="nameForm" hidden><label class="sr" for="nameIn">Your name on the boards</label><input id="nameIn" maxlength="12" autocomplete="nickname" placeholder="Anonymous" enterkeyhint="done"><button type="submit" class="btn">Save</button><button type="button" class="btn" id="nameCancel">Cancel</button></form>
+      <p class="err" id="nameErr" role="alert"></p>`;
+    if (!c.configured) html += `<p class="note">Your scores and games in progress are saved on this device.</p>`;
+    else if (c.signedIn) html += `<p class="note">Signed in<span id="whoMail"></span>. Your scores post to the leaderboard, and your games are on every device. <button type="button" class="linkbtn" id="outBtn">Sign out</button></p>`;
+    else html += `<button type="button" class="btn primary" id="inBtn">Sign in to post your scores</button>
+      <p class="note">Playing without an account? Your scores and games stay on this device. Sign in with your Product Advisory account, or create one free, to post them to the leaderboard and play on any device.</p>`;
+    el.innerHTML = html;
+    $("#whoName").textContent = name;
+    if ($("#whoMail") && c.user && c.user.email) $("#whoMail").textContent = " as " + c.user.email;
+    const form = $("#nameForm");
+    $("#nameEdit").addEventListener("click", () => { form.hidden = false; $("#nameEdit").hidden = true; $("#nameIn").value = LS.get("otc-nick", ""); $("#nameIn").focus(); });
+    $("#nameCancel").addEventListener("click", () => { form.hidden = true; $("#nameEdit").hidden = false; $("#nameErr").textContent = ""; $("#nameEdit").focus(); });
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const chk = nameCheck($("#nameIn").value);
+      if (!chk.ok){ $("#nameErr").textContent = chk.msg; $("#nameIn").focus(); return; }
+      const nn = chk.name === "Anonymous" ? "" : chk.name;
+      if (nn !== LS.get("otc-nick", "")){ LS.set("otc-nick", nn); Cloud.setName(nn || "Anonymous").then(() => setTimeout(refreshBoard, 400)); toast(nn ? "You're " + nn + " on the boards" : "You're Anonymous on the boards"); }
+      this.render(); $("#nameEdit").focus();
+    });
+    $("#inBtn")?.addEventListener("click", () => SignIn.open());
+    $("#outBtn")?.addEventListener("click", () => Cloud.signOut());
+  }
+};
+
 
 function toast(t){ const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 2400); }
 
 applyTheme();
+syncBests();
+Account.render();
+Cloud.init();
 const fromHash = location.hash.slice(1);
 select(GAMES.some(g => g.id === fromHash) ? fromHash : LS.get("otc-last", "merge"));
 // fonts arrive after first paint: redraw anything that used them
