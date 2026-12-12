@@ -1,0 +1,14 @@
+{
+  "name": "off-the-clock",
+  "private": true,
+  "type": "module",
+  "description": "Off the Clock: six small, thinky games. The site itself needs no build; these are for the security-rules tests.",
+  "scripts": {
+    "test": "firebase emulators:exec --project demo-otc --only firestore \"node tests/rules.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^3.0.0",
+    "firebase": "10.13.0",
+    "firebase-tools": "^13.0.0"
+  }
+}
