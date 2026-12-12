@@ -423,7 +423,7 @@ footer a{color:inherit}
       <div class="musics" id="musics"></div>
     </fieldset>
     <label class="vol">Volume <input type="range" id="volIn" min="0" max="1" step="0.05"></label>
-    <p class="note">All the music is made live in your browser, and it speeds up as the game does.</p>
+    <p class="note">Game theme plays each game's own tune. All the music is original, made live in your browser, and it speeds up as the game does.</p>
     <div class="row"><button class="btn primary" value="done">Done</button></div>
   </form>
 </dialog>
@@ -471,19 +471,40 @@ const LS = {
 /* ---------- sound: effects and music, made live in the browser (no audio files) ---------- */
 const mtof = n => 440 * Math.pow(2, (n - 69) / 12);
 // Four original styles. Chords are MIDI notes, one chord per bar; patterns are 16 steps per bar.
+// a melody written as notes and rests; "|" marks the bars and is ignored
+const seq = t => t.split(/\s+/).filter(x => x && x !== "|").map(x => x === "." ? 0 : +x);
 const STYLES = {
   arcade:{name:"Upbeat arcade", bpm:132, chords:[[60,64,67],[55,59,62],[57,60,64],[53,57,60]],
     kick:"x.......x.......", snare:"....x.......x...", hat:"x.x.x.x.x.x.x.x.", bass:"x...x...x.x.x...", lead:"x.xxx.x.x.xx.x.x", arp:[0,1,2,3,2,1,2,3]},
-  dance:{name:"Dance party", bpm:124, chords:[[57,60,64],[53,57,60],[60,64,67],[55,59,62]],
+  dance:{name:"Dance party", punchy:1, openHat:1, bpm:124, chords:[[57,60,64],[53,57,60],[60,64,67],[55,59,62]],
     kick:"x...x...x...x...", snare:"....x.......x...", hat:"..x...x...x...x.", bass:"..x...x...x...xx", stab:"...x..x....x..x.", lead:".......x......x."},
   light:{name:"Light and musical", bpm:108, chords:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],
     kick:"x.......x.......", shaker:"..x...x...x...x.", bass:"x.....x.x.......", mar:"x.x.xx.x.x.xx.x.", arp:[0,2,1,2,0,2,1,3]},
-  lofi:{name:"Chill lo-fi", bpm:78, chords:[[62,65,69,72],[55,59,62,65],[60,64,67,71],[57,60,64,67]],
-    kick:"x.....x...x.....", snare:"....x.......x...", hat:"x.x.x.x.x.x.x.x.", bass:"x.......x.....x.", keys:"x.......x......."}
+  lofi:{name:"Chill lo-fi", soft:1, swing:1, bpm:78, chords:[[62,65,69,72],[55,59,62,65],[60,64,67,71],[57,60,64,67]],
+    kick:"x.....x...x.....", snare:"....x.......x...", hat:"x.x.x.x.x.x.x.x.", bass:"x.......x.....x.", keys:"x.......x......."},
+  // each game's own theme: original tunes, one per game. mel is 4 bars of 16th steps ("." is a rest)
+  merge:{name:"Merge Jar theme", theme:1, bpm:112, pad:1, chords:[[60,64,67],[53,57,60],[57,60,64],[55,59,62]],
+    kick:"x.......x.......", shaker:"..x...x...x...x.", bass:"x..x..x.x..x..x.", melType:"bell",
+    mel:seq("72 . 76 . 79 . 76 . 72 . . . 74 . 76 . | 77 . 81 . 77 . 76 . 74 . 72 . 69 . . . | 69 . 72 . 76 . 72 . 81 . 79 . 76 . . . | 74 . 79 . 83 . 81 . 79 . 74 . 71 . . .")},
+  strata:{name:"Strata theme", theme:1, bpm:120, chords:[[57,60,64],[53,57,60],[60,64,67],[55,59,62]],
+    kick:"x...x...x...x...", hat:"..x...x...x...x.", bass:"x.x.x.x.x.x.x.x.", bassLen:0.12, lead:"x.x.x.x.x.x.x.x.", arp:[0,1,2,1], melType:"square",
+    mel:seq("76 . . . . . . . 74 . 72 . 71 . . . | 72 . . . . . . . 69 . . . 72 . 74 . | 76 . . . 79 . . . 76 . 74 . 72 . . . | 74 . . . . . . . 71 . 74 . 79 . . .")},
+  stack:{name:"Stackwise theme", theme:1, bpm:136, punchy:1, chords:[[64,67,71],[60,64,67],[55,59,62],[62,66,69]],
+    kick:"x.....x.x.......", snare:"....x.......x...", hat:"x.x.x.x.x.x.x.x.", bass:"x.x.x.x.x.x.x.x.", bassLen:0.12, melType:"square",
+    mel:seq("76 . 79 . 83 . 79 . 76 . 74 . 76 . . . | 72 . 76 . 79 . 76 . 72 . 71 . 72 . . . | 74 . 79 . 83 . 86 . 83 . 79 . 74 . 79 . | 78 . 81 . 78 . 76 . 74 . . . 78 . . .")},
+  bloom:{name:"Bloom theme", theme:1, bpm:96, soft:1, chords:[[53,57,60,64],[57,60,64,67],[50,53,57,60],[48,52,55,59]],
+    kick:"x...............", shaker:"....x.......x...", bass:"x.......x.......", bassLen:0.5, keys:"x.......x.......", melType:"bell",
+    mel:seq("77 . . . 76 . . . 72 . . . . . . . | 76 . . . 79 . . . 81 . . . 79 . . . | 74 . . . 77 . . . 81 . . . 77 . . . | 76 . . . 74 . . . 72 . . . . . . .")},
+  roadmap:{name:"Roadmap theme", theme:1, bpm:92, soft:1, swing:1, chords:[[62,65,69,72],[55,59,62,65],[60,64,67,71],[57,60,64,67]],
+    kick:"x.....x...x.....", snare:"....x.......x...", hat:"x.x.x.x.x.x.x.x.", bass:"x...x...x...x...", bassLen:0.3, keys:"x.......x.......", melType:"tri",
+    mel:seq("74 . 77 . 81 . . . 79 . 77 . . . . . | 74 . . . 71 . 74 . 77 . . . 74 . . . | 76 . 79 . 83 . . . 81 . 79 . 76 . . . | 72 . . . 76 . . . 79 . 76 . 72 . . .")},
+  flip:{name:"Daily Flip theme", theme:1, bpm:80, soft:1, pad:1, chords:[[60,64,67],[52,55,59],[53,57,60],[55,59,62]],
+    shaker:"........x.......", bass:"x...............", bassLen:1.2, melType:"bell",
+    mel:seq("72 . . . . . 74 . 76 . . . . . . . | 71 . . . . . 72 . 74 . . . . . . . | 72 . . . 77 . . . 76 . . . 74 . . . | 74 . . . 71 . . . 67 . . . . . . .")}
 };
 const Sound = {
   ctx:null, out:null, fxBus:null, musBus:null, noiseBuf:null,
-  fx: LS.get("otc-fx", true), music: LS.get("otc-music", "off"), vol: LS.get("otc-vol", 0.7),
+  fx: LS.get("otc-fx", true), music: LS.get("otc-music", "theme"), game:"merge", vol: LS.get("otc-vol", 0.7),
   pace:1, target:1, step:0, nextAt:0, timer:null, welcomed:false, last:{},
   ensure(){
     if (this.ctx){ if (this.ctx.state === "suspended" && !document.hidden) this.ctx.resume().catch(() => {}); return this.ctx; }
@@ -492,7 +513,7 @@ const Sound = {
     const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(c.destination);
     this.out = c.createGain(); this.out.gain.value = this.vol; this.out.connect(comp);
     this.fxBus = c.createGain(); this.fxBus.gain.value = 0.9; this.fxBus.connect(this.out);
-    this.musBus = c.createGain(); this.musBus.gain.value = 0.5; this.musBus.connect(this.out);
+    this.musBus = c.createGain(); this.musBus.gain.value = 0.42; this.musBus.connect(this.out);
     const len = c.sampleRate * 0.5, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     this.noiseBuf = buf;
@@ -516,10 +537,13 @@ const Sound = {
   },
   setVol(v){ this.vol = v; LS.set("otc-vol", v); if (this.out) this.out.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05); },
   setFx(on){ this.fx = on; LS.set("otc-fx", on); },
+  // what plays: the chosen style, or with "Game theme" the tune of the game on screen
+  get styleKey(){ return this.music === "theme" ? (STYLES[this.game] ? this.game : "arcade") : this.music; },
+  setGame(g){ const was = this.styleKey; this.game = g; if (this.music === "theme" && this.timer && this.styleKey !== was) this.startMusic(true); },
   setMusic(style){ this.music = style; LS.set("otc-music", style); if (style === "off") this.stopMusic(); else { this.ensure(); this.startMusic(true); } },
   // how fast the game is going right now: 1 is normal; music and ticks speed up with it
   setPace(p){ this.target = clamp(p || 1, 0.8, 1.7); },
-  duck(on){ if (this.musBus) this.musBus.gain.setTargetAtTime(on ? 0.18 : 0.5, this.ctx.currentTime, 0.2); },
+  duck(on){ if (this.musBus) this.musBus.gain.setTargetAtTime(on ? 0.16 : 0.42, this.ctx.currentTime, 0.2); },
 
   // building blocks
   tone(f, dur, o = {}){
@@ -564,6 +588,17 @@ const Sound = {
       case "miss": T2(220, 0.3, {type:"sawtooth", vol:0.1, lp:900, to:140}); break;
       case "warn": T2(990, 0.06, {type:"square", vol:0.07, lp:2500}); break;
       case "over": [67, 64, 60, 55].forEach((n, i) => T2(mtof(n), 0.32, {type:"triangle", vol:0.2, at:now + i*0.16})); break;
+      case "land": T2(120 + Math.min(x, 8)*6, 0.08, {vol:Math.min(0.22, 0.06 + x*0.02), to:70}); break;
+      case "combo": [0, 7, 12].forEach((n, i) => T2(mtof(76 + Math.min(x, 8)*2 + n), 0.12, {type:"triangle", vol:0.12, at:now + i*0.04})); break;
+      case "cut": this.noise(0.09, {freq:3200, type:"bandpass", q:1.2, vol:0.14}); T2(420, 0.08, {type:"square", vol:0.04, lp:2000, to:300}); break;
+      case "swap": T2(660, 0.07, {type:"triangle", vol:0.12, to:990}); T2(990, 0.07, {type:"triangle", vol:0.1, to:660, at:now + 0.07}); break;
+      case "levelup": [0, 4, 7, 11, 12].forEach((n, i) => T2(mtof(72 + n), 0.16, {type:"square", vol:0.07, lp:3600, at:now + i*0.06})); T2(mtof(84), 0.5, {type:"triangle", vol:0.16, at:now + 0.3}); break;
+      case "target": T2(mtof(84), 0.25, {vol:0.14}); T2(mtof(91), 0.35, {vol:0.08, at:now + 0.06}); break;
+      case "cash": T2(mtof(88), 0.12, {type:"square", vol:0.06, lp:4000}); T2(mtof(93), 0.35, {type:"triangle", vol:0.16, at:now + 0.08}); this.noise(0.12, {freq:9000, vol:0.04, at:now + 0.08}); break;
+      case "sweep": this.noise(0.3, {freq:2500, type:"bandpass", q:0.8, vol:0.08}); T2(300, 0.3, {type:"triangle", vol:0.08, to:900}); break;
+      case "whoosh": this.noise(0.25, {freq:1200, type:"bandpass", q:0.7, vol:0.08}); T2(mtof(67), 0.2, {type:"triangle", vol:0.1, at:now + 0.08}); T2(mtof(74), 0.25, {type:"triangle", vol:0.1, at:now + 0.15}); break;
+      case "pause": T2(mtof(72), 0.12, {type:"triangle", vol:0.14}); T2(mtof(67), 0.18, {type:"triangle", vol:0.12, at:now + 0.09}); break;
+      case "resume": T2(mtof(67), 0.12, {type:"triangle", vol:0.12}); T2(mtof(72), 0.18, {type:"triangle", vol:0.14, at:now + 0.09}); break;
       case "best": [60, 64, 67, 72, 76, 79, 84].forEach((n, i) => T2(mtof(n), 0.28, {type:"square", vol:0.08, lp:3800, at:now + i*0.075})); T2(mtof(84), 0.8, {type:"triangle", vol:0.2, at:now + 0.55}); break;
     }
   },
@@ -577,25 +612,34 @@ const Sound = {
   },
   stopMusic(){ clearInterval(this.timer); this.timer = null; },
   schedule(){
-    const c = this.ctx, st = STYLES[this.music]; if (!st || c.state !== "running") return;
+    const c = this.ctx, st = STYLES[this.styleKey]; if (!st || c.state !== "running") return;
     this.pace += (this.target - this.pace) * 0.02;   // ease into a new tempo
     while (this.nextAt < c.currentTime + 0.12){ this.note(st, this.step, this.nextAt); this.nextAt += 60 / (st.bpm * this.pace) / 4; this.step = (this.step + 1) % 128; }
   },
   note(st, n, at){
-    const s = n % 16, bar = Math.floor(n / 16), ch = st.chords[bar % st.chords.length], B = this.musBus, on = k => st[k] && st[k][s] === "x";
-    const swing = this.music === "lofi" && s % 2 ? 0.035 : 0; at += swing;
-    if (on("kick")){ this.tone(150, 0.22, {vol:0.5, to:45, at, bus:B}); }
-    if (on("snare")){ this.noise(this.music === "dance" ? 0.12 : 0.16, {freq:1800, type:"bandpass", q:0.6, vol:this.music === "lofi" ? 0.12 : 0.2, at, bus:B}); }
-    if (on("hat")) this.noise(this.music === "dance" ? 0.09 : 0.03, {freq:8000, vol:this.music === "lofi" ? 0.03 : 0.06, at, bus:B});
+    const k = this.styleKey, s = n % 16, bar = Math.floor(n / 16), ch = st.chords[bar % st.chords.length], B = this.musBus, on = q => st[q] && st[q][s] === "x";
+    if (st.swing && s % 2) at += 0.035;
+    if (on("kick")){ this.tone(150, 0.22, {vol:st.soft ? 0.4 : 0.5, to:45, at, bus:B}); }
+    if (on("snare")){ this.noise(st.punchy ? 0.12 : 0.16, {freq:1800, type:"bandpass", q:0.6, vol:st.soft ? 0.12 : 0.2, at, bus:B}); }
+    if (on("hat")) this.noise(st.openHat ? 0.09 : 0.03, {freq:8000, vol:st.soft ? 0.03 : 0.06, at, bus:B});
     if (on("shaker")) this.noise(0.05, {freq:6000, vol:0.04, at, bus:B});
-    if (on("bass")) this.tone(mtof(ch[0] - 24), this.music === "lofi" ? 0.5 : 0.2, {type:this.music === "dance" ? "sawtooth" : "triangle", lp:this.music === "dance" ? 600 : 900, vol:this.music === "dance" ? 0.22 : 0.28, at, bus:B});
-    if (on("lead")){ const k = st.arp ? st.arp[s % st.arp.length] : (bar + s) % ch.length; this.tone(mtof(ch[k % ch.length] + 12), 0.11, {type:"square", lp:3000, vol:0.06, at, bus:B}); }
+    if (on("bass")) this.tone(mtof(ch[0] - 24), st.bassLen || (st.soft ? 0.5 : 0.2), {type:st.punchy ? "sawtooth" : "triangle", lp:st.punchy ? 600 : 900, vol:st.punchy ? 0.22 : 0.28, at, bus:B});
+    if (on("lead")){ const q = st.arp ? st.arp[s % st.arp.length] : (bar + s) % ch.length; this.tone(mtof(ch[q % ch.length] + 12), 0.11, {type:"square", lp:3000, vol:0.05, at, bus:B}); }
     if (on("stab")) ch.forEach(m => this.tone(mtof(m + 12), 0.12, {type:"sawtooth", lp:2200, vol:0.035, at, bus:B}));
-    if (on("mar")){ const k = st.arp[(s + bar) % st.arp.length]; const f = mtof(ch[k % ch.length] + 12); this.tone(f, 0.28, {vol:0.14, at, bus:B}); this.tone(f * 4, 0.07, {vol:0.03, at, bus:B}); }
+    if (on("mar")){ const q = st.arp[(s + bar) % st.arp.length]; const f = mtof(ch[q % ch.length] + 12); this.tone(f, 0.28, {vol:0.14, at, bus:B}); this.tone(f * 4, 0.07, {vol:0.03, at, bus:B}); }
     if (on("keys")) ch.forEach((m, i) => this.tone(mtof(m), 1.6, {type:"triangle", vol:0.05, attack:0.03, detune:i % 2 ? 6 : -6, lp:1800, at:at + i*0.02, bus:B}));
-    if (this.music === "lofi" && s === 8 && bar % 2) this.tone(mtof(ch[(bar >> 1) % ch.length] + 24), 0.6, {vol:0.05, attack:0.02, at, bus:B});
-    if (this.music === "light" && s === 0 && bar % 2 === 1) this.tone(mtof(ch[2] + 24), 0.6, {type:"triangle", vol:0.06, at, bus:B});
+    if (st.pad && s === 0){ const len = 240 / (st.bpm * this.pace); ch.forEach(m => this.tone(mtof(m), len*0.98, {type:"triangle", vol:0.03, attack:0.25, lp:1400, at, bus:B})); }
+    if (st.mel){
+      const m = st.mel[n % st.mel.length];
+      if (m){ const f = mtof(m), t = st.melType;
+        if (t === "bell"){ this.tone(f, 0.45, {vol:0.1, at, bus:B}); this.tone(f*2, 0.18, {vol:0.025, at, bus:B}); }
+        else if (t === "square") this.tone(f, 0.13, {type:"square", lp:2600, vol:0.05, at, bus:B});
+        else this.tone(f, 0.28, {type:"triangle", vol:0.1, at, bus:B}); }
+    }
+    if (k === "lofi" && s === 8 && bar % 2) this.tone(mtof(ch[(bar >> 1) % ch.length] + 24), 0.6, {vol:0.05, attack:0.02, at, bus:B});
+    if (k === "light" && s === 0 && bar % 2 === 1) this.tone(mtof(ch[2] + 24), 0.6, {type:"triangle", vol:0.06, at, bus:B});
   }
+
 };
 ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(ev => window.addEventListener(ev, () => { if (!Sound.ctx || Sound.ctx.state !== "running" || !Sound.welcomed) Sound.unlock(); }, {capture:true, passive:true}));
 document.addEventListener("visibilitychange", () => { if (!Sound.ctx) return; if (document.hidden) Sound.ctx.suspend().catch(() => {}); else Sound.ctx.resume().catch(() => {}); });
@@ -634,10 +678,10 @@ $("#siCancel").addEventListener("click", () => $("#signin").close());
 $("#signin").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b){ SignIn.show(b.dataset.go); ($("#signin").querySelector('[data-for~="' + b.dataset.go + '"] input:not([type=checkbox])') || $("#siSubmit")).focus(); } });
 $("#signin").addEventListener("close", () => { if (SignIn.mfa){ SignIn.mfa.reject(Object.assign(new Error("cancelled"), {code:"auth/user-cancelled"})); SignIn.mfa = null; } $("#siPw").value = ""; $("#siCode").value = ""; });
 /* ---------- sound settings ---------- */
-const MUSIC_OPTS = [["off", "Off"]].concat(Object.keys(STYLES).map(k => [k, STYLES[k].name]));
+const MUSIC_OPTS = [["off", "Off"], ["theme", "Game theme"]].concat(Object.keys(STYLES).filter(k => !STYLES[k].theme).map(k => [k, STYLES[k].name]));
 $("#musics").innerHTML = MUSIC_OPTS.map(([k, n]) => `<label><input type="radio" name="music" value="${k}"> ${n}</label>`).join("");
-const MUSIC_SHORT = {arcade:"Arcade", dance:"Dance", light:"Light", lofi:"Lo-fi"};
-const soundLabel = () => { $("#soundBtn").textContent = Sound.music !== "off" ? "Music: " + MUSIC_SHORT[Sound.music] : Sound.fx ? "Sound on" : "Sound off"; $("#soundBtn").setAttribute("aria-label", "Sound settings: effects " + (Sound.fx ? "on" : "off") + ", music " + (Sound.music === "off" ? "off" : STYLES[Sound.music].name)); };
+const MUSIC_SHORT = {theme:"Theme", arcade:"Arcade", dance:"Dance", light:"Light", lofi:"Lo-fi"};
+const soundLabel = () => { $("#soundBtn").textContent = Sound.music !== "off" ? "Music: " + MUSIC_SHORT[Sound.music] : Sound.fx ? "Sound on" : "Sound off"; $("#soundBtn").setAttribute("aria-label", "Sound settings: effects " + (Sound.fx ? "on" : "off") + ", music " + (Sound.music === "off" ? "off" : Sound.music === "theme" ? "each game's theme" : STYLES[Sound.music].name)); };
 soundLabel();
 $("#soundBtn").addEventListener("click", () => {
   if (session && !current.dom) session.pause(true);
@@ -1006,7 +1050,7 @@ function makeSession(){
       const tick = now => { if (!alive) return; const dt = Math.min(0.05, (now - last)/1000); last = now; step(s.paused ? 0 : dt); raf = requestAnimationFrame(tick); };
       raf = requestAnimationFrame(tick);
     },
-    pause(v){ if (s.over) return; s.paused = v; Sound.duck(v); if (v) saveNow(true); $("#pauseBtn").textContent = v ? "Resume" : "Pause"; $("#pauseBtn").setAttribute("aria-pressed", v ? "true" : "false"); if (v) say("Paused"); },
+    pause(v){ if (s.over) return; if (s.paused !== v) Sound.play(v ? "pause" : "resume"); s.paused = v; Sound.duck(v); if (v) saveNow(true); $("#pauseBtn").textContent = v ? "Resume" : "Pause"; $("#pauseBtn").setAttribute("aria-pressed", v ? "true" : "false"); if (v) say("Paused"); },
     end(){ alive = false; cancelAnimationFrame(raf); offs.forEach(f => f()); Sound.setPace(1); Sound.duck(false); }
   };
   return s;
@@ -1068,6 +1112,7 @@ const MergeJar = {
       else if (e.key === " "){ drop(); e.preventDefault(); }
     });
 
+    let lastMerge = 0, chain = 0;
     function physics(dt){
       for (const b of balls){ b.vy += GRAV*dt; b.vx *= 0.996; b.x += b.vx*dt; b.y += b.vy*dt; b.age += dt; }
       const born = [];
@@ -1085,6 +1130,7 @@ const MergeJar = {
               else {
                 born.push({x:(a.x+b.x)/2, y:(a.y+b.y)/2, vx:(a.vx+b.vx)/2, vy:Math.min(a.vy,b.vy)/2 - 60, t:t+1, age:0.6});
                 score += Math.round(PTS[t+1]*mult()); Sound.play("merge", t + 1);
+                if (performance.now() - lastMerge < 700){ chain++; if (chain >= 2) Sound.play("combo", chain); } else chain = 0; lastMerge = performance.now();
                 pops.push({x:(a.x+b.x)/2, y:(a.y+b.y)/2, r:R[t+1], life:0.35, c:orbColor(t+1)});
               }
               break;
@@ -1107,7 +1153,7 @@ const MergeJar = {
           const r = R[b.t];
           if (b.x - r < L){ b.x = L + r; b.vx = Math.abs(b.vx)*0.2; }
           if (b.x + r > RW){ b.x = RW - r; b.vx = -Math.abs(b.vx)*0.2; }
-          if (b.y + r > FLOOR){ b.y = FLOOR - r; if (b.vy > 0) b.vy *= -0.15; b.vx *= 0.985; }
+          if (b.y + r > FLOOR){ b.y = FLOOR - r; if (b.vy > 260 && b.age < 3) Sound.play("land", b.t); if (b.vy > 0) b.vy *= -0.15; b.vx *= 0.985; }
         }
       }
       if (born.length || balls.some(b => b.dead)){ balls = balls.filter(b => !b.dead).concat(born); setScore(score); }
@@ -1189,7 +1235,7 @@ const Strata = {
         streak++; nx = prev.x; nw = prev.w; flash = 0.5; Sound.play(streak >= 3 ? "big" : "clear", streak*2); msg = streak > 1 ? "Perfect ×" + streak : "Perfect";
         if (streak >= 3 && nw < MAXW){ nw = Math.min(MAXW, nw + 10); nx = clamp(nx - 5, 0, W - nw); }
       } else {
-        streak = 0; nx = left; nw = ov; msg = ""; Sound.play("drop");
+        streak = 0; nx = left; nw = ov; msg = ""; Sound.play("drop"); Sound.play("cut");
         const cutX = cur.x < prev.x ? cur.x : right, cutW = cur.w - ov;
         falling.push({x:cutX, w:cutW, y:BASEY - lvl*BH, vy:0, c:lvl});
       }
@@ -1268,7 +1314,7 @@ const Stackwise = {
     };
     const soft = () => { if (!live()) return; if (!hit(piece.m, piece.x, piece.y+1)){ piece.y++; score += 1; setScore(score); grav = 0; } };
     const hard = () => { if (!live()) return; let n = 0; while (!hit(piece.m, piece.x, piece.y+1)){ piece.y++; n++; } score += n*2; Sound.play("thud"); lock(); };
-    const doHold = () => { if (!live() || held) return; const k = piece.k, col = piece.col; if (hold){ queue.unshift(mk(hold.k, hold.col)); } hold = {k, col}; spawn(); held = true; };
+    const doHold = () => { if (!live() || held) return; const k = piece.k, col = piece.col; if (hold){ queue.unshift(mk(hold.k, hold.col)); } hold = {k, col}; spawn(); held = true; Sound.play("swap"); };
     function lock(){
       let topOut = false;
       piece.m.forEach((row, r) => row.forEach((v, c) => { if (v){ const Y = piece.y + r; if (Y < 0) topOut = true; else board[Y][piece.x + c] = piece.col; } }));
@@ -1283,7 +1329,8 @@ const Stackwise = {
         score += base + bonus; lines += full.length; level = Math.floor(lines/10) + L0; setMult(mult());
         banner = pure ? (pure > 1 ? pure + " pure lines" : "Pure line") + " ×3" : (full.length === 4 ? "Four lines" : level > prevLevel ? "Level " + level : ""); bannerT = banner ? 1.2 : 0;
         if (banner) say(banner.replace("×3", "triple score"));
-        Sound.play(pure || full.length === 4 || level > prevLevel ? "big" : "clear", full.length*2);
+        Sound.play(pure || full.length === 4 ? "big" : "clear", full.length*2);
+        if (level > prevLevel) Sound.play("levelup");
         Sound.setPace(1 + (level - 1)*0.06);
         clearing = {rows: full, t: 0.18};
       } else spawn();
@@ -1438,7 +1485,7 @@ const DailyFlip = {
     });
     S.on(window, "keydown", e => { if (e.key === "u" || e.key === "U"){ undo(); } });
     S.on($("#fundo"), "click", undo);
-    S.on($("#freset"), "click", () => { if (solved) return; b = start.slice(); hist = []; paint(); stat(); });
+    S.on($("#freset"), "click", () => { if (solved) return; b = start.slice(); hist = []; paint(); stat(); Sound.play("sweep"); });
     let lastSec = -1;
     S.loop(() => { if (!solved && t0 != null){ elapsed = (performance.now() - t0)/1000; stat(); const sec = Math.floor(elapsed); if (sec !== lastSec){ lastSec = sec; Sound.setPace(1 + Math.min(0.4, elapsed/300)); } } });
   }
@@ -1533,6 +1580,7 @@ const Bloom = {
       const pts = Math.round(10*depth*mult());
       blooms.push({x:d.x, y:d.y, age:0, d:depth, c:d.c, big:d.p === "big" ? 1 : 0});
       caught++; score += pts; setScore(score);
+      if (caught === need) Sound.play("target");
       floats.push({x:d.x, y:d.y - 12, t:0.8, s:"+" + pts});
       if (!d.p){ Sound.play("pop", depth*2); return; }
       const q = BLOOM_PU[d.p];
@@ -1742,7 +1790,7 @@ const Roadmap = {
     function rotate(){ if (!sel || done) return; sel.r = !sel.r; render(); Sound.play("tock"); const f = document.activeElement; if (f && f.classList.contains("rmcell")) ghost(+f.dataset.i); }
     function ship(){
       if (done || busy) return;
-      const sc = sprintScore(); total += sc.sum; log.push(sc.sum); setScore(total); Sound.play(sc.full || sc.bal ? "big" : "clear");
+      const sc = sprintScore(); total += sc.sum; log.push(sc.sum); setScore(total); Sound.play(sc.full || sc.bal ? "big" : "clear"); Sound.play("cash");
       say(`Sprint ${sprint} shipped: ${sc.sum} points` + (sc.full ? ", full sprint bonus" : "") + (sc.bal ? ", balanced bonus" : ""));
       board.classList.add("shipped");
       if (sprint === SPRINTS){ done = true; S.over = true; sel = null; render(); setTimeout(() => { if (board.isConnected) over(total, {log}); }, 700); return; }
@@ -1806,7 +1854,7 @@ function teardown(){
 function select(id, user){
   teardown();
   current = GAMES.find(g => g.id === id) || GAMES[0];
-  LS.set("otc-last", current.id);
+  LS.set("otc-last", current.id); Sound.setGame(current.id); if (user) Sound.play("whoosh");
   if (user) history.replaceState(null, "", "#" + current.id);
   document.querySelectorAll(".pick").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === current.id ? "true" : "false"));
   $("#gname").textContent = current.name; $("#introTitle").textContent = current.name;
