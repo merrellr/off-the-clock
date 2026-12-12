@@ -1805,7 +1805,7 @@ const LEARN = {
        c.save(); c.setLineDash([6, 6]); c.strokeStyle = warn ? T.danger : T.line; c.lineWidth = 1.5; c.beginPath(); c.moveTo(46, LN); c.lineTo(w-46, LN); c.stroke(); c.restore();
        [[72,126,4,24],[124,130,3,20],[178,126,4,24],[234,130,3,20],[262,108,1,13],[98,86,3,20],[150,84,4,24],[206,88,3,20],[128,42,2,16]].forEach(([x,y,tt,r]) => dOrb(c, x, y, tt, r));
        if (warn) dText(c, "Too high: " + k.toFixed(1) + "s", 236, LN - 8, 12, T.danger, "700"); }},
-    {t:"Score higher", d:"A merge into size n scores n × (n + 1): size 4 is 20, size 10 is 110. Two 11s vanish for 2,000. Keep your biggest orb in a bottom corner and line the sizes up beside it from big to small, so each merge rolls into the next. Check the Next orb before you drop.",
+    {t:"Score higher", d:"A merge into size n scores n × (n + 1): size 4 is 20, size 10 is 110. Two 11s vanish for 2,000. All of that is multiplied by the number beside the score, which rises with the difficulty and as the jar fills. Keep your biggest orb in a bottom corner and line the sizes up beside it from big to small, so each merge rolls into the next. Check the Next orb before you drop.",
      demo(c, w, h, t){ dBg(c, w, h); const F = h - 8; c.fillStyle = T.surface; rr2(c, 10, 8, w-20, F-8, 10); c.fill();
        const S = [[6,37],[5,31],[4,25],[3,21],[2,17],[1,13]]; let x = 14; const pos = S.map(([tt, r]) => { x += r; const p = [x, F - r, tt, r]; x += r; return p; });
        pos.forEach(([px, py, tt, r]) => dOrb(c, px, py, tt, r));
@@ -1863,7 +1863,7 @@ const LEARN = {
        else if (!done){ for (let k = 6; k < 9; k++) dCell(c, x0+k*s, y0+11*s, 2, s); }
        else dSerif(c, "Pure line ×3", 160, 30, 22, 2.8 - p);
        [0,1,2].forEach(i => { c.fillStyle = stackColor(i); rr2(c, 252, 40 + i*22, 16, 16, 3); c.fill(); }); dText(c, "3 colors", 260, 116, 11, T.muted, "700"); }},
-    {t:"Score higher", d:"Rows score 100, 300, 500 or 800 times the level, and a pure line triples its share. Hard drops add 2 points a row. Check the colors in Next, use Hold to save a color for later, keep the stack flat, and leave one column open for the long piece.",
+    {t:"Score higher", d:"Rows score 100, 300, 500 or 800 times the multiplier beside the score (the level, more on Hard, less on Easy), and a pure line triples its share. Hard drops add 2 points a row. Check the colors in Next, use Hold to save a color for later, keep the stack flat, and leave one column open for the long piece.",
      demo(c, w, h, t){ dBg(c, w, h); const s = 12, x0 = 70, y0 = 8; dBoard(c, x0, y0, 10, 12, s);
        for (let r = 8; r < 12; r++) for (let cc = 0; cc < 9; cc++) dCell(c, x0+cc*s, y0+r*s, r < 10 ? 0 : r === 10 ? 1 : 2, s);
        const k = Math.floor(t*1.4) % 4; c.strokeStyle = T.ink; c.lineWidth = 2; c.strokeRect(x0+9*s+1, y0+(8)*s+1, s-2, 4*s-2);
@@ -1936,7 +1936,7 @@ const LEARN = {
        c.fillStyle = T.line; rr2(c, 40, 88, w-80, 12, 6); c.fill(); c.fillStyle = n >= need ? T.accent : T.c2; rr2(c, 40, 88, Math.max(12, (w-80)*Math.min(1, n/need)), 12, 6); c.fill();
        if (n >= need) dSerif(c, "Round cleared", w/2, 136, 24);
        for (let i = 0; i < 3; i++){ c.fillStyle = T.danger; c.beginPath(); c.arc(w - 24 - i*16, 18, 5, 0, 7); c.fill(); } }},
-    {t:"Score higher", d:"A dot is worth 10 points times its place in the chain, so long chains pay far more than big first blooms. Clearing a round adds a bonus, plus 20 for every dot past the target. Tap where dots are about to bunch up, not where they are now.",
+    {t:"Score higher", d:"A dot is worth 10 points times its place in the chain, times the multiplier beside the score, which rises with the dots' speed. So long chains pay far more than big first blooms. Clearing a round adds a bonus, plus 20 for every dot past the target. Tap where dots are about to bunch up, not where they are now.",
      demo(c, w, h, t){ dBg(c, w, h); c.fillStyle = T.surface; rr2(c, 6, 6, w-12, h-12, 10); c.fill();
        const pts = [[60,110],[100,86],[140,104],[180,80],[220,98],[260,72]];
        pts.forEach(([x, y], i) => { c.globalAlpha = 0.22; c.fillStyle = i ? orbColor(i+3) : T.accent; c.beginPath(); c.arc(x, y, 24, 0, 7); c.fill(); c.globalAlpha = 1; if (i) dText(c, "+" + 10*i, x, y + 5, 13, T.ink, "700"); });
@@ -1950,7 +1950,7 @@ const TIPS = {
   stack:["Clearing four rows at once scores 8× a single row.", "Build rows one color at a time for pure lines, which triple a row's score.", "Hold a piece to save its color for the row that needs it.", "Keep the stack flat and leave one column open for the long piece.", "Hard drop when you are sure: it adds 2 points a row."],
   flip:["Order never matters, and tapping a tile twice cancels out.", "Chase the lights: tap below each lit tile, row by row, to push them to the bottom.", "Look for plus shapes in the starting pattern: each is one tap.", "The clock starts on your first tap, so plan first.", "Matching par keeps the full 1,000 before time; going under par earns nothing extra."],
   roadmap:["Compare points per cell, not just points: a 9-point 2×2 beats a 10-point 4×2.", "Fill all 32 cells for +15: keep a few 1×1 and 2×1 features to plug gaps.", "Ship at least one Growth, Quality and Platform feature each sprint for +10.", "Unshipped features lose 1 point every sprint, so ship high-value work early.", "Rotate with R or the Rotate button: a 4×1 can run down one day instead of across."],
-  bloom:["A dot's points are 10 × its place in the chain, so long chains beat big first blooms.", "Tap where dots are about to bunch up, not where they are now.", "Edges and corners trap dots, which makes them good chain starters.", "Every dot past the target adds 20 to the round bonus.", "Rounds get busier and faster, so early rounds are the time to build a cushion."]
+  bloom:["A dot's points are 10 × its place in the chain × the speed multiplier, so long chains beat big first blooms.", "Tap where dots are about to bunch up, not where they are now.", "Edges and corners trap dots, which makes them good chain starters.", "Every dot past the target adds 20 to the round bonus.", "Rounds get busier and faster, so early rounds are the time to build a cushion."]
 };
 
 const lnCv = $("#lnCv"), lnCtx = lnCv.getContext("2d");
