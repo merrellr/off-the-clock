@@ -27,6 +27,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f5f2ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141513" media="(prefers-color-scheme: dark)">
+<script>
+/* The shared Product Advisory look ("Make it yours"): light or dark, accent, text size and motion, before the page paints.
+   Kept in the pa_look cookie on .productadvisory.co, so a choice made on www.productadvisory.co or the assessment opens here the same way. */
+(function(){ var p = null;
+  try { var m = (document.cookie || "").match(/(?:^|;\s*)pa_look=([^;]*)/); if (m) p = JSON.parse(decodeURIComponent(m[1])); } catch(e){}
+  try { if (!p) p = JSON.parse(localStorage.getItem("pa_look") || "null"); } catch(e){}
+  try { if (!(p && p.mode)){ var o = JSON.parse(localStorage.getItem("otc-theme") || "null"); if (o === "light" || o === "dark"){ p = p || {}; p.mode = o; } } } catch(e){}
+  if (!p) return; var r = document.documentElement;
+  if (p.mode === "light" || p.mode === "dark") r.setAttribute("data-theme", p.mode);
+  if (/^(cyan|green|blue|plum|coral|gold)$/.test(p.accent || "")) r.setAttribute("data-accent", p.accent);
+  if (/^(s|l|xl)$/.test(p.text || "")) r.setAttribute("data-text", p.text);
+  if (p.motion === "reduced") r.setAttribute("data-motion", "reduced");
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -52,18 +66,13 @@
   --c1:#6fb59c; --c2:#e0a854; --c3:#7d9ad6; --c4:#d27b6d; --c5:#ad8fc7; --c6:#73c1bc; --c7:#cbb787; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:76px}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-top:max(16px,env(safe-area-inset-top,0px));padding-bottom:max(48px,env(safe-area-inset-bottom,0px))}
 .skip{position:absolute;left:-9999px;top:8px;background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:999px;font-weight:600;z-index:30}
 .skip:focus{left:16px}
 .wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13.5px}
-.topbar a{color:var(--muted);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:6px;padding:6px 0}
-.topbar a:hover{color:var(--ink)}
-.themebtn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 12px;font:600 12.5px var(--body);cursor:pointer}
-.themebtn:hover{color:var(--ink);border-color:var(--muted)}
 .topbtns{display:flex;gap:8px}
 .or{display:flex;align-items:center;gap:10px;color:var(--muted);font:600 12px var(--body)}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -101,7 +110,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
 .musics input{accent-color:var(--accent)}
 .vol{display:flex;align-items:center;gap:12px;font:600 15px var(--body)}
 .vol input{flex:1;accent-color:var(--accent)}
-header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.wrap>header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
 .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
 h1{font-family:var(--display);font-weight:400;font-size:clamp(40px,7vw,60px);line-height:1;margin:4px 0 0;text-wrap:balance}
 h1 em{color:var(--accent)}
@@ -364,28 +373,150 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
 #ovTitle.win{color:var(--accent)}
 .fw{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:70}
 /* ---- phones: the game first; the about part sits below it, one tap away ---- */
-.brand{display:none;font-family:var(--display);font-size:24px;line-height:1;color:var(--ink)}
-.brand em{color:var(--accent)}
-.infobtn{display:none;width:32px;padding:0;justify-content:center;font:italic 700 15px Georgia,serif}
 @media (max-width:600px){
   main{display:contents}
-  .wrap>.topbar{order:0}.wrap>.picker{order:1}.stage{order:2}.wrap>header{order:3}aside{order:4}.wrap>footer{order:5}
-  .topbar>a{display:none}
-  .brand{display:block}
-  .infobtn{display:inline-flex;align-items:center}
+  .wrap>.picker{order:1}.stage{order:2}.wrap>header{order:3}aside{order:4}.wrap>footer{order:5}
   .wrap>header{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;scroll-margin-top:12px}
   .wrap>header h1{font-size:40px}
   .lede{display:block;font-size:14px}
 }
 
+
+/* ---- the Product Advisory header, as on www.productadvisory.co and the assessment: Help, Search, Make it yours, light / dark ---- */
+:root[data-accent="cyan"]{--accent:#0b6f8a}:root[data-accent="green"]{--accent:#0b7a64}:root[data-accent="blue"]{--accent:#2457d6}
+:root[data-accent="plum"]{--accent:#8a3ab9}:root[data-accent="coral"]{--accent:#b4461a}:root[data-accent="gold"]{--accent:#87610c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"])[data-accent="cyan"]{--accent:#5fd0ee}:root:not([data-theme="light"])[data-accent="green"]{--accent:#5cc4a6}:root:not([data-theme="light"])[data-accent="blue"]{--accent:#8fabff}:root:not([data-theme="light"])[data-accent="plum"]{--accent:#cfa2ec}:root:not([data-theme="light"])[data-accent="coral"]{--accent:#f29a72}:root:not([data-theme="light"])[data-accent="gold"]{--accent:#e3bf5c}}
+:root[data-theme="dark"][data-accent="cyan"]{--accent:#5fd0ee}:root[data-theme="dark"][data-accent="green"]{--accent:#5cc4a6}:root[data-theme="dark"][data-accent="blue"]{--accent:#8fabff}
+:root[data-theme="dark"][data-accent="plum"]{--accent:#cfa2ec}:root[data-theme="dark"][data-accent="coral"]{--accent:#f29a72}:root[data-theme="dark"][data-accent="gold"]{--accent:#e3bf5c}
+:root{--ts:1}:root[data-text="s"]{--ts:.92}:root[data-text="l"]{--ts:1.12}:root[data-text="xl"]{--ts:1.25}
+.wrap>header,.wrap>.picker,.wrap>.nextline,aside,.wrap>footer,.view,dialog>.dlg,.pa-nav-in{zoom:var(--ts)}
+:root[data-motion="reduced"] *,:root[data-motion="reduced"] *::before,:root[data-motion="reduced"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+body{padding-top:0}
+.pa-nav{position:sticky;top:0;z-index:35;margin:0 calc(-1 * max(16px,env(safe-area-inset-right,0px))) 18px calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-top:env(safe-area-inset-top,0px);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:saturate(160%) blur(12px);-webkit-backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid var(--line)}
+body.full .pa-nav{display:none}
+.pa-nav-in{max-width:1072px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px));height:60px;display:flex;align-items:center;gap:14px;position:relative}
+.pa-brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+.pa-wm{display:inline-flex;align-items:center;gap:.42em;font:600 17px/1 var(--body);letter-spacing:.01em}
+.pa-wm-box{border:2px solid currentColor;border-radius:.26em;padding:.25em .31em .11em .25em}
+.pa-app{font:700 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border-left:1px solid var(--line);padding-left:10px}
+.pa-links{display:flex;gap:2px;margin-left:auto}
+.pa-links a,.pa-links button{color:var(--muted);text-decoration:none;font:500 14.5px var(--body);padding:8px 11px;border-radius:10px;white-space:nowrap;background:none;border:0;cursor:pointer;text-align:left}
+.pa-links a:hover,.pa-links button:hover{color:var(--ink);background:var(--sunk)}
+.pa-links a[aria-current="page"]{color:var(--ink);font-weight:700}
+.pa-links .pa-m-only{display:none}
+.pa-tools{display:flex;gap:6px;align-items:center}
+.pa-icon{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;min-width:38px;padding:0 9px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:12px;cursor:pointer;font:600 13.5px var(--body)}
+.pa-icon:hover{color:var(--ink);border-color:var(--accent)}
+.pa-icon svg{width:18px;height:18px;flex:none}
+.pa-icon kbd{font:600 11px var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--muted);background:var(--bg)}
+.pa-help-btn{color:var(--ink);padding:0 12px 0 9px}
+.pa-icon .i-sun,:root[data-dark] .pa-icon .i-moon{display:none}:root[data-dark] .pa-icon .i-sun{display:block}
+.pa-icon .i-mute,.pa-icon.muted .i-snd{display:none}.pa-icon.muted .i-mute{display:block}
+.pa-in{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);padding:0 14px;border-radius:999px}
+.pa-in:hover{color:var(--accent-ink);filter:brightness(1.08)}
+.pa-in.me{padding:0;width:38px;border-radius:50%;background:var(--sunk);border-color:var(--line);color:var(--ink);font:700 15px var(--body)}
+.pa-menu-btn{display:none}
+@media (max-width:900px){
+  .pa-links{display:none;position:absolute;top:60px;left:0;right:0;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px 14px;box-shadow:0 18px 30px rgba(0,0,0,.08)}
+  .pa-nav.open .pa-links{display:flex}
+  .pa-links a,.pa-links button{font-size:16px;padding:12px}
+  .pa-links .pa-m-only{display:block}
+  .pa-menu-btn{display:inline-flex}
+  .pa-tools{margin-left:auto}
+  .pa-icon kbd{display:none}
+}
+@media (max-width:1000px){.pa-help-lbl{display:none}.pa-help-btn{padding:0 9px}}
+@media (max-width:560px){
+  .pa-nav-in{gap:8px;height:56px}.pa-links{top:56px}
+  .pa-wm{font-size:15px}.pa-app{display:none}
+  .pa-tools{gap:5px}.pa-icon{height:36px;min-width:36px;padding:0 8px}.pa-in.me{width:36px}
+  .pa-tools .pa-prefs-btn,.pa-tools .pa-help-btn,.pa-tools .pa-theme-btn{display:none}
+}
+@media (max-width:350px){.pa-tools .pa-search-btn{display:none}}
+/* Make it yours, Help: a sheet from the right */
+dialog.sheet{margin:0 0 0 auto;width:min(440px,100vw);height:100dvh;max-height:100dvh;border:0;border-left:1px solid var(--line);border-radius:0;background:var(--bg);box-shadow:-20px 0 50px rgba(0,0,0,.2)}
+dialog.sheet>.dlg{padding:22px 24px 32px;gap:0}
+.sheet h2{font:400 30px/1.1 var(--display);margin:0}
+.sheet .lead{color:var(--muted);margin:8px 0 14px;font-size:14.5px}
+.shead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pref{padding:16px 0;border-top:1px solid var(--line)}
+.pref h3{font:700 14.5px var(--body);margin:0 0 10px;color:var(--ink);letter-spacing:0;text-transform:none}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--sunk);border:1px solid var(--line);border-radius:12px}
+.seg button{font:500 14px var(--body);border:0;background:none;color:var(--muted);padding:7px 13px;border-radius:9px;cursor:pointer}
+.seg button[aria-checked="true"]{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid var(--surface);background:var(--c);cursor:pointer;box-shadow:0 0 0 1px var(--line)}
+.sw[aria-checked="true"]{box-shadow:0 0 0 2.5px var(--ink)}
+.sw-auto{width:auto;padding:0 16px;border-radius:999px;background:var(--sunk);color:var(--muted);font:700 13.5px var(--body)}
+.sfoot{display:flex;gap:10px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--line)}
+.sfoot .btn{text-decoration:none}
+.hq{width:100%;font:500 15px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin:0 0 6px}
+.hgrp{font:700 11.5px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.hitem{border-top:1px solid var(--line)}
+.hitem summary{cursor:pointer;padding:10px 2px;font-weight:700;color:var(--ink);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.hitem summary::-webkit-details-marker{display:none}
+.hitem summary::after{content:"+";color:var(--accent);font-weight:700}
+.hitem[open] summary::after{content:"\2013"}
+.hitem p{margin:0 0 12px;color:var(--muted);font-size:14.5px;line-height:1.55}
+.hitem p a,.hitem p .linkbtn{color:var(--accent)}
+.hnone{color:var(--muted);font-size:14px}
+.tourcard{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--sunk);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tourcard:hover{border-color:var(--accent)}
+.tourcard .ti{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink)}
+.tourcard .ti svg{width:18px;height:18px}
+.tourcard b{display:block;font-size:14.5px}.tourcard small{display:block;color:var(--muted);font-size:12.5px}
+/* Search (Ctrl K, or /) */
+dialog#palette{margin:12vh auto auto;width:min(640px,calc(100vw - 24px));border-radius:18px;overflow:hidden}
+#palette .dlg{padding:0;gap:0}
+#palette input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;font:500 17px var(--body);padding:18px 20px;color:var(--ink)}
+#palette input:focus{outline:none}
+#palList{list-style:none;margin:0;padding:8px;max-height:52vh;overflow:auto}
+#palList li.grp{font:700 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:10px 12px 4px}
+#palList [role=option]{width:100%;text-align:left;display:flex;align-items:center;gap:12px;font:500 15px var(--body);color:var(--ink);background:none;border:0;padding:9px 12px;border-radius:10px;cursor:pointer}
+#palList [role=option][aria-selected="true"]{background:var(--sunk)}
+#palList .pi{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:8px;background:var(--sunk);color:var(--ink);font:700 13px var(--body)}
+#palList [role=option][aria-selected="true"] .pi{background:var(--surface)}
+#palList .sub{display:block;color:var(--muted);font-size:12.5px;line-height:1.3}
+#palList .pa-empty{padding:14px 12px;color:var(--muted)}
+#palette .foot{display:flex;gap:16px;padding:10px 16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+#palette kbd{font:600 11px var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px}
+@media (max-width:560px){#palette .foot{display:none}dialog#palette{margin-top:10px}}
+/* the quick tour of this page */
+.tourbtn{display:inline-flex;align-items:center;gap:8px;appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 14px 4px 4px;font:600 13px var(--body);cursor:pointer}
+.tourbtn:hover{border-color:var(--accent)}
+.tourbtn .ti{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink)}
+.tourbtn .ti svg{width:14px;height:14px}
+.tourx{appearance:none;border:0;background:none;color:var(--muted);width:28px;height:28px;border-radius:50%;font:600 17px/1 var(--body);cursor:pointer}
+.tourx:hover{background:var(--sunk);color:var(--ink)}
+.tourwrap{display:inline-flex;align-items:center;gap:2px;margin-right:auto}
+.g-shield{position:fixed;inset:0;z-index:2147483600}
+.g-hole{position:fixed;z-index:2147483601;border-radius:14px;box-shadow:0 0 0 3px var(--accent),0 0 0 200vmax rgba(8,10,8,.58);pointer-events:none;transition:top .25s,left .25s,width .25s,height .25s}
+.g-pop{position:fixed;z-index:2147483602;width:min(360px,calc(100vw - 24px));padding:16px 18px 14px;border-radius:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.35);font-size:15px;line-height:1.5;transition:top .25s,left .25s}
+.g-pop .g-k{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px;color:var(--muted);font:700 11.5px var(--body);letter-spacing:.06em;text-transform:uppercase}
+.g-pop h2{margin:0 0 6px;font:400 24px/1.15 var(--display)}.g-pop p{margin:0;color:var(--muted)}
+.g-pop .g-x{width:32px;height:32px;margin:-6px -8px 0 0;border:0;border-radius:50%;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+.g-pop .g-x:hover{background:var(--sunk)}
+.g-pop .g-row{display:flex;align-items:center;gap:8px;margin-top:14px}
+.g-pop .g-dots{flex:1;display:flex;flex-wrap:wrap;gap:5px}.g-pop .g-dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.g-pop .g-dots i.on{background:var(--accent)}
+@media (prefers-reduced-motion: reduce){.g-hole,.g-pop{transition:none}}
+/* full pages inside the site: Coming soon & ideas, and Sign in */
+.view{width:100%;max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px;scroll-margin-top:80px}
+#signin.view{max-width:480px}
+:root[data-view] .wrap>:not(.view){display:none!important}
+@media (max-width:420px){.pa-nav{margin-left:calc(-1 * max(12px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(12px,env(safe-area-inset-right,0px)))}.pa-nav-in{padding:0 max(12px,env(safe-area-inset-left,0px))}}
+@media (max-width:600px){.nextline{flex-wrap:wrap;gap:6px 10px}.tourbtn{font-size:12.5px;padding:3px 12px 3px 3px}}
+:root:focus-visible,.view:focus{outline:none}
+.view .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.view h1{font:400 44px/1.02 var(--display);margin:0;letter-spacing:-.01em}
+.backbtn{align-self:flex-start;appearance:none;border:0;background:none;color:var(--muted);font:600 14px var(--body);cursor:pointer;padding:6px 0;display:inline-flex;gap:6px;align-items:center}
+.backbtn:hover{color:var(--ink)}
+@media (max-width:600px){.view h1{font-size:36px}.view .card{padding:18px;border-radius:16px}}
 /* ---- what's next: coming soon, ideas to vote on, requests ---- */
 .nextline{display:flex;justify-content:flex-end;margin:-10px 0 -6px}
 .nextbtn{appearance:none;border:0;background:none;color:var(--muted);font:600 13px var(--body);cursor:pointer;padding:4px 2px;display:inline-flex;align-items:center;gap:7px}
 .nextbtn:hover{color:var(--ink)}
 .nextbtn .dot{width:7px;height:7px;border-radius:50%;background:var(--c2);box-shadow:0 0 0 3px color-mix(in srgb,var(--c2) 25%,transparent)}
 .nextbtn u{text-underline-offset:3px;text-decoration-thickness:1px}
-#ideas{width:min(640px,calc(100vw - 24px))}
-#ideas .dlg{gap:12px}
 .ideahead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .x{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;width:36px;height:36px;font:600 18px/1 var(--body);cursor:pointer;flex:none}
 .x:hover{color:var(--ink);border-color:var(--muted)}
@@ -393,6 +524,7 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
 .istatus .linkbtn{font-size:13.5px}
 .ilist{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
 .idea{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface)}
+.idea.flash{box-shadow:0 0 0 3px var(--c2)}
 .idea.mine{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .idea .ig{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font:400 22px/1 var(--display);color:#fff}
 .idea h4{margin:0;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -423,18 +555,32 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
 .tally i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font:700 11px var(--mono);font-style:normal}
 .tally b{font:700 14px var(--mono);font-variant-numeric:tabular-nums}
 
-.themebtn.primary-ish{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.themebtn.primary-ish:hover{color:var(--accent-ink);background:color-mix(in srgb,var(--accent) 88%,var(--ink))}
 </style>
 </head>
 <body>
 <a class="skip" href="#stage">Skip to the game</a>
-<div class="wrap">
-  <div class="topbar">
-    <a href="https://assessment.productadvisory.co/">&larr; Product Advisory</a>
-    <span class="brand" aria-hidden="true">Off the <em>Clock</em></span>
-    <span class="topbtns"><button type="button" class="themebtn" id="topIn" hidden>Sign in</button><button type="button" class="themebtn infobtn" id="infoBtn" aria-label="About Off the Clock and how to play" title="About and how to play">i</button><button type="button" class="themebtn" id="soundBtn" aria-haspopup="dialog">Sound</button><button type="button" class="themebtn" id="themeBtn" aria-label="Switch light or dark look">Dark</button></span>
+<header class="pa-nav" id="paNav"><div class="pa-nav-in">
+  <a class="pa-brand" href="./" id="homeLink" aria-label="Product Advisory Games: Off the Clock, home"><span class="pa-wm" aria-hidden="true"><span class="pa-wm-box">Product</span><span>&Lambda;dvisory</span></span><span class="pa-app">Games</span></a>
+  <nav class="pa-links" id="paLinks" aria-label="Main">
+    <a href="#" data-go="games" aria-current="page">Games</a>
+    <a href="#ideas" data-go="ideas">Coming soon</a>
+    <a href="https://assessment.productadvisory.co/lms-dashboard">Learning</a>
+    <button type="button" class="pa-m-only" data-pa="help">Help</button>
+    <button type="button" class="pa-m-only" data-pa="tour">Take the tour</button>
+    <button type="button" class="pa-m-only" data-pa="prefs">Make it yours</button>
+    <button type="button" class="pa-m-only" data-pa="theme">Light / dark</button>
+  </nav>
+  <div class="pa-tools">
+    <button type="button" class="pa-icon pa-help-btn" id="helpBtn" data-pa="help" aria-haspopup="dialog" aria-label="Help: answers, the tour and feedback" title="Help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg><span class="pa-help-lbl">Help</span></button>
+    <button type="button" class="pa-icon pa-search-btn" id="searchBtn" data-pa="search" aria-haspopup="dialog" aria-label="Search games, ideas and help" title="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><kbd id="kbdMod">Ctrl</kbd><kbd>K</kbd></button>
+    <button type="button" class="pa-icon pa-prefs-btn" id="prefsBtn" data-pa="prefs" aria-haspopup="dialog" aria-label="Make it yours: change how this site looks" title="Make it yours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+    <button type="button" class="pa-icon pa-theme-btn" id="themeBtn" data-pa="theme" aria-label="Switch to dark" title="Light / dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="i-moon" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="i-sun" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button type="button" class="pa-icon" id="soundBtn" aria-haspopup="dialog" title="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="i-snd" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="i-mute" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6M21 9l-5 6"/></svg></button>
+    <button type="button" class="pa-icon pa-in" id="topIn" hidden>Sign in</button>
+    <button type="button" class="pa-icon pa-menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="paLinks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
+</div></header>
+<div class="wrap">
   <header id="about" tabindex="-1">
     <div>
       <div class="eyebrow">A side project &middot; Robert Merrell</div>
@@ -445,7 +591,7 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
   </header>
 
   <nav class="picker" id="picker" aria-label="Choose a game"></nav>
-  <div class="nextline"><button type="button" class="nextbtn" id="ideasBtn" aria-haspopup="dialog"><span class="dot" aria-hidden="true"></span><span>Coming soon · <u>vote for the next game</u></span></button></div>
+  <div class="nextline"><span class="tourwrap" id="tourWrap" hidden><button type="button" class="tourbtn" id="tourBtn"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z"/><path d="M9 4.5v13M15 6.75v13"/></svg></span>New here? Take the tour</button><button type="button" class="tourx" id="tourX" aria-label="Hide the tour button. It stays in Help.">&times;</button></span><button type="button" class="nextbtn" id="ideasBtn"><span class="dot" aria-hidden="true"></span><span>Coming soon · <u>vote for the next game</u></span></button></div>
 
   <main>
     <section class="stage" id="stage" aria-labelledby="gname" tabindex="-1">
@@ -490,7 +636,7 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
         <ol class="recent" id="recent"></ol>
         <div class="acct" id="acct"></div>
       </div>
-      <div class="panel">
+      <div class="panel" id="lbPanel">
         <h2>Leaderboard</h2>
         <div class="tabs" role="tablist" id="tabs" aria-label="Leaderboard period">
           <button type="button" role="tab" data-p="day" aria-selected="true">Today</button>
@@ -507,49 +653,12 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
       </div>
     </aside>
   </main>
-  <footer>Off the Clock &middot; finished games are saved automatically, and only your nickname appears on the boards. <button type="button" class="linkbtn" id="ideasFoot" style="font-size:inherit">Vote for the next game</button> · <a href="https://assessment.productadvisory.co/">Back to Product Advisory</a></footer>
-</div>
-
-<dialog id="learn" aria-labelledby="lnTitle">
-  <div class="dlg">
-    <div class="row" style="justify-content:space-between"><div class="eyebrow" id="lnGame">Tutorial</div><div class="meta" id="lnStep">Step 1 of 4</div></div>
-    <canvas id="lnCv" width="320" height="160" role="img" aria-label="Animated example"></canvas>
-    <h2 id="lnTitle">How to play</h2>
-    <p id="lnText"></p>
-    <div class="dots" id="lnDots" aria-hidden="true"></div>
-    <div class="row">
-      <button type="button" class="btn" id="lnBack">Back</button>
-      <button type="button" class="btn primary" id="lnNext">Next</button>
-      <button type="button" class="btn" id="lnSkip" style="margin-left:auto">Skip</button>
-    </div>
-  </div>
-</dialog>
-
-<dialog id="signin" aria-labelledby="siTitle" aria-describedby="siLede">
-  <form class="dlg" id="siForm" novalidate>
-    <div class="eyebrow">Off the Clock &middot; Product Advisory account</div>
-    <h2 id="siTitle">Sign in</h2>
-    <p class="note" id="siLede"></p>
-    <div data-for="in up"><button type="button" class="btn gbtn" id="siGoogle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10l3.7-2.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Continue with Google</button></div>
-    <div class="or" data-for="in up" aria-hidden="true"><span>or</span></div>
-    <label class="fld" data-for="up">Your name <input id="siName" autocomplete="name" maxlength="80"><small>Private. The leaderboard shows only your nickname.</small></label>
-    <label class="fld" data-for="in up reset">Email <input id="siEmail" type="email" autocomplete="email" inputmode="email" maxlength="200"></label>
-    <label class="fld" data-for="in up">Password <input id="siPw" type="password" autocomplete="current-password" maxlength="200"></label>
-    <label class="fld" data-for="code">6-digit code <input id="siCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></label>
-    <label class="chk small" data-for="up"><input type="checkbox" id="siTerms"> <span>I agree to the <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
-    <p class="err" id="siErr" role="alert"></p>
-    <p class="ok" id="siMsg" role="status"></p>
-    <div class="row"><button type="submit" class="btn primary" id="siSubmit">Sign in</button><button type="button" class="btn" id="siCancel">Not now</button></div>
-    <p class="note links" data-for="in"><button type="button" class="linkbtn" data-go="reset">Forgot your password?</button> <span>New here? <button type="button" class="linkbtn" data-go="up">Create an account</button></span></p>
-    <p class="note links" data-for="up reset"><span>Already have an account? <button type="button" class="linkbtn" data-go="in">Sign in</button></span></p>
-    <p class="note fine" data-for="in up">By continuing with Google you agree to the <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>. You can play without an account: your scores stay on this device.</p>
-  </form>
-</dialog>
-<dialog id="ideas" aria-labelledby="idTitle">
-  <div class="dlg">
+  <footer>Off the Clock &middot; finished games are saved automatically, and only your nickname appears on the boards. <button type="button" class="linkbtn" id="ideasFoot" style="font-size:inherit">Vote for the next game</button> · <button type="button" class="linkbtn" id="helpFoot" style="font-size:inherit">Help</button> · <a href="https://assessment.productadvisory.co/">Back to Product Advisory</a></footer>
+<section class="view" id="ideas" hidden aria-labelledby="idTitle" tabindex="-1">
+  <button type="button" class="backbtn" id="idClose" data-back>&larr; Back to the games</button>
+  <div class="card">
     <div class="ideahead">
-      <div><div class="eyebrow">Off the Clock &middot; What's next</div><h2 id="idTitle">Coming soon &amp; ideas</h2></div>
-      <button type="button" class="x" id="idClose" aria-label="Close">&times;</button>
+      <div><div class="eyebrow">Off the Clock &middot; What's next</div><h1 id="idTitle">Coming soon &amp; ideas</h1></div>
     </div>
     <p class="note" style="font-size:14px;margin:0">Vote for the games you want us to build next. You get <b>3 votes</b>, and you can move them any time. The most wanted ideas get built first.</p>
     <p class="istatus" id="idStatus"></p>
@@ -569,7 +678,66 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
     </form>
     <div class="owner" id="idOwner" hidden></div>
   </div>
+</section>
+<section class="view" id="signin" hidden aria-labelledby="siTitle" tabindex="-1">
+  <button type="button" class="backbtn" data-back>&larr; Back to the games</button>
+  <form class="card" id="siForm" novalidate>
+    <div class="eyebrow">Off the Clock &middot; Product Advisory account</div>
+    <h1 id="siTitle">Sign in</h1>
+    <p class="note" id="siLede"></p>
+    <div data-for="in up"><button type="button" class="btn gbtn" id="siGoogle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10l3.7-2.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Continue with Google</button></div>
+    <div class="or" data-for="in up" aria-hidden="true"><span>or</span></div>
+    <label class="fld" data-for="up">Your name <input id="siName" autocomplete="name" maxlength="80"><small>Private. The leaderboard shows only your nickname.</small></label>
+    <label class="fld" data-for="in up reset">Email <input id="siEmail" type="email" autocomplete="email" inputmode="email" maxlength="200"></label>
+    <label class="fld" data-for="in up">Password <input id="siPw" type="password" autocomplete="current-password" maxlength="200"></label>
+    <label class="fld" data-for="code">6-digit code <input id="siCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></label>
+    <label class="chk small" data-for="up"><input type="checkbox" id="siTerms"> <span>I agree to the <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+    <p class="err" id="siErr" role="alert"></p>
+    <p class="ok" id="siMsg" role="status"></p>
+    <div class="row"><button type="submit" class="btn primary" id="siSubmit">Sign in</button><button type="button" class="btn" id="siCancel">Not now</button></div>
+    <p class="note links" data-for="in"><button type="button" class="linkbtn" data-go="reset">Forgot your password?</button> <span>New here? <button type="button" class="linkbtn" data-go="up">Create an account</button></span></p>
+    <p class="note links" data-for="up reset"><span>Already have an account? <button type="button" class="linkbtn" data-go="in">Sign in</button></span></p>
+    <p class="note fine" data-for="in up">By continuing with Google you agree to the <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>. You can play without an account: your scores stay on this device.</p>
+  </form>
+</section>
+</div>
+
+<dialog id="learn" aria-labelledby="lnTitle">
+  <div class="dlg">
+    <div class="row" style="justify-content:space-between"><div class="eyebrow" id="lnGame">Tutorial</div><div class="meta" id="lnStep">Step 1 of 4</div></div>
+    <canvas id="lnCv" width="320" height="160" role="img" aria-label="Animated example"></canvas>
+    <h2 id="lnTitle">How to play</h2>
+    <p id="lnText"></p>
+    <div class="dots" id="lnDots" aria-hidden="true"></div>
+    <div class="row">
+      <button type="button" class="btn" id="lnBack">Back</button>
+      <button type="button" class="btn primary" id="lnNext">Next</button>
+      <button type="button" class="btn" id="lnSkip" style="margin-left:auto">Skip</button>
+    </div>
+  </div>
 </dialog>
+
+<dialog class="sheet" id="prefs" aria-labelledby="prefTitle"><div class="dlg">
+  <div class="shead"><h2 id="prefTitle">Make it yours</h2><button type="button" class="x" data-close aria-label="Close">&times;</button></div>
+  <p class="lead">Changes apply as you click. They follow you to www.productadvisory.co and the assessment too, on this browser.</p>
+  <div id="prefBody"></div>
+  <div class="sfoot"><button type="button" class="btn" id="prefReset">Reset everything</button><a class="btn" href="https://www.productadvisory.co/preferences" target="_blank" rel="noopener">More on productadvisory.co <span aria-hidden="true">&nearr;</span><span class="sr"> (opens in a new tab)</span></a></div>
+</div></dialog>
+<dialog class="sheet" id="help" aria-labelledby="helpTitle"><div class="dlg">
+  <div class="shead"><h2 id="helpTitle">Help</h2><button type="button" class="x" data-close aria-label="Close">&times;</button></div>
+  <p class="lead">Search the answers below, take the tour, or tell us what's missing.</p>
+  <button type="button" class="tourcard" id="helpTour"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z"/><path d="M9 4.5v13M15 6.75v13"/></svg></span><span><b>Take the tour of this page</b><small>A click-through guide, about a minute</small></span></button>
+  <button type="button" class="tourcard" id="helpTut"><span class="ti"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span><b id="helpTutName">Watch the tutorial</b><small>How this game works, step by step</small></span></button>
+  <input type="search" class="hq" id="helpQ" placeholder="What do you need help with?" aria-label="Search help" autocomplete="off">
+  <div id="helpList"></div>
+  <p class="hnone" id="helpNone" hidden>No answer here yet. Send us a note below and we'll add one.</p>
+  <div class="sfoot"><a class="btn primary" href="https://portfolio.productadvisory.co/contact">Send feedback</a><a class="btn" href="mailto:info@productadvisory.co?subject=Help%20with%20Off%20the%20Clock">Email us</a></div>
+</div></dialog>
+<dialog id="palette" aria-label="Search"><div class="dlg">
+  <input type="text" id="palIn" placeholder="Search games, ideas and help&hellip;" aria-label="Search games, ideas and help" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="palList" aria-autocomplete="list">
+  <ul id="palList" role="listbox" aria-label="Results"></ul>
+  <div class="foot"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> move</span><span><kbd>&crarr;</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+</div></dialog>
 <dialog id="sound" aria-labelledby="sndTitle">
   <form method="dialog" class="dlg">
     <h2 id="sndTitle">Sound</h2>
@@ -628,7 +796,7 @@ const $ = s => document.querySelector(s);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const SITE = "games.productadvisory.co";
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- local storage, always optional ---------- */
 const LS = {
@@ -823,17 +991,53 @@ function readTokens(){
 }
 const darkNow = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
 function applyTheme(){
-  const pref = LS.get("otc-theme", null);
-  if (pref) document.documentElement.dataset.theme = pref; else delete document.documentElement.dataset.theme;
+  Look.apply(Look.read());
   readTokens(); T.dark = darkNow();
-  $("#themeBtn").textContent = darkNow() ? "Light" : "Dark";
+  document.documentElement.toggleAttribute("data-dark", T.dark);
+  const b = $("#themeBtn"); b.setAttribute("aria-label", T.dark ? "Switch to light" : "Switch to dark");
+  const mc = document.querySelector('meta[name="theme-color"]'); if (mc && T.bg){ document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.removeAttribute("media")); mc.content = T.bg; }
   renderSideExtra(); if (idleDraw) idleDraw();
+  if (current && current.refresh) current.refresh();
 }
-$("#themeBtn").addEventListener("click", () => { LS.set("otc-theme", darkNow() ? "light" : "dark"); applyTheme(); });
+// The look shared with www.productadvisory.co and the assessment ("Make it yours"): the pa_look cookie on .productadvisory.co
+const Look = {
+  CH:{style:["classic", "editorial", "boardroom", "lab"], accent:["", "cyan", "green", "blue", "plum", "coral", "gold"], text:["m", "s", "l", "xl"], density:["comfortable", "compact"], motion:["full", "reduced"]},
+  domain(){ const h = location.hostname; return h === "productadvisory.co" || /\.productadvisory\.co$/.test(h) ? "productadvisory.co" : ""; },
+  clean(p){ const o = {}; for (const k in this.CH) o[k] = p && this.CH[k].includes(p[k]) ? p[k] : this.CH[k][0]; o.mode = p && (p.mode === "light" || p.mode === "dark") ? p.mode : ""; return o; },
+  read(){
+    let p = null;
+    try { const m = (document.cookie || "").match(/(?:^|;\s*)pa_look=([^;]*)/); if (m) p = JSON.parse(decodeURIComponent(m[1])); } catch(e){}
+    try { if (!p) p = JSON.parse(localStorage.getItem("pa_look") || "null"); } catch(e){}
+    return this.clean(p || {});
+  },
+  save(p){
+    const look = this.clean(p), d = this.domain();
+    if (d) try { document.cookie = "pa_look=" + encodeURIComponent(JSON.stringify(look)) + "; Domain=" + d + "; Path=/; Max-Age=31536000; SameSite=Lax; Secure"; } catch(e){}
+    try { localStorage.setItem("pa_look", JSON.stringify(look)); } catch(e){}
+    applyTheme(); return look;
+  },
+  set(k, v){ const p = this.read(); p[k] = v; return this.save(p); },
+  reset(){
+    const d = this.domain();
+    if (d) try { document.cookie = "pa_look=; Domain=" + d + "; Path=/; Max-Age=0; SameSite=Lax; Secure"; } catch(e){}
+    try { localStorage.removeItem("pa_look"); } catch(e){}
+    applyTheme();
+  },
+  apply(p){
+    const r = document.documentElement;
+    if (p.mode) r.dataset.theme = p.mode; else delete r.dataset.theme;
+    ["accent", "text", "motion"].forEach(k => { if (p[k] && p[k] !== this.CH[k][0]) r.setAttribute("data-" + k, p[k]); else r.removeAttribute("data-" + k); });
+    reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches || p.motion === "reduced";
+  },
+  // the games' own light/dark setting, from before the look was shared
+  migrate(){ const o = LS.get("otc-theme", null); if (o){ if (!this.read().mode) this.set("mode", o); try { localStorage.removeItem("otc-theme"); } catch(e){} } }
+};
+$("#themeBtn").addEventListener("click", () => { Look.set("mode", darkNow() ? "light" : "dark"); Shell.syncPrefs(); });
 /* ---------- sign-in dialog ---------- */
 $("#ovIn").addEventListener("click", () => {
   const token = pending;
   SignIn.open(async () => {
+    if (pending === token && !$("#over").open){ try { $("#over").showModal(); } catch(e){ $("#over").setAttribute("open", ""); } }
     $("#ovIn").hidden = true;
     if (pending !== token) return;
     $("#ovSaved").textContent = "Posting your score…";
@@ -843,14 +1047,13 @@ $("#ovIn").addEventListener("click", () => {
 });
 $("#siForm").addEventListener("submit", e => { e.preventDefault(); SignIn.submit(); });
 $("#siGoogle").addEventListener("click", () => SignIn.google());
-$("#siCancel").addEventListener("click", () => $("#signin").close());
+$("#siCancel").addEventListener("click", () => { SignIn.back = null; View.leave(); });
 $("#signin").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b){ SignIn.show(b.dataset.go); ($("#signin").querySelector('[data-for~="' + b.dataset.go + '"] input:not([type=checkbox])') || $("#siSubmit")).focus(); } });
-$("#signin").addEventListener("close", () => { if (SignIn.mfa){ SignIn.mfa.reject(Object.assign(new Error("cancelled"), {code:"auth/user-cancelled"})); SignIn.mfa = null; } $("#siPw").value = ""; $("#siCode").value = ""; });
 /* ---------- sound settings ---------- */
 const MUSIC_OPTS = [["off", "Off"], ["theme", "Game theme"]].concat(Object.keys(STYLES).filter(k => !STYLES[k].theme).map(k => [k, STYLES[k].name]));
 $("#musics").innerHTML = MUSIC_OPTS.map(([k, n]) => `<label><input type="radio" name="music" value="${k}"> ${n}</label>`).join("");
 const MUSIC_SHORT = {theme:"Theme", arcade:"Arcade", dance:"Dance", light:"Light", lofi:"Lo-fi"};
-const soundLabel = () => { $("#soundBtn").textContent = Sound.music !== "off" ? "Music: " + MUSIC_SHORT[Sound.music] : Sound.fx ? "Sound on" : "Sound off"; $("#soundBtn").setAttribute("aria-label", "Sound settings: effects " + (Sound.fx ? "on" : "off") + ", music " + (Sound.music === "off" ? "off" : Sound.music === "theme" ? "each game's theme" : STYLES[Sound.music].name)); };
+const soundLabel = () => { const sb = $("#soundBtn"); sb.classList.toggle("muted", !Sound.fx && Sound.music === "off"); sb.title = Sound.music !== "off" ? "Sound · music: " + MUSIC_SHORT[Sound.music] : Sound.fx ? "Sound on" : "Sound off"; sb.setAttribute("aria-label", "Sound settings: effects " + (Sound.fx ? "on" : "off") + ", music " + (Sound.music === "off" ? "off" : Sound.music === "theme" ? "each game's theme" : STYLES[Sound.music].name)); };
 soundLabel();
 $("#soundBtn").addEventListener("click", () => {
   if (session && !current.dom) session.pause(true);
@@ -1096,13 +1299,14 @@ const AUTH_ERR = {
 const QUIET = new Set(["auth/popup-closed-by-user", "auth/cancelled-popup-request", "auth/user-cancelled"]);
 const SignIn = {
   mode:"in", mfa:null, back:null,
-  open(then){
+  open(then, mode){
     this.back = then || null;
-    if (!Cloud.ok){ Cloud.init().then(on => on ? this.open(then) : toast("Sign-in can't be reached right now. Please try again in a moment.")); return; }
+    if (!Cloud.ok){ Cloud.init().then(on => on ? this.open(then, mode) : toast("Sign-in can't be reached right now. Please try again in a moment.")); return; }
     if (session && !current.dom) session.pause(true);
-    this.show("in");
-    try { $("#signin").showModal(); } catch(e){ $("#signin").setAttribute("open", ""); }
-    $("#siEmail").focus();
+    if ($("#over").open) $("#over").close();
+    this.show(mode === "up" ? "up" : "in");
+    View.go("signin");
+    (mode === "up" ? $("#siName") : $("#siEmail")).focus({preventScroll:true});
   },
   show(mode){
     this.mode = mode; const dlg = $("#signin");
@@ -1116,6 +1320,8 @@ const SignIn = {
     if (mode === "code") $("#siCode").focus();
   },
   err(t){ $("#siErr").textContent = t; },
+  // leaving the page: forget a half-done second step and the typed password
+  reset(){ if (this.mfa){ this.mfa.reject(Object.assign(new Error("cancelled"), {code:"auth/user-cancelled"})); this.mfa = null; } $("#siPw").value = ""; $("#siCode").value = ""; },
   busy(on){ $("#signin").querySelectorAll("button, input").forEach(b => { if (on) b.dataset.was = b.disabled ? "1" : ""; b.disabled = on ? true : b.dataset.was === "1"; }); },
   // The account may ask for a second step: a code from an authenticator app.
   async twoStep(run){
@@ -1128,9 +1334,9 @@ const SignIn = {
     }
   },
   done(isNew){
-    const dlg = $("#signin"); if (dlg.open) dlg.close();
+    this.reset(); View.leave();
     toast(isNew ? "Welcome! Your scores now post to the leaderboard." : "Signed in. Your scores now post to the leaderboard.");
-    const f = this.back; this.back = null; if (f) setTimeout(f, 300);
+    const f = this.back; this.back = null; if (f) f();
   },
   async submit(){
     const m = Cloud.m, a = Cloud.auth, email = $("#siEmail").value.trim(), pw = $("#siPw").value;
@@ -1198,7 +1404,7 @@ function local(e){
   return {x:(e.clientX - r.left) * VW / r.width, y:(e.clientY - r.top) * VH / r.height};
 }
 function rr(x, y, w, h, r){ ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
-const modal = () => $("#over").open || $("#learn").open || $("#sound").open || $("#signin").open || $("#ideas").open;
+const modal = () => $("#over").open || $("#learn").open || $("#sound").open || $("#restartAsk").open || $("#prefs").open || $("#help").open || $("#palette").open || View.cur !== "games" || Tour.on;
 const typing = e => { const t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable); };
 const say = t => { $("#live").textContent = ""; setTimeout(() => $("#live").textContent = t, 30); };
 
@@ -2506,7 +2712,6 @@ onSound = name => { if (session && !session.over && !session.paused) Guide.tip(n
 $("#tipsOn").checked = Guide.on;
 $("#tipsOn").addEventListener("change", e => { Guide.set(e.target.checked); toast(e.target.checked ? "Live tips on" : "Live tips off"); });
 $("#coachOff").addEventListener("click", () => { Guide.set(false); toast("Live tips off. Turn them back on from the start screen."); });
-$("#infoBtn").addEventListener("click", () => { const a = $("#about"); a.scrollIntoView({block:"start", behavior: reduceMotion ? "auto" : "smooth"}); a.focus({preventScroll:true}); });
 
 /* ======================================================================
    CELEBRATIONS: fireworks for a new best or a top-three place
@@ -2718,21 +2923,22 @@ const Ideas = {
   async review(r, st){
     try { await Cloud.m.updateDoc(Cloud.ref("gameIdeaRequests", r.id), {status:st}); r.status = st; this.render(); } catch(e){ this.msg("Couldn't save that: " + (e.code || e.message)); }
   },
-  async open(){
+  // routed: the address already says #ideas (Back, Forward, a link). focus: an idea to bring into view (from Search).
+  async open(routed, focus){
     if (session && !current.dom && !session.over) session.pause(true);
     this.msg(""); this.list = this.list.length ? this.list : IDEAS.map(d => ({...d, votes:0, online:false}));
     this.render();
-    const dlg = $("#ideas"); if (!dlg.open){ try { dlg.showModal(); } catch(e){ dlg.setAttribute("open", ""); } }
+    if (routed === true) View.show("ideas"); else View.go("ideas");
+    const spot = () => { const li = focus && $('#ideas .idea[data-id="' + focus + '"]'); if (li){ li.scrollIntoView({block:"center"}); li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 1600); } };
+    spot();
     try { const t = sessionStorage.getItem("otc-req"); if (t && !$("#reqText").value) $("#reqText").value = t; } catch(_){}
-    await this.load(); if (dlg.open) this.render();
+    await this.load(); if (View.cur === "ideas"){ this.render(); spot(); }
   }
 };
 $("#ideasBtn").addEventListener("click", () => Ideas.open());
-$("#topIn").addEventListener("click", () => { if (Cloud.signedIn){ const p = $("#minePanel"); p.scrollIntoView({block:"start", behavior: reduceMotion ? "auto" : "smooth"}); } else SignIn.open(); });
+$("#topIn").addEventListener("click", () => { if (Cloud.signedIn){ View.leave(); const p = $("#minePanel"); p.scrollIntoView({block:"start", behavior: reduceMotion ? "auto" : "smooth"}); } else SignIn.open(); });
 $("#ideasFoot").addEventListener("click", () => Ideas.open());
-$("#idClose").addEventListener("click", () => $("#ideas").close());
 $("#reqForm").addEventListener("submit", e => Ideas.send(e));
-$("#ideas").addEventListener("click", e => { if (e.target === $("#ideas")) $("#ideas").close(); });
 
 function finish(g, score, meta){
   if (current !== g) return;
@@ -2922,7 +3128,10 @@ const Account = {
     else html += `<button type="button" class="btn primary" id="inBtn">Sign in to post your scores</button>
       <p class="note">Playing without an account? Your scores and games stay on this device. Sign in with your Product Advisory account, or create one free, to post them to the leaderboard and play on any device.</p>`;
     el.innerHTML = html;
-    const ti = $("#topIn"); ti.hidden = !c.configured; ti.textContent = c.signedIn ? "Account" : "Sign in"; ti.classList.toggle("primary-ish", !c.signedIn);
+    const ti = $("#topIn"); ti.hidden = !c.configured; ti.classList.toggle("me", c.signedIn);
+    ti.textContent = c.signedIn ? ((c.user.displayName || name || "?").trim()[0] || "?").toUpperCase() : "Sign in";
+    ti.setAttribute("aria-label", c.signedIn ? "Your account and scores" : "Sign in or create an account"); ti.title = c.signedIn ? "Your account" : "";
+    if (c.signedIn && View.cur === "signin") View.leave();
     $("#whoName").textContent = name;
     if ($("#whoMail") && c.user && c.user.email) $("#whoMail").textContent = " as " + c.user.email;
     const form = $("#nameForm");
@@ -2942,15 +3151,292 @@ const Account = {
 };
 
 
+/* ======================================================================
+   THE PRODUCT ADVISORY HEADER: full pages, Make it yours, Help, Search and the tour
+   ====================================================================== */
+// Coming soon & ideas and Sign in are pages of their own (#ideas, #signin), not pop-ups. The browser's Back button leaves them.
+const View = {
+  cur:"games", y:0,
+  go(v){
+    if (v === "games") return this.leave();
+    if (this.cur === v) return;
+    if (this.cur === "games"){ this.y = scrollY; history.pushState({otcView:v}, "", "#" + v); }
+    else history.replaceState({otcView:v}, "", "#" + v);
+    this.show(v);
+  },
+  leave(){
+    if (this.cur === "games") return;
+    history.replaceState(null, "", current ? "#" + current.id : location.pathname);
+    this.show("games");
+  },
+  show(v){
+    const was = this.cur; this.cur = v;
+    if (v !== "games"){ if (session && current && !current.dom && !session.over) session.pause(true); if (Full.on) Full.toggle(false, false); }
+    if (was === "signin" && v !== "signin") SignIn.reset();
+    if (v === "games") delete document.documentElement.dataset.view; else document.documentElement.dataset.view = v;
+    $("#ideas").hidden = v !== "ideas"; $("#signin").hidden = v !== "signin";
+    document.querySelectorAll("#paLinks [data-go]").forEach(a => { if (a.dataset.go === (v === "signin" ? "" : v)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    Shell.menu(false);
+    document.title = v === "ideas" ? "Coming soon & ideas · Off the Clock" : v === "signin" ? "Sign in · Off the Clock" : TITLE;
+    if (v === "games"){ scrollTo(0, this.y); if (was !== "games") ($("#picker .pick[aria-pressed=true]") || $("#homeLink")).focus({preventScroll:true}); }
+    else { scrollTo(0, 0); if (v === "ideas") $("#ideas").focus({preventScroll:true}); }
+  },
+  // the address changed under us (Back, Forward, a link)
+  route(){
+    const h = location.hash.slice(1);
+    if (h === "ideas" || h === "vote"){ if (this.cur !== "ideas"){ this.cur === "games" && (this.y = scrollY); Ideas.open(true); } }
+    else if (h === "signin"){ if (Cloud.signedIn) return this.leave(); if (this.cur !== "signin"){ this.cur === "games" && (this.y = scrollY); SignIn.show("in"); this.show("signin"); } }
+    else { this.show("games"); if (GAMES.some(g => g.id === h) && (!current || current.id !== h)) select(h, true); }
+  }
+};
+const TITLE = document.title;
+window.addEventListener("popstate", () => View.route());
+document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => { if (b.closest("#signin")) SignIn.back = null; View.leave(); }));
+
+// Short answers about the games, searchable as you type: [group, question, answer (HTML), extra search words]
+const HELP = [
+  ["Getting started", "What is Off the Clock?", "Six small games to play on a break: Merge Jar, Strata, Stackwise, Bloom, Roadmap and Daily Flip. Each takes a few minutes, and the leaderboard shows how you stack up today, this week and all time.", "about games what"],
+  ["Getting started", "How do I play?", "Pick a game from the tiles at the top and press <b>Start</b>. <b>How to play</b>, beside the game, has the rules, and <b>Watch the tutorial</b> shows them step by step. The first time you play a game, the tutorial opens by itself.", "start play rules how tutorial learn"],
+  ["Getting started", "What are live tips?", "Short hints that pop up while you play, the first few times something happens. Turn them on or off with <b>Live tips while you play</b> on a game's start screen.", "tips hints coach guide toggle off"],
+  ["Scores", "Do my scores save?", "Yes. Every finished game is saved on this device straight away. Sign in and your scores also post to the leaderboard and follow you to every device.", "save scores history device"],
+  ["Scores", "Can I stop and log my score?", "Yes. Press <b>Pause</b> and then <b>Log score</b>: the run ends and its points count. If you press <b>Restart</b> on a game with points, you're asked whether to log them first.", "pause log score stop end restart quit"],
+  ["Scores", "Can I finish a game later?", "Yes. A game in progress saves every few seconds. Come back to it and press <b>Resume</b>; signed in, it waits for you on your other devices too.", "resume continue later save progress"],
+  ["Scores", "How does the leaderboard work?", "Each game has a board for today, this week and all time. It keeps your best score for each, and shows only your nickname. Change the nickname under <b>Your scores</b>.", "leaderboard board rank place nickname today week all time"],
+  ["Scores", "Why isn't my score on the leaderboard?", "Only signed-in players post to the leaderboard. Sign in and the scores you played on this device go up too. Offline, a score waits and posts when you're back online.", "missing leaderboard not showing post sign in offline"],
+  ["Your account", "Do I need an account?", "No. You can play without one, and your scores stay on this device. A free account posts them to the leaderboard and lets you vote for the next game.", "account need free sign up"],
+  ["Your account", "Which account do I use?", "Your Product Advisory account, the same one as the assessment and Learning. If you don't have one, choose <b>Create an account</b> on the sign-in page.", "account product advisory assessment learning same login"],
+  ["Your account", "I forgot my password", "On the sign-in page, choose <b>Forgot your password?</b> and we'll email you a link to set a new one. If you signed up with Google, use <b>Continue with Google</b>.", "password reset forgot"],
+  ["Coming soon", "How do I vote for the next game?", "Open <b>Coming soon</b> in the header. You get three votes and can move them any time. Voting needs a free account with a verified email.", "vote ideas next game coming soon roadmap"],
+  ["Coming soon", "Can I suggest a game?", "Yes. At the bottom of <b>Coming soon</b>, describe the game you'd love to play and press <b>Send idea</b>. We read every one.", "suggest request idea new game"],
+  ["This site", "Can I change how it looks?", "Yes. <b>Make it yours</b> (the sliders button at the top) sets light or dark, the accent colour, text size and motion. Your choice follows you to www.productadvisory.co and the assessment on this browser.", "dark mode light theme text size accent colour color motion"],
+  ["This site", "How do I turn the sound off?", "Use the speaker button at the top. It sets sound effects, the music (each game has its own tune) and the volume.", "sound music mute volume quiet audio"],
+  ["This site", "Are there keyboard shortcuts?", "<kbd>P</kbd> pauses, <kbd>Ctrl</kbd> <kbd>K</kbd> (or <kbd>/</kbd>) opens search, and each game lists its own keys under <b>How to play</b>.", "keyboard shortcuts keys pause search"]
+];
+const words = t => String(t).toLowerCase().replace(/<[^>]+>/g, " ").split(/[^a-z0-9]+/).filter(w => w.length > 1);
+const escH = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"}[c]));
+
+const Shell = {
+  open(id){
+    if (session && current && !current.dom && !session.over) session.pause(true);
+    ["prefs", "help", "palette"].forEach(d => { if (d !== id && $("#" + d).open) $("#" + d).close(); });
+    this.menu(false);
+    const d = $("#" + id); if (!d.open){ try { d.showModal(); } catch(e){ d.setAttribute("open", ""); } }
+  },
+  menu(v){ const nav = $("#paNav"), on = v === undefined ? !nav.classList.contains("open") : v; nav.classList.toggle("open", on); $("#menuBtn").setAttribute("aria-expanded", on ? "true" : "false"); },
+  /* ---- Make it yours ---- */
+  ACCENTS:[["cyan", "#35c2e8"], ["green", "#0b7a64"], ["blue", "#2457d6"], ["plum", "#8a3ab9"], ["coral", "#e0612b"], ["gold", "#c9971c"]],
+  seg(key, label, opts){ return `<div class="pref"><h3 id="pf-${key}">${label}</h3><div class="seg" role="radiogroup" aria-labelledby="pf-${key}" data-key="${key}">` + opts.map(o => `<button type="button" role="radio" data-v="${o[0]}">${o[1]}</button>`).join("") + "</div></div>"; },
+  prefs(){
+    if (!$("#prefBody").innerHTML){
+      $("#prefBody").innerHTML = this.seg("mode", "Colour mode", [["", "System"], ["light", "Light"], ["dark", "Dark"]]) +
+        `<div class="pref"><h3 id="pf-accent">Accent</h3><div class="swatches" role="radiogroup" aria-labelledby="pf-accent" data-key="accent"><button type="button" role="radio" data-v="" class="sw sw-auto" title="The games' own green">Auto</button>` +
+        this.ACCENTS.map(a => `<button type="button" role="radio" data-v="${a[0]}" class="sw" style="--c:${a[1]}" title="${a[0]}" aria-label="${a[0]}"></button>`).join("") + "</div></div>" +
+        this.seg("text", "Text size", [["s", "Small"], ["m", "Default"], ["l", "Large"], ["xl", "Larger"]]) +
+        this.seg("motion", "Motion", [["full", "On"], ["reduced", "Off"]]) +
+        `<div class="pref"><h3>Sound and music</h3><button type="button" class="btn" id="prefSound">Sound settings</button></div>`;
+      $("#prefBody").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.id === "prefSound"){ $("#prefs").close(); $("#soundBtn").click(); return; }
+        const grp = b.closest("[data-key]"); if (grp && b.hasAttribute("data-v")){ Look.set(grp.dataset.key, b.dataset.v); this.syncPrefs(); }
+      });
+      $("#prefBody").addEventListener("keydown", e => {
+        if (!["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(e.key)) return;
+        const grp = e.target.closest("[role=radiogroup]"); if (!grp) return;
+        const rs = [...grp.querySelectorAll("[role=radio]")], i = rs.indexOf(e.target); if (i < 0) return;
+        e.preventDefault(); const n = rs[(i + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : rs.length - 1)) % rs.length]; n.focus(); n.click();
+      });
+    }
+    this.syncPrefs(); this.open("prefs");
+    ($("#prefBody [aria-checked=true]") || $("#prefBody button")).focus();
+  },
+  syncPrefs(){
+    const p = Look.read();
+    document.querySelectorAll("#prefBody [data-key]").forEach(g => { const cur = p[g.dataset.key] || ""; g.querySelectorAll("[role=radio]").forEach(b => { const on = b.dataset.v === cur; b.setAttribute("aria-checked", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; }); });
+  },
+  /* ---- Help ---- */
+  help(q){
+    if (!$("#helpList").innerHTML){
+      let grp = "", html = "";
+      HELP.forEach((h, i) => { if (h[0] !== grp){ grp = h[0]; html += `<h3 class="hgrp">${escH(grp)}</h3>`; } html += `<details class="hitem" data-i="${i}"><summary>${escH(h[1])}</summary><p>${h[2]}</p></details>`; });
+      $("#helpList").innerHTML = html;
+      $("#helpQ").addEventListener("input", () => this.filterHelp());
+    }
+    $("#helpTutName").textContent = current ? "Watch the " + current.name + " tutorial" : "Watch the tutorial";
+    $("#helpQ").value = q || ""; this.filterHelp();
+    this.open("help"); $("#helpQ").focus();
+  },
+  filterHelp(){
+    const qs = words($("#helpQ").value);
+    const score = HELP.map(h => { const hay = words(h[1] + " " + h[2] + " " + h[3]).join(" "); return qs.filter(w => hay.includes(w)).length; });
+    const strict = qs.length > 0 && score.some(n => n === qs.length);
+    let shown = 0;
+    document.querySelectorAll("#helpList .hitem").forEach(d => { const n = score[d.dataset.i]; d.hidden = qs.length > 0 && !(strict ? n === qs.length : n > 0); d.open = qs.length > 0 && !d.hidden && strict; if (!d.hidden) shown++; });
+    document.querySelectorAll("#helpList .hgrp").forEach(g => { let n = g.nextElementSibling, any = false; while (n && n.classList.contains("hitem")){ if (!n.hidden) any = true; n = n.nextElementSibling; } g.hidden = !any; });
+    $("#helpNone").hidden = !qs.length || shown > 0;
+  },
+  /* ---- Search ---- */
+  items:[], sel:0,
+  actions(){
+    const go = id => () => { View.leave(); select(id, true); const s = $("#stage"); s.scrollIntoView({block:"start", behavior: reduceMotion ? "auto" : "smooth"}); };
+    const pages = [
+      {g:"Pages", t:"Coming soon & ideas", s:"Vote for the next game, or suggest one", i:"★", run:() => Ideas.open()},
+      {g:"Pages", t:"Your scores", s:"Your best and recent runs", i:"#", run:() => { View.leave(); $("#minePanel").scrollIntoView({block:"start"}); }},
+      {g:"Pages", t:"Leaderboard", s:"Today, this week and all time", i:"≡", run:() => { View.leave(); $("#lbPanel").scrollIntoView({block:"start"}); }},
+      Cloud.signedIn ? {g:"Pages", t:"Sign out", i:"→", run:() => Cloud.signOut()} : {g:"Pages", t:"Sign in or create an account", i:"→", run:() => SignIn.open()},
+      {g:"Pages", t:"Learning: courses and the assessment", i:"↗", run:() => { location.href = "https://assessment.productadvisory.co/lms-dashboard"; }}
+    ];
+    const games = GAMES.map(g => ({g:"Games", t:g.name, s:g.tag, i:g.name[0], run:go(g.id), k:g.how.join(" ")}));
+    const ideas = (Ideas.list.length ? Ideas.list : IDEAS).filter(d => d.status !== "released").map(d => ({g:"Coming soon", t:d.title, s:d.blurb, i:d.m || "•", run:() => Ideas.open(false, d.id)}));
+    const acts = [
+      {g:"Make it yours", t:"Switch light / dark", i:"◐", run:() => $("#themeBtn").click()},
+      {g:"Make it yours", t:"Open Make it yours", s:"Colour mode, accent, text size, motion", i:"⚙", run:() => this.prefs()},
+      {g:"Make it yours", t:"Sound and music", i:"♪", run:() => $("#soundBtn").click()},
+      {g:"Help", t:"Take the tour of this page", i:"?", run:() => Tour.start()},
+      current ? {g:"Help", t:"Watch the " + current.name + " tutorial", i:"▶", run:() => { View.leave(); Learn.open(current); }} : null,
+      {g:"Help", t:"Help: answers and feedback", i:"?", run:() => this.help()}
+    ].filter(Boolean);
+    const help = HELP.map(h => ({g:"Help answers", t:h[1], i:"?", run:() => this.help(h[1]), k:h[2] + " " + h[3]}));
+    return {games, pages, ideas, acts, help};
+  },
+  search(){ this.open("palette"); $("#palIn").value = ""; this.renderPal(); $("#palIn").focus(); },
+  renderPal(){
+    const q = $("#palIn").value.trim(), qs = words(q), A = this.actions();
+    const hit = it => qs.every(w => words(it.t + " " + (it.s || "") + " " + it.g + " " + (it.k || "")).some(x => x.startsWith(w) || (w.length > 3 && x.includes(w))));
+    this.items = q ? [...A.games, ...A.pages, ...A.ideas, ...A.acts, ...A.help].filter(hit).slice(0, 14) : [...A.games, ...A.pages, ...A.acts];
+    this.sel = 0;
+    let html = "", grp = "";
+    this.items.forEach((a, n) => {
+      if (a.g !== grp){ grp = a.g; html += `<li class="grp" role="presentation">${escH(grp)}</li>`; }
+      html += `<li role="option" id="po${n}" data-n="${n}"><span class="pi" aria-hidden="true">${escH(a.i)}</span><span>${escH(a.t)}${a.s ? `<span class="sub">${escH(a.s)}</span>` : ""}</span></li>`;
+    });
+    $("#palList").innerHTML = html || `<li class="pa-empty" role="presentation">No matches. Try Help for answers, or Coming soon to suggest a game.</li>`;
+    this.mark();
+  },
+  mark(){
+    $("#palList").querySelectorAll("[role=option]").forEach(li => { const on = +li.dataset.n === this.sel; li.setAttribute("aria-selected", on ? "true" : "false"); if (on) li.scrollIntoView({block:"nearest"}); });
+    if (this.items.length) $("#palIn").setAttribute("aria-activedescendant", "po" + this.sel); else $("#palIn").removeAttribute("aria-activedescendant");
+  },
+  pick(n){ const it = this.items[n]; if (!it) return; $("#palette").close(); setTimeout(() => it.run(), 0); }
+};
+$("#kbdMod").textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘" : "Ctrl";
+$("#paNav").addEventListener("click", e => {
+  const a = e.target.closest("[data-go]");
+  if (a){ e.preventDefault(); if (a.dataset.go === "ideas") Ideas.open(); else View.leave(); return; }
+  const b = e.target.closest("[data-pa]"); if (!b) return;
+  const act = b.dataset.pa;
+  if (act === "help") Shell.help(); else if (act === "search") Shell.search(); else if (act === "prefs") Shell.prefs();
+  else if (act === "tour"){ Shell.menu(false); Tour.start(); }
+  else if (act === "theme" && b.closest("#paLinks")) $("#themeBtn").click();
+});
+$("#homeLink").addEventListener("click", e => { e.preventDefault(); View.leave(); scrollTo({top:0, behavior: reduceMotion ? "auto" : "smooth"}); });
+$("#menuBtn").addEventListener("click", () => Shell.menu());
+document.addEventListener("click", e => { if ($("#paNav").classList.contains("open") && !e.target.closest("#paNav")) Shell.menu(false); });
+document.querySelectorAll("dialog [data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
+["prefs", "help", "palette"].forEach(id => $("#" + id).addEventListener("click", e => { if (e.target === $("#" + id)) $("#" + id).close(); }));
+$("#prefReset").addEventListener("click", () => { Look.reset(); Shell.syncPrefs(); toast("Back to the defaults"); });
+$("#helpTour").addEventListener("click", () => { $("#help").close(); Tour.start(); });
+$("#helpTut").addEventListener("click", () => { $("#help").close(); View.leave(); if (current) Learn.open(current); });
+$("#helpFoot").addEventListener("click", () => Shell.help());
+$("#palIn").addEventListener("input", () => Shell.renderPal());
+$("#palIn").addEventListener("keydown", e => {
+  if (e.key === "ArrowDown"){ e.preventDefault(); Shell.sel = Math.min(Shell.items.length - 1, Shell.sel + 1); Shell.mark(); }
+  else if (e.key === "ArrowUp"){ e.preventDefault(); Shell.sel = Math.max(0, Shell.sel - 1); Shell.mark(); }
+  else if (e.key === "Enter"){ e.preventDefault(); Shell.pick(Shell.sel); }
+});
+$("#palList").addEventListener("click", e => { const li = e.target.closest("[role=option]"); if (li) Shell.pick(+li.dataset.n); });
+$("#palList").addEventListener("mousemove", e => { const li = e.target.closest("[role=option]"); if (li && +li.dataset.n !== Shell.sel){ Shell.sel = +li.dataset.n; Shell.mark(); } });
+document.addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")){ e.preventDefault(); if ($("#palette").open) $("#palette").close(); else Shell.search(); }
+  else if (e.key === "/" && !typing(e) && !document.querySelector("dialog[open]") && !Tour.on){ e.preventDefault(); Shell.search(); }
+});
+
+/* ---- the tour: a click-through guide to this page ---- */
+const Tour = {
+  on:false, i:0, steps:[], els:null,
+  STEPS:[
+    {s:"#picker", t:"Pick a game", p:"Six short games. Tap one to switch; each remembers your best and any game in progress."},
+    {s:"#stage", t:"Play here", p:"Press Start. Pause any time, and from Pause you can log your score and start fresh."},
+    {s:"#tutBtn", alt:"#how", t:"How to play", p:"The rules for this game, and a step-by-step tutorial."},
+    {s:"#minePanel", t:"Your scores", p:"Your best and your recent runs, saved as you go. Change your name on the boards here."},
+    {s:"#lbPanel", t:"The leaderboard", p:"Today, this week and all time. Signed in, your best posts here with your nickname."},
+    {s:"#ideasBtn", t:"Vote for the next game", p:"See what's coming soon, vote for up to three ideas, or suggest your own."},
+    {s:"#topIn", t:"Sign in", p:"Your Product Advisory account, the same as the assessment. It posts your scores and keeps your games on every device."},
+    {s:"#helpBtn", alt:"#menuBtn", t:"Help, search and your look", p:"Answers and this tour are under Help. Search finds a game or an idea (Ctrl K), and the sliders button changes light or dark, colours and text size."}
+  ],
+  visible(el){ if (!el) return false; const r = el.getBoundingClientRect(); return (r.width > 0 || r.height > 0) && getComputedStyle(el).visibility !== "hidden"; },
+  target(st){ const a = $(st.s); if (this.visible(a)) return a; const b = st.alt && $(st.alt); return this.visible(b) ? b : null; },
+  start(){
+    if (this.on) return;
+    View.leave(); document.querySelectorAll("dialog[open]").forEach(d => d.close());
+    if (session && current && !current.dom && !session.over) session.pause(true);
+    this.steps = this.STEPS.filter(st => this.target(st));
+    if (!this.steps.length) return;
+    this.on = true; this.i = 0; this.before = document.activeElement;
+    const shield = document.createElement("div"), hole = document.createElement("div"), pop = document.createElement("div");
+    shield.className = "g-shield"; hole.className = "g-hole"; pop.className = "g-pop";
+    pop.setAttribute("role", "dialog"); pop.setAttribute("aria-modal", "true"); pop.setAttribute("aria-labelledby", "gTitle");
+    pop.innerHTML = '<div class="g-k"><span class="g-c"></span><button type="button" class="g-x" aria-label="Close the tour">&times;</button></div><h2 id="gTitle"></h2><p class="g-p" aria-live="polite"></p><div class="g-row"><span class="g-dots" aria-hidden="true"></span><button type="button" class="btn g-back">Back</button><button type="button" class="btn primary g-n">Next</button></div>';
+    document.body.append(shield, hole, pop);
+    this.els = {shield, hole, pop};
+    pop.querySelector(".g-x").onclick = () => this.end();
+    pop.querySelector(".g-back").onclick = () => this.go(this.i - 1);
+    pop.querySelector(".g-n").onclick = () => this.i === this.steps.length - 1 ? this.end(true) : this.go(this.i + 1);
+    shield.onclick = () => pop.querySelector(".g-n").focus();
+    this.key = e => {
+      if (e.key === "Escape"){ e.preventDefault(); this.end(); }
+      else if (e.key === "ArrowRight"){ e.preventDefault(); pop.querySelector(".g-n").click(); }
+      else if (e.key === "ArrowLeft"){ e.preventDefault(); if (this.i) this.go(this.i - 1); }
+      else if (e.key === "Tab"){ const f = [...pop.querySelectorAll("button:not([hidden])")], k = f.indexOf(document.activeElement); e.preventDefault(); f[(k + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); }
+    };
+    this.fit = () => this.place();
+    document.addEventListener("keydown", this.key, true); addEventListener("resize", this.fit); addEventListener("scroll", this.fit, {passive:true});
+    this.go(0);
+  },
+  go(i){
+    this.i = Math.max(0, Math.min(this.steps.length - 1, i));
+    const st = this.steps[this.i], el = this.target(st), {pop} = this.els;
+    pop.querySelector(".g-c").textContent = "Tour · " + (this.i + 1) + " of " + this.steps.length;
+    pop.querySelector("#gTitle").textContent = st.t; pop.querySelector(".g-p").textContent = st.p;
+    pop.querySelector(".g-dots").innerHTML = this.steps.map((_, k) => `<i class="${k === this.i ? "on" : ""}"></i>`).join("");
+    pop.querySelector(".g-back").hidden = this.i === 0;
+    pop.querySelector(".g-n").textContent = this.i === this.steps.length - 1 ? "Done" : "Next";
+    if (el){ const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 20) el.scrollIntoView({block: r.height > innerHeight * 0.6 ? "start" : "center"}); }
+    this.place(); pop.querySelector(".g-n").focus({preventScroll:true});
+  },
+  place(){
+    if (!this.on) return;
+    const st = this.steps[this.i], el = this.target(st), {hole, pop} = this.els; if (!el) return;
+    const r = el.getBoundingClientRect(), pad = 6, vw = innerWidth, vh = innerHeight;
+    const top = Math.max(4, r.top - pad), bot = Math.min(vh - 4, r.bottom + pad);
+    Object.assign(hole.style, {left:(r.left - pad) + "px", top:top + "px", width:(r.width + pad*2) + "px", height:Math.max(0, bot - top) + "px"});
+    const pw = pop.offsetWidth, ph = pop.offsetHeight;
+    let y = bot + 12 + ph <= vh ? bot + 12 : top - 12 - ph >= 0 ? top - 12 - ph : vh - ph - 12;
+    let x = Math.min(vw - pw - 12, Math.max(12, r.left + r.width/2 - pw/2));
+    pop.style.left = x + "px"; pop.style.top = Math.max(12, y) + "px";
+  },
+  end(done){
+    if (!this.on) return; this.on = false;
+    Object.values(this.els).forEach(n => n.remove());
+    document.removeEventListener("keydown", this.key, true); removeEventListener("resize", this.fit); removeEventListener("scroll", this.fit);
+    LS.set("otc-tour", 1); $("#tourWrap").hidden = true;
+    if (done) toast("That's the tour. It's under Help any time.");
+    (this.before && this.before.isConnected && this.before !== document.body ? this.before : $("#helpBtn")).focus?.({preventScroll:true});
+  }
+};
+$("#tourWrap").hidden = !!LS.get("otc-tour", 0);
+$("#tourBtn").addEventListener("click", () => Tour.start());
+$("#tourX").addEventListener("click", () => { LS.set("otc-tour", 1); $("#tourWrap").hidden = true; toast("The tour is under Help any time."); $("#ideasBtn").focus(); });
+
 function toast(t){ const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 2400); }
 
+Look.migrate();
 applyTheme();
 syncBests();
 Account.render();
 Cloud.init();
 const fromHash = location.hash.slice(1);
-if (fromHash === "ideas" || fromHash === "vote") setTimeout(() => Ideas.open(), 300);
 select(GAMES.some(g => g.id === fromHash) ? fromHash : LS.get("otc-last", "merge"));
+if (fromHash === "ideas" || fromHash === "vote" || fromHash === "signin"){ history.replaceState(null, "", "#" + current.id); history.pushState({otcView:fromHash}, "", "#" + fromHash); View.route(); }
 // fonts arrive after first paint: redraw anything that used them
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { readTokens(); if (pending) drawCard(); });
 })();
