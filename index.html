@@ -80,6 +80,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
 .pu{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font:700 11px var(--body);box-shadow:inset 0 0 0 1.5px #fff}
 .diffbox{display:flex;flex-direction:column;align-items:center;gap:6px}
 .diffbox[hidden]{display:none}
+.seg[hidden],.hint[hidden]{display:none}
+#mapSeg{margin-top:4px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
 .seg button{appearance:none;border:0;background:none;color:var(--muted);font:600 13.5px var(--body);padding:7px 14px;border-radius:999px;cursor:pointer;min-height:34px}
 .seg button[aria-checked="true"]{background:var(--ink);color:var(--surface)}
@@ -306,7 +308,7 @@ footer a{color:inherit}
         <div class="overlay" id="intro">
           <h2 id="introTitle">Merge Jar</h2>
           <p id="introText"></p>
-          <div class="diffbox" id="diffBox"><div class="seg" id="diff" role="radiogroup" aria-label="Difficulty" aria-describedby="diffNote"><button type="button" role="radio" data-d="easy">Easy</button><button type="button" role="radio" data-d="normal">Normal</button><button type="button" role="radio" data-d="hard">Hard</button></div><p class="hint" id="diffNote"></p></div>
+          <div class="diffbox" id="diffBox"><div class="seg" id="diff" role="radiogroup" aria-label="Difficulty" aria-describedby="diffNote"><button type="button" role="radio" data-d="easy">Easy</button><button type="button" role="radio" data-d="normal">Normal</button><button type="button" role="radio" data-d="hard">Hard</button></div><p class="hint" id="diffNote"></p><div class="seg" id="mapSeg" role="radiogroup" aria-label="Map" aria-describedby="mapNote"><button type="button" role="radio" data-m="classic">Classic</button><button type="button" role="radio" data-m="donut">Donut</button></div><p class="hint" id="mapNote"></p></div>
           <div class="row"><button class="btn primary" id="startBtn" type="button">Start</button><button class="btn" id="newBtn" type="button" hidden>New game</button><button class="btn" id="introTut" type="button">How to play</button></div>
           <p class="hint" id="introHint"></p>
         </div>
@@ -660,7 +662,7 @@ const Runs = {
     LS.set("otc-runs", old); return old;
   },
   save(list){ list.sort((a, b) => a.t - b.t); LS.set("otc-runs", list.slice(-1000)); },
-  add(g, s, d){ const r = {id:newId(), g, s:Math.round(s), t:Date.now(), day:dayKey(), week:weekKey()}; if (d) r.d = d; const all = this.all(); all.push(r); this.save(all); return r; },
+  add(g, s, d, m){ const r = {id:newId(), g, s:Math.round(s), t:Date.now(), day:dayKey(), week:weekKey()}; if (d) r.d = d; if (m && m !== "classic") r.m = m; const all = this.all(); all.push(r); this.save(all); return r; },
   of(g){ return this.all().filter(r => r.g === g); },
   inPeriod(g, p){ const k = periodKey(p); return this.of(g).filter(r => p === "all" || (p === "day" ? r.day : r.week) === k); },
   best(g, p){ return this.inPeriod(g, p).reduce((m, r) => Math.max(m, r.s), 0); },
@@ -671,12 +673,16 @@ const Runs = {
 // keep each game's personal best in step with the history
 const syncBests = () => GAME_IDS.forEach(g => { const b = Runs.best(g, "all"); if (b > LS.get("otc-best-" + g, 0)) LS.set("otc-best-" + g, b); });
 const myName = () => LS.get("otc-nick", "") || "Anonymous";
-const runDoc = r => { const o = {g:r.g, s:r.s, t:r.t, day:r.day, week:r.week}; if (r.d) o.d = r.d; return o; };
+const runDoc = r => { const o = {g:r.g, s:r.s, t:r.t, day:r.day, week:r.week}; if (r.d) o.d = r.d; if (r.m) o.m = r.m; return o; };
 
 /* ---------- games in progress, saved so a player can stop and come back ---------- */
 const DAILY = g => g === "flip" || g === "roadmap";
 // difficulty: the daily games are the same for everyone; the rest can be eased or sped up, and score by how fast they run
 const DIFFS = ["easy", "normal", "hard"], DIFF_NAME = {easy:"Easy", normal:"Normal", hard:"Hard"};
+// maps: Bloom can be played on the open field or on Donut, which has a hole in the middle that grows each round
+const MAPS = {bloom:["classic", "donut"]}, MAP_NAME = {classic:"Classic", donut:"Donut"};
+const mapOf = g => { const m = LS.get("otc-map-" + g, "classic"); return (MAPS[g] || []).includes(m) ? m : "classic"; };
+const tagsOf = r => (r.d && r.d !== "normal" ? `<span class="tag">${DIFF_NAME[r.d]}</span>` : "") + (r.m === "donut" ? `<span class="tag">${MAP_NAME.donut}</span>` : "");
 const diffOf = g => { const d = LS.get("otc-diff-" + g, "normal"); return DIFFS.includes(d) ? d : "normal"; };
 const Saves = {
   get(g){
@@ -738,13 +744,14 @@ const Cloud = {
   rows(g, p){ return this.m.collection(this.db, "gameBoards", boardId(g, p), "rows"); },
   rowRef(g, p){ return this.ref("gameBoards", boardId(g, p), "rows", this.user.uid); },
   // put your best for a period on the board, only if it beats what is there
-  async raise(g, p, s, d){
+  async raise(g, p, s, d, mp){
     if (!this.signedIn || !(s > 0)) return;
     const m = this.m, ref = this.rowRef(g, p);
     let cur = null; try { const x = await m.getDoc(ref); cur = x.exists() ? x.data() : null; } catch(e){}
     if (cur && cur.s >= s && cur.n === myName()) return;
     const data = {g, p:PKEY[p], k:periodKey(p), uid:this.user.uid, n:myName(), s:Math.max(s, cur ? cur.s : 0), t:m.serverTimestamp()};
     const dd = cur && cur.s > s ? cur.d : d; if (DIFFS.includes(dd)) data.d = dd;
+    const mm = cur && cur.s > s ? cur.m : mp; if (mm === "donut") data.m = mm;
     m.setDoc(ref, data).catch(e => console.warn("Off the Clock: board", e.code || e.message));
   },
   // a finished run: into your history, then onto any board where it is your best
@@ -753,7 +760,7 @@ const Cloud = {
     const m = this.m;
     m.setDoc(this.ref("gamePlayers", this.user.uid, "runs", run.id), runDoc(run)).catch(e => console.warn("Off the Clock: history", e.code || e.message));
     Runs.markSent([run.id]);
-    await Promise.all(["day", "week", "all"].map(p => run.s >= Runs.best(run.g, p) ? this.raise(run.g, p, run.s, run.d) : null));
+    await Promise.all(["day", "week", "all"].map(p => run.s >= Runs.best(run.g, p) ? this.raise(run.g, p, run.s, run.d, run.m) : null));
     return true;
   },
   async top(g, p){
@@ -800,7 +807,7 @@ const Cloud = {
     if (me.exists() && me.data().n && !LS.get("otc-nick", "")) LS.set("otc-nick", me.data().n);
     else if (!me.exists() && LS.get("otc-nick", "")) m.setDoc(this.ref("gamePlayers", uid), {n:LS.get("otc-nick", ""), t:Date.now()}).catch(() => {});
     syncBests();
-    if (added || unsent.length || full) for (const g of GAME_IDS) for (const p of ["day", "week", "all"]){ const r = Runs.bestRun(g, p); if (r) await this.raise(g, p, r.s, r.d); }
+    if (added || unsent.length || full) for (const g of GAME_IDS) for (const p of ["day", "week", "all"]){ const r = Runs.bestRun(g, p); if (r) await this.raise(g, p, r.s, r.d, r.m); }
     refreshPicks(); Mine.render(); refreshBoard(); Account.render();
     if (current && !session && (added || full)) select(current.id);
   },
@@ -1417,7 +1424,7 @@ const ARROWS = {r:[[1, 0], "→"], l:[[-1, 0], "←"], u:[[0, -1], "↑"], d:[[0
 const Bloom = {
   id:"bloom", name:"Bloom", tag:"One tap, big chains", canvas:[360, 540],
   intro:"Dots drift across the field. You get one tap a round: it opens a bloom, and any dot that touches a bloom blooms too. Catch enough dots to clear the round.",
-  how:["Tap or click once to open a bloom. That is your only tap this round.", "A dot that touches a bloom blooms too, so one tap can set off a long chain.", "Catch at least the target number of dots to clear the round.", "Miss the target and you lose a life. You get three, or four on Easy.", "Power-up dots (bigger, with a white mark) do something extra when they bloom: see the list below.", "Keys: arrows move the aim, <kbd>Space</kbd> blooms, <kbd>P</kbd> pauses."],
+  how:["Tap or click once to open a bloom. That is your only tap this round.", "A dot that touches a bloom blooms too, so one tap can set off a long chain.", "Catch at least the target number of dots to clear the round.", "Miss the target and you lose a life. You get three, or four on Easy.", "Power-up dots (bigger, with a white mark) do something extra when they bloom: see the list below.", "On the Donut map, a hole in the middle blocks blooms and beams and grows each round. Points ×1.2.", "Keys: arrows move the aim, <kbd>Space</kbd> blooms, <kbd>P</kbd> pauses."],
   extra(){
     return '<h3>Power-ups</h3><ul class="pus">' + BLOOM_POWERS.map(k => { const q = BLOOM_PU[k]; return `<li><span class="pu" style="background:${q.col()}" aria-hidden="true">${q.mark}</span><span><b>${q.name}</b> ${q.say}</span></li>`; }).join("") + "</ul>";
   },
@@ -1425,7 +1432,17 @@ const Bloom = {
     const W = VW, H = VH, TOP = 58, L = 6, RT = W - 6, B = H - 6, DR = 6, BR = 42;
     const D = S.diff || "normal", SPD = {easy:0.8, normal:1, hard:1.25}[D], NEED = {easy:-0.05, normal:0, hard:0.04}[D], LIVES = D === "easy" ? 4 : 3;
     // points follow how fast the dots move
-    const mult = () => SPD*(47 + level*3)/50;
+    const DONUT = S.map === "donut", MAPX = DONUT ? 1.2 : 1;
+    const mult = () => SPD*(47 + level*3)/50*MAPX;
+    // Donut: the hole at the center of the field; it grows with each round
+    const CX = W/2, CY = (TOP + B)/2, holeR = () => DONUT ? Math.min(104, 36 + level*8) : 0;
+    const outside = (x, y, r) => !DONUT || (x - CX)**2 + (y - CY)**2 > (holeR() + r)**2;
+    // whether the straight path from (x1, y1) to (x2, y2) passes through the hole
+    const blocked = (x1, y1, x2, y2) => {
+      if (!DONUT) return false;
+      const dx = x2 - x1, dy = y2 - y1, len2 = dx*dx + dy*dy || 1, t = clamp(((CX - x1)*dx + (CY - y1)*dy)/len2, 0, 1);
+      return (x1 + t*dx - CX)**2 + (y1 + t*dy - CY)**2 < (holeR() - 2)**2;
+    };
     let level = 1, lives = LIVES, score = 0, dots = [], blooms = [], beams = [], floats = [], tapped = false, caught = 0, need = 0, total = 0;
     const MAXLIVES = LIVES + 2, PR = DR + 3, BEAM = 560;
     let phase = "play", timer = 0, msg = "", sub = "", aim = {x:W/2, y:(TOP+H)/2}, showAim = false, done = false;
@@ -1436,7 +1453,9 @@ const Bloom = {
       dots = [];
       for (let i = 0; i < total; i++){
         const a = Math.random()*Math.PI*2, sp = (32 + Math.random()*30 + level*3)*SPD;
-        dots.push({x:L+DR + Math.random()*(RT-L-2*DR), y:TOP+DR + Math.random()*(B-TOP-2*DR), vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, c:i % 10});
+        let x, y, tries = 0;
+        do { x = L+PR + Math.random()*(RT-L-2*PR); y = TOP+PR + Math.random()*(B-TOP-2*PR); } while (!outside(x, y, PR + 6) && ++tries < 200);
+        dots.push({x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, c:i % 10});
       }
       // a few dots each round are power-ups; more as the rounds go on, and at most one extra life
       const n = Math.min(4, 1 + Math.floor((level - 1)/2)), pool = ["big", "big", "row", "col", "arrow", "row", "col"];
@@ -1451,7 +1470,7 @@ const Bloom = {
     if (sv){ ({level, lives, score, dots, blooms, caught, need, total, tapped, phase, timer, msg, sub} = sv); beams = sv.beams || []; setScore(score); Sound.setPace(SPD + (level - 1)*0.06); setMult(mult()); }
     else setup();
     S.snap = () => done || (level === 1 && !tapped && !score) ? null : {score, state:{level, lives, score, dots, blooms, beams, caught, need, total, tapped, phase, timer, msg, sub}};
-    const bloomAt = (x, y) => { if (phase !== "play" || tapped || done || S.paused) return; tapped = true; blooms.push({x, y, age:0, d:0, c:-1}); Sound.play("drop"); };
+    const bloomAt = (x, y) => { if (phase !== "play" || tapped || done || S.paused) return; if (!outside(x, y, 0)){ say("That's the hole. Tap the ring around it."); floats.push({x, y, t:0.9, s:"Tap the ring", big:1}); Sound.play("warn"); return; } tapped = true; blooms.push({x, y, age:0, d:0, c:-1}); Sound.play("drop"); };
     S.on(cv, "pointermove", e => { const p = local(e); aim.x = p.x; aim.y = Math.max(TOP, p.y); showAim = e.pointerType === "mouse"; });
     S.on(cv, "pointerdown", e => { e.preventDefault(); const p = local(e); if (p.y < TOP) return; aim.x = p.x; aim.y = p.y; bloomAt(p.x, p.y); });
     S.on(cv, "pointerleave", () => { showAim = false; });
@@ -1465,7 +1484,14 @@ const Bloom = {
     // a bloom grows for 0.3s, stays open until 1.7s, then closes by 2.05s; it catches dots while open
     const rOf = b => { const a = b.age, R0 = b.big ? BR*1.9 : BR; return a < 0.3 ? R0*ease(a/0.3) : a < 1.7 ? R0 : a < 2.05 ? R0*(1 - ease((a-1.7)/0.35)) : 0; };
     // how far a beam can run from (x, y) in direction (dx, dy) before it meets the edge of the field
-    const reach = (x, y, dx, dy) => dx > 0 ? RT - x : dx < 0 ? x - L : dy > 0 ? B - y : y - TOP;
+    const reach = (x, y, dx, dy) => {
+      let r = dx > 0 ? RT - x : dx < 0 ? x - L : dy > 0 ? B - y : y - TOP;
+      if (DONUT){   // a beam stops where it meets the hole
+        const hr = holeR(), fx = x - CX, fy = y - CY, bq = fx*dx + fy*dy, c = fx*fx + fy*fy - hr*hr, disc = bq*bq - c;
+        if (c > 0 && disc > 0){ const t = -bq - Math.sqrt(disc); if (t > 0) r = Math.min(r, t); }
+      }
+      return Math.max(0, r);
+    };
     // a dot blooms: points, the chain grows, and a power-up does its extra thing
     function catchDot(d, depth){
       const pts = Math.round(10*depth*mult());
@@ -1490,6 +1516,10 @@ const Bloom = {
           d.x += d.vx*dt; d.y += d.vy*dt; const r = d.p ? PR : DR;
           if (d.x < L+r){ d.x = L+r; d.vx = Math.abs(d.vx); } if (d.x > RT-r){ d.x = RT-r; d.vx = -Math.abs(d.vx); }
           if (d.y < TOP+r){ d.y = TOP+r; d.vy = Math.abs(d.vy); } if (d.y > B-r){ d.y = B-r; d.vy = -Math.abs(d.vy); }
+          if (DONUT){   // bounce off the hole
+            const hx = d.x - CX, hy = d.y - CY, dist = Math.hypot(hx, hy) || 1, min = holeR() + r;
+            if (dist < min){ const nx = hx/dist, ny = hy/dist, vn = d.vx*nx + d.vy*ny; d.x = CX + nx*min; d.y = CY + ny*min; if (vn < 0){ d.vx -= 2*vn*nx; d.vy -= 2*vn*ny; } }
+          }
         }
         for (const b of blooms) b.age += dt;
         const open = blooms.filter(b => b.age < 1.7);
@@ -1497,11 +1527,11 @@ const Bloom = {
         for (let i = dots.length - 1; i >= 0; i--){
           const d = dots[i], dr = d.p ? PR : DR;
           let hitBy = null;
-          for (const b of open){ const r = rOf(b); if ((d.x-b.x)**2 + (d.y-b.y)**2 < (r+dr)**2){ hitBy = b; break; } }
+          for (const b of open){ const r = rOf(b); if ((d.x-b.x)**2 + (d.y-b.y)**2 < (r+dr)**2 && !blocked(b.x, b.y, d.x, d.y)){ hitBy = b; break; } }
           // a beam catches dots that touch its line, out to where it has reached so far
           if (!hitBy) for (const bm of beams){
             if (bm.fade < 0.35) continue;
-            if (bm.dirs.some(([dx, dy]) => { const along = (d.x - bm.x)*dx + (d.y - bm.y)*dy, side = Math.abs((d.x - bm.x)*dy - (d.y - bm.y)*dx); return along >= -dr && along <= bm.len + dr && side < dr + 4; })){ hitBy = bm; break; }
+            if (bm.dirs.some(([dx, dy]) => { const along = (d.x - bm.x)*dx + (d.y - bm.y)*dy, side = Math.abs((d.x - bm.x)*dy - (d.y - bm.y)*dx); return along >= -dr && along <= Math.min(bm.len, reach(bm.x, bm.y, dx, dy)) + dr && side < dr + 4; })){ hitBy = bm; break; }
           }
           if (hitBy){ dots.splice(i, 1); catchDot(d, hitBy.d + 1); }
         }
@@ -1527,7 +1557,7 @@ const Bloom = {
       ctx.clearRect(0, 0, W, H); ctx.fillStyle = T.sunk; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = T.surface; rr(L, TOP, RT-L, B-TOP, 12); ctx.fill();
       ctx.textBaseline = "alphabetic"; ctx.font = "700 11px " + T.mono; ctx.fillStyle = T.muted;
-      ctx.textAlign = "left"; ctx.fillText("ROUND " + level, 12, 20);
+      ctx.textAlign = "left"; ctx.fillText("ROUND " + level + (DONUT ? " · DONUT" : ""), 12, 20);
       ctx.textAlign = "center"; ctx.fillStyle = T.ink; ctx.fillText(Math.min(caught, 999) + " / " + need, W/2, 20);
       for (let i = 0; i < Math.max(LIVES, lives); i++){ ctx.fillStyle = i < lives ? T.danger : T.line; ctx.beginPath(); ctx.arc(W - 16 - i*16, 16, 5, 0, 7); ctx.fill(); }
       ctx.fillStyle = T.line; rr(12, 30, W-24, 8, 4); ctx.fill();
@@ -1547,6 +1577,12 @@ const Bloom = {
           ctx.globalAlpha = 0.9*a; ctx.strokeStyle = T.ink; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(bm.x, bm.y); ctx.lineTo(ex, ey); ctx.stroke();
         }
         ctx.restore();
+      }
+      if (DONUT){
+        const hr = holeR();
+        ctx.fillStyle = T.sunk; ctx.beginPath(); ctx.arc(CX, CY, hr, 0, 7); ctx.fill();
+        ctx.strokeStyle = T.line; ctx.lineWidth = 2; ctx.stroke();
+        ctx.save(); ctx.setLineDash([3, 6]); ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.arc(CX, CY, hr - 10, 0, 7); ctx.stroke(); ctx.restore();
       }
       for (const d of dots){
         if (!d.p){ ctx.fillStyle = orbColor(d.c); ctx.beginPath(); ctx.arc(d.x, d.y, DR, 0, 7); ctx.fill(); continue; }
@@ -1743,7 +1779,7 @@ function select(id, user){
   $("#extra").innerHTML = current.extra();
   setScore(0, "Score");
   const best = LS.get("otc-best-" + current.id, 0), sv = Saves.get(current.id);
-  $("#introText").textContent = sv ? `You have a game in progress: ${fmt(sv.score)} points${sv.state && sv.state.diff ? " on " + DIFF_NAME[sv.state.diff] : ""}, saved ${ago(sv.t)}.` : current.intro + (best ? " Your best: " + fmt(best) + "." : "");
+  $("#introText").textContent = sv ? `You have a game in progress: ${fmt(sv.score)} points${sv.state && sv.state.diff ? " on " + DIFF_NAME[sv.state.diff] : ""}${sv.state && sv.state.map === "donut" ? ", Donut map" : ""}, saved ${ago(sv.t)}.` : current.intro + (best ? " Your best: " + fmt(best) + "." : "");
   $("#introHint").textContent = current.id === "stack" ? "Tip: a keyboard is easiest, but the buttons work well on a phone." : "";
   $("#startBtn").textContent = sv ? "Resume" : "Start";
   $("#newBtn").hidden = !sv; $("#introTut").hidden = !!sv;
@@ -1767,10 +1803,11 @@ function play(saved){
   session = makeSession();
   const g = current; session.g = g;
   if (!DAILY(g.id)) session.diff = saved && saved.state && DIFFS.includes(saved.state.diff) ? saved.state.diff : diffOf(g.id);
+  if (MAPS[g.id]) session.map = saved && saved.state && MAPS[g.id].includes(saved.state.map) ? saved.state.map : saved ? "classic" : mapOf(g.id);
   if (!g.dom){ $("#ctl").hidden = false; $("#pauseBtn").textContent = "Pause"; $("#pauseBtn").setAttribute("aria-pressed", "false"); }
   if (saved && saved.state){
     try { g.start(session, (score, meta) => finish(g, score, meta), saved.state); }
-    catch(e){ console.warn("Off the Clock: couldn't resume", e); Saves.clear(g.id); teardown(); const d = session && session.diff; session = makeSession(); session.g = g; session.diff = d; g.start(session, (score, meta) => finish(g, score, meta)); saved = null; }
+    catch(e){ console.warn("Off the Clock: couldn't resume", e); Saves.clear(g.id); teardown(); const d = session && session.diff, mp = session && session.map; session = makeSession(); session.g = g; session.diff = d; session.map = mp; g.start(session, (score, meta) => finish(g, score, meta)); saved = null; }
   } else { saved = null; g.start(session, (score, meta) => finish(g, score, meta)); }
   if (saved){ if (!g.dom) session.pause(true); toast(g.dom ? "Picked up where you left off" : "Picked up where you left off. Press Resume when you're ready."); }
   session.autosave = setInterval(() => saveNow(false), 4000);
@@ -1782,7 +1819,8 @@ function saveNow(push){
   const s = session; if (!s || s.over || s.discard || !s.snap || !s.g) return;
   let snap = null; try { snap = s.snap(); } catch(e){ console.warn("Off the Clock: save", e); }
   if (!snap) return;
-  const rec = Saves.put(s.g.id, snap.score, s.diff ? {...snap.state, diff:s.diff} : snap.state);
+  const st = {...snap.state}; if (s.diff) st.diff = s.diff; if (s.map) st.map = s.map;
+  const rec = Saves.put(s.g.id, snap.score, st);
   if (push) Cloud.putSave(rec);
 }
 // Easy, Normal or Hard on the start screen. A game in progress keeps the level it started on; New game uses this one.
@@ -1791,6 +1829,9 @@ function renderDiff(){
   $("#diffBox").hidden = !on; if (!on) return;
   const d = diffOf(current.id);
   box.querySelectorAll("button").forEach(b => { const sel = b.dataset.d === d; b.setAttribute("aria-checked", sel ? "true" : "false"); b.tabIndex = sel ? 0 : -1; });
+  const maps = MAPS[current.id], m = mapOf(current.id);
+  $("#mapSeg").hidden = $("#mapNote").hidden = !maps;
+  if (maps){ $("#mapSeg").querySelectorAll("button").forEach(b => { const sel = b.dataset.m === m; b.setAttribute("aria-checked", sel ? "true" : "false"); b.tabIndex = sel ? 0 : -1; }); $("#mapNote").textContent = m === "donut" ? "A hole in the middle blocks blooms and beams, and it grows every round. Points ×1.2." : "The open field."; }
   $("#diffNote").textContent = {easy:"Slower, with more room. Each point counts for a little less.", normal:"The standard pace.", hard:"Faster from the start, and every point counts for more."}[d];
 }
 $("#diff").addEventListener("click", e => { const b = e.target.closest("button[data-d]"); if (!b || !current) return; LS.set("otc-diff-" + current.id, b.dataset.d); renderDiff(); b.focus(); });
@@ -1799,6 +1840,13 @@ $("#diff").addEventListener("keydown", e => {
   e.preventDefault(); e.stopPropagation();
   const i = DIFFS.indexOf(diffOf(current.id)), j = clamp(i + (e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1), 0, 2);
   LS.set("otc-diff-" + current.id, DIFFS[j]); renderDiff(); $(`#diff button[data-d="${DIFFS[j]}"]`).focus(); Sound.play("tick");
+});
+$("#mapSeg").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (!b || !current) return; LS.set("otc-map-" + current.id, b.dataset.m); renderDiff(); b.focus(); });
+$("#mapSeg").addEventListener("keydown", e => {
+  if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key) || !current || !MAPS[current.id]) return;
+  e.preventDefault(); e.stopPropagation();
+  const list = MAPS[current.id], i = list.indexOf(mapOf(current.id)), j = clamp(i + (e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1), 0, list.length - 1);
+  LS.set("otc-map-" + current.id, list[j]); renderDiff(); $(`#mapSeg button[data-m="${list[j]}"]`).focus(); Sound.play("tick");
 });
 const resumeOrStart = () => { const sv = current && Saves.get(current.id); play(sv || undefined); };
 // the first time someone starts a game, show its tutorial first; they can skip straight to playing
@@ -2013,7 +2061,7 @@ const TIPS = {
   stack:["Clearing four rows at once scores 8× a single row.", "Build rows one color at a time for pure lines, which triple a row's score.", "Hold a piece to save its color for the row that needs it.", "Keep the stack flat and leave one column open for the long piece.", "Hard drop when you are sure: it adds 2 points a row."],
   flip:["Order never matters, and tapping a tile twice cancels out.", "Chase the lights: tap below each lit tile, row by row, to push them to the bottom.", "Look for plus shapes in the starting pattern: each is one tap.", "The clock starts on your first tap, so plan first.", "Matching par keeps the full 1,000 before time; going under par earns nothing extra."],
   roadmap:["Compare points per cell, not just points: a 9-point 2×2 beats a 10-point 4×2.", "Fill all 32 cells for +15: keep a few 1×1 and 2×1 features to plug gaps.", "Ship at least one Growth, Quality and Platform feature each sprint for +10.", "Unshipped features lose 1 point every sprint, so ship high-value work early.", "Rotate with R or the Rotate button: a 4×1 can run down one day instead of across."],
-  bloom:["Power-ups are worth chasing: beams cut straight across the field, so a Row or Column beam can catch dots a bloom never would.", "A dot's points are 10 × its place in the chain × the speed multiplier, so long chains beat big first blooms.", "Tap where dots are about to bunch up, not where they are now.", "Edges and corners trap dots, which makes them good chain starters.", "Every dot past the target adds 20 to the round bonus.", "Rounds get busier and faster, so early rounds are the time to build a cushion."]
+  bloom:["On Donut, bloom close to the hole's edge: dots bounce off it and bunch up there, but a bloom can't reach around it.", "Power-ups are worth chasing: beams cut straight across the field, so a Row or Column beam can catch dots a bloom never would.", "A dot's points are 10 × its place in the chain × the speed multiplier, so long chains beat big first blooms.", "Tap where dots are about to bunch up, not where they are now.", "Edges and corners trap dots, which makes them good chain starters.", "Every dot past the target adds 20 to the round bonus.", "Rounds get busier and faster, so early rounds are the time to build a cushion."]
 };
 
 const lnCv = $("#lnCv"), lnCtx = lnCv.getContext("2d");
@@ -2074,7 +2122,7 @@ function finish(g, score, meta){
   const prevBest = Math.max(LS.get("otc-best-" + g.id, 0), Runs.best(g.id, "all")), isBest = counted && score > prevBest;
   if (isBest){ LS.set("otc-best-" + g.id, score); refreshPicks(); }
   Sound.setPace(1); Sound.play(isBest && prevBest > 0 ? "best" : "over");
-  const run = counted ? Runs.add(g.id, score, session && session.diff) : null;
+  const run = counted ? Runs.add(g.id, score, session && session.diff, session && session.map) : null;
   pending = {g, score, meta, run};
   const token = pending;
   $("#ovGame").textContent = g.name;
@@ -2211,7 +2259,7 @@ async function refreshBoard(){
     const [rows, st] = await Promise.all([Cloud.top(g, p), Cloud.standing(g, p, mineBest).catch(() => null)]);
     if (n !== boardSeq) return;
     const uid = Cloud.user ? Cloud.user.uid : "";
-    list.innerHTML = rows.length ? rows.map((r, i) => `<li class="${r.uid === uid ? "me" : ""}"><span class="r">${i+1}</span><span class="n"></span><span class="s">${r.d && r.d !== "normal" ? `<span class="tag">${DIFF_NAME[r.d]}</span>` : ""}${fmt(r.s)}</span></li>`).join("") : empty(`No scores ${when}. Yours could be first.`);
+    list.innerHTML = rows.length ? rows.map((r, i) => `<li class="${r.uid === uid ? "me" : ""}"><span class="r">${i+1}</span><span class="n"></span><span class="s">${tagsOf(r)}${fmt(r.s)}</span></li>`).join("") : empty(`No scores ${when}. Yours could be first.`);
     [...list.querySelectorAll(".n")].forEach((el, i) => el.textContent = rows[i].n + (rows[i].uid === uid ? " (you)" : ""));
     const players = x => fmt(x) + (x === 1 ? " player" : " players");
     me.textContent = !st ? "" : st.would && st.rank ? `Your best ${p === "all" ? "" : when + " "}(${fmt(mineBest)}) would be #${fmt(st.rank)} of ${players(st.total + 1)}. Sign in to post it.` : st.row ? `You're #${st.rank} of ${players(st.total)} ${p === "all" ? "all time" : when}, with ${fmt(st.row.s)}.` : st.total ? `${players(st.total)} ${p === "all" ? "so far" : when}. Finish a game to join them.` : "";
@@ -2232,7 +2280,7 @@ const Mine = {
     $("#mineGame").textContent = current.name;
     $("#stats").innerHTML = cells.map(([k, v], i) => `<div><dt>${k}</dt><dd>${i < 3 && !v ? "–" : fmt(v)}</dd></div>`).join("");
     const recent = runs.slice(-5).reverse();
-    $("#recent").innerHTML = recent.length ? recent.map(r => `<li><span class="s">${fmt(r.s)}</span>${r.s && r.s === best ? '<span class="tag">best</span>' : ""}${r.d && r.d !== "normal" ? `<span class="tag">${DIFF_NAME[r.d]}</span>` : ""}<span class="meta">${ago(r.t)}</span></li>`).join("") : '<li class="none">No games yet. Every finished game is saved here.</li>';
+    $("#recent").innerHTML = recent.length ? recent.map(r => `<li><span class="s">${fmt(r.s)}</span>${r.s && r.s === best ? '<span class="tag">best</span>' : ""}${tagsOf(r)}<span class="meta">${ago(r.t)}</span></li>`).join("") : '<li class="none">No games yet. Every finished game is saved here.</li>';
     const sv = Saves.get(g);
     if (sv && !(session && session.g === current)) $("#recent").insertAdjacentHTML("afterbegin", `<li class="inprog"><span class="s">${fmt(sv.score)}</span><span class="tag">in progress</span><span class="meta">saved ${ago(sv.t)}</span></li>`);
   }
