@@ -342,6 +342,41 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
   .hud,.screen,.ctl,.pad,.flip{max-width:460px}
 }
 @media (prefers-reduced-motion: reduce){.btn,.pick,.glyph,.hud .score{transition:none}.btn:active,.pad button:active{transform:none}}
+
+/* ---- live tips ---- */
+.stage{position:relative}
+.coach{position:absolute;left:50%;transform:translate(-50%,-6px);z-index:5;width:min(360px,calc(100% - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 14px;
+  display:flex;gap:10px;align-items:flex-start;font:600 14px/1.35 var(--body);box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .2s, transform .2s}
+.coach.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.coach .ci{flex:none;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 12px var(--body);margin-top:1px}
+.coach p{margin:0;flex:1}
+.coach button{appearance:none;border:0;background:none;color:inherit;opacity:.7;font:600 12px var(--body);cursor:pointer;padding:2px 0 2px 6px;white-space:nowrap;text-decoration:underline;text-underline-offset:2px}
+.coach button:hover{opacity:1}
+.tipchk{font:600 13px var(--body);color:var(--muted);gap:8px}
+.tipchk input{width:16px;height:16px}
+/* ---- end of a run: places and fireworks ---- */
+.places{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 0}
+.places:empty{display:none}
+.place{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 11px 5px 8px;font:700 13px var(--body);background:var(--sunk);color:var(--ink)}
+.place .m{font-size:16px;line-height:1}
+.place.top{background:color-mix(in srgb,var(--c2) 24%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c2) 60%,transparent)}
+.place.gold{background:color-mix(in srgb,#e8b923 30%,var(--surface));box-shadow:inset 0 0 0 1.5px #d4a017}
+#ovTitle.win{color:var(--accent)}
+.fw{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:70}
+/* ---- phones: the game first; the about part sits below it, one tap away ---- */
+.brand{display:none;font-family:var(--display);font-size:24px;line-height:1;color:var(--ink)}
+.brand em{color:var(--accent)}
+.infobtn{display:none;width:32px;padding:0;justify-content:center;font:italic 700 15px Georgia,serif}
+@media (max-width:600px){
+  main{display:contents}
+  .wrap>.topbar{order:0}.wrap>.picker{order:1}.stage{order:2}.wrap>header{order:3}aside{order:4}.wrap>footer{order:5}
+  .topbar>a{display:none}
+  .brand{display:block}
+  .infobtn{display:inline-flex;align-items:center}
+  .wrap>header{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;scroll-margin-top:12px}
+  .wrap>header h1{font-size:40px}
+  .lede{display:block;font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -349,9 +384,10 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
 <div class="wrap">
   <div class="topbar">
     <a href="https://assessment.productadvisory.co/">&larr; Product Advisory</a>
-    <span class="topbtns"><button type="button" class="themebtn" id="soundBtn" aria-haspopup="dialog">Sound</button><button type="button" class="themebtn" id="themeBtn" aria-label="Switch light or dark look">Dark</button></span>
+    <span class="brand" aria-hidden="true">Off the <em>Clock</em></span>
+    <span class="topbtns"><button type="button" class="themebtn infobtn" id="infoBtn" aria-label="About Off the Clock and how to play" title="About and how to play">i</button><button type="button" class="themebtn" id="soundBtn" aria-haspopup="dialog">Sound</button><button type="button" class="themebtn" id="themeBtn" aria-label="Switch light or dark look">Dark</button></span>
   </div>
-  <header>
+  <header id="about" tabindex="-1">
     <div>
       <div class="eyebrow">A side project &middot; Robert Merrell</div>
       <h1>Off the <em>Clock</em><span class="beta">Beta</span></h1>
@@ -377,6 +413,7 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
           <p id="introText"></p>
           <div class="diffbox" id="diffBox"><div class="seg" id="diff" role="radiogroup" aria-label="Difficulty" aria-describedby="diffNote"><button type="button" role="radio" data-d="easy">Easy</button><button type="button" role="radio" data-d="normal">Normal</button><button type="button" role="radio" data-d="hard">Hard</button></div><p class="hint" id="diffNote"></p><div class="seg" id="mapSeg" role="radiogroup" aria-label="Map" aria-describedby="mapNote"><button type="button" role="radio" data-m="classic">Classic</button><button type="button" role="radio" data-m="donut">Donut</button></div><p class="hint" id="mapNote"></p></div>
           <div class="row"><button class="btn primary" id="startBtn" type="button">Start</button><button class="btn" id="newBtn" type="button" hidden>New game</button><button class="btn" id="introTut" type="button">How to play</button></div>
+          <label class="chk tipchk"><input type="checkbox" id="tipsOn"> Live tips while you play</label>
           <p class="hint" id="introHint"></p>
         </div>
       </div>
@@ -387,6 +424,7 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
       <div class="flip" id="flip" hidden></div>
       <div class="pad" id="pad" hidden></div>
       <p class="sr" id="live" aria-live="polite"></p>
+      <div class="coach" id="coach" role="status" aria-live="polite"><span class="ci" aria-hidden="true">i</span><p id="coachText"></p><button type="button" id="coachOff">Hide tips</button></div>
     </section>
 
     <aside>
@@ -477,6 +515,7 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
       <div class="big" id="ovScore">0</div>
       <div class="meta" id="ovBest"></div>
     </div>
+    <div class="places" id="ovPlace"></div>
     <p class="saved" id="ovSaved" role="status"></p>
     <button type="button" class="btn primary" id="ovIn" hidden>Sign in to post this score</button>
     <label class="fld" for="nick">Your name on the boards (up to 12 characters)
@@ -544,6 +583,7 @@ const STYLES = {
     shaker:"........x.......", bass:"x...............", bassLen:1.2, melType:"bell",
     mel:seq("72 . . . . . 74 . 76 . . . . . . . | 71 . . . . . 72 . 74 . . . . . . . | 72 . . . 77 . . . 76 . . . 74 . . . | 74 . . . 71 . . . 67 . . . . . . .")}
 };
+let onSound = null;   // the live guide listens for game moments through their sounds
 const Sound = {
   ctx:null, out:null, fxBus:null, musBus:null, noiseBuf:null,
   fx: LS.get("otc-fx", true), music: LS.get("otc-music", "theme"), game:"merge", vol: LS.get("otc-vol", 0.7),
@@ -608,6 +648,7 @@ const Sound = {
   },
   // effects
   play(name, x = 0){
+    if (onSound) onSound(name);
     if (!this.fx || !this.ctx || this.ctx.state !== "running") return;
     const now = this.ctx.currentTime;
     // the same quick sound at most once every 30ms, so chains don't turn into noise
@@ -1092,7 +1133,7 @@ function makeSession(){
       const tick = now => { if (!alive) return; const dt = Math.min(0.05, (now - last)/1000); last = now; step(s.paused ? 0 : dt); raf = requestAnimationFrame(tick); };
       raf = requestAnimationFrame(tick);
     },
-    pause(v){ if (s.over) return; if (s.paused !== v) Sound.play(v ? "pause" : "resume"); s.paused = v; Sound.duck(v); if (v) saveNow(true); $("#pauseBtn").textContent = v ? "Resume" : "Pause"; $("#pauseBtn").classList.toggle("primary", v); $("#pauseBtn").setAttribute("aria-pressed", v ? "true" : "false"); if (v) say("Paused"); },
+    pause(v){ if (s.over) return; if (s.paused !== v) Sound.play(v ? "pause" : "resume"); s.paused = v; if (v) $("#coach").classList.remove("on"); Sound.duck(v); if (v) saveNow(true); $("#pauseBtn").textContent = v ? "Resume" : "Pause"; $("#pauseBtn").classList.toggle("primary", v); $("#pauseBtn").setAttribute("aria-pressed", v ? "true" : "false"); if (v) say("Paused"); },
     end(){ alive = false; cancelAnimationFrame(raf); offs.forEach(f => f()); Sound.setPace(1); Sound.duck(false); }
   };
   return s;
@@ -1897,6 +1938,7 @@ $("#picker").addEventListener("click", e => { const b = e.target.closest(".pick"
 function renderSideExtra(){ if (!current) return; if (session && current.refresh) current.refresh(); else $("#extra").innerHTML = current.extra(); }
 
 function teardown(){
+  $("#coach").classList.remove("on");
   if (session){ saveNow(true); clearInterval(session.autosave); session.cleanup?.(); session.end(); session = null; }
   current && (current.refresh = null);
   $("#pad").hidden = true; $("#pad").innerHTML = ""; $("#flip").hidden = true; $("#flip").innerHTML = ""; $("#flip").className = "flip"; $("#ctl").hidden = true; cv.hidden = false;
@@ -1947,6 +1989,7 @@ function play(saved){
   } else { saved = null; g.start(session, (score, meta) => finish(g, score, meta)); }
   if (saved){ if (!g.dom) session.pause(true); toast(g.dom ? "Picked up where you left off" : "Picked up where you left off. Press Resume when you're ready."); }
   session.autosave = setInterval(() => saveNow(false), 4000);
+  Guide.reset(); setTimeout(() => { if (session && session.g === g && !session.paused) Guide.tip("start"); }, saved ? 400 : 700);
   // bring the playfield into view on small screens, and keep keys from scrolling the page
   Full.fit();
   if (!g.dom && !Full.on){ const r = $("#screen").getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) $("#screen").scrollIntoView({block:"center", behavior: reduceMotion ? "auto" : "smooth"}); }
@@ -2291,6 +2334,97 @@ $("#introTut").addEventListener("click", () => current && Learn.open(current, pl
 
 /* ---------- game over, posting, share card ---------- */
 let pending = null;
+
+/* ======================================================================
+   LIVE TIPS: short hints at the moment they matter, shown a couple of times each, on by default
+   ====================================================================== */
+const TOUCH = matchMedia("(pointer:coarse)").matches;
+const LIVE_TIPS = {
+  merge:{start: TOUCH ? "Drag to aim, then lift your finger to drop an orb." : "Move to aim, then click to drop an orb.",
+    merge:"Two orbs of the same size merge into the next size up.", combo:"Combo! Quick merges in a row are worth the most.",
+    warn:"Careful: the pile is over the dashed line. Bring it down or the run ends.", big:"Two of the biggest orbs vanish for a big bonus."},
+  strata:{start: TOUCH ? "Tap when the moving layer is right over the stack." : "Click or press Space when the moving layer is over the stack.",
+    cut:"The part that hangs over gets trimmed. Land it exactly for a Perfect.", clear:"Perfect! Perfects in a row keep your layer full width."},
+  stack:{start: TOUCH ? "Drag the board to move, tap it to rotate, or use the buttons below." : "Arrows move, Up rotates, Space drops it all the way.",
+    clear:"Line cleared! A row that's all one color scores triple.", swap:"Saved for later. Hold again to swap it back.", levelup:"Level up: pieces fall faster now, and score more."},
+  bloom:{start:"One tap a round: tap where the dots are thickest.", pop:"Every dot you catch blooms too, so the chain keeps going.",
+    target:"Target reached! Every extra dot is bonus.", miss:"Missed the target, so you lose a life. Try the busiest spot next time.",
+    power:"Big bloom: this one catches a much wider area.", zap:"Beam! It catches every dot along its line."},
+  roadmap:{start:"Tap a feature in the backlog, then tap the board to place it.", drop:"Fill as much of the board as you can, then tap Ship sprint.",
+    warn:"That doesn't fit there. Rotate it or try another spot.", cash:"Shipped! Fuller, balanced sprints score more."},
+  flip:{start:"Tap a tile: it flips along with the tiles above, below, left and right.", pop:"Goal: turn every tile off, in as few taps as you can."}
+};
+const Guide = {
+  on: LS.get("otc-tips", true), shown: new Set(), t: 0, MAX: 2,
+  seen(g, k){ return (LS.get("otc-tipseen-" + g, {})[k] || 0); },
+  mark(g, k){ const m = LS.get("otc-tipseen-" + g, {}); m[k] = (m[k] || 0) + 1; LS.set("otc-tipseen-" + g, m); },
+  set(v){ this.on = v; LS.set("otc-tips", v); $("#tipsOn").checked = v; if (!v) this.hide(); else GAME_IDS.forEach(g => { try { localStorage.removeItem("otc-tipseen-" + g); } catch(e){} }); },
+  reset(){ this.shown = new Set(); this.hide(); },
+  tip(k, force){
+    if (!this.on || !current || !session || session.over) return;
+    const text = (LIVE_TIPS[current.id] || {})[k]; if (!text || this.shown.has(k)) return;
+    if (!force && this.seen(current.id, k) >= this.MAX) return;
+    this.shown.add(k); this.mark(current.id, k); this.show(text);
+  },
+  show(text){
+    const c = $("#coach"), area = current.dom ? $("#flip") : $("#screen");
+    c.style.top = (area.offsetTop + 10) + "px";
+    $("#coachText").textContent = text; c.classList.add("on");
+    clearTimeout(this.t); this.t = setTimeout(() => this.hide(), Math.max(3500, text.length*70));
+  },
+  hide(){ clearTimeout(this.t); $("#coach").classList.remove("on"); }
+};
+onSound = name => { if (session && !session.over && !session.paused) Guide.tip(name); };
+$("#tipsOn").checked = Guide.on;
+$("#tipsOn").addEventListener("change", e => { Guide.set(e.target.checked); toast(e.target.checked ? "Live tips on" : "Live tips off"); });
+$("#coachOff").addEventListener("click", () => { Guide.set(false); toast("Live tips off. Turn them back on from the start screen."); });
+$("#infoBtn").addEventListener("click", () => { const a = $("#about"); a.scrollIntoView({block:"start", behavior: reduceMotion ? "auto" : "smooth"}); a.focus({preventScroll:true}); });
+
+/* ======================================================================
+   CELEBRATIONS: fireworks for a new best or a top-three place
+   ====================================================================== */
+function fireworks(power = 1){
+  if (reduceMotion) return;
+  const host = $("#over").open ? $("#over") : document.body;
+  const c = document.createElement("canvas"); c.className = "fw"; c.setAttribute("aria-hidden", "true"); host.appendChild(c);
+  const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight; c.width = W*dpr; c.height = H*dpr;
+  const x = c.getContext("2d"); x.scale(dpr, dpr);
+  const cols = [orbColor(1), orbColor(3), orbColor(5), orbColor(6), orbColor(8), orbColor(9), "#e8b923"];
+  const sparks = [], rockets = [], N = Math.round(5 + power*5); let launched = 0, t0 = performance.now(), last = t0;
+  const launch = () => { rockets.push({x:W*(0.15 + Math.random()*0.7), y:H + 10, vy:-(H*0.9 + Math.random()*H*0.35), ty:H*(0.12 + Math.random()*0.35), c:cols[launched % cols.length]}); launched++; };
+  const burst = r => { const n = 46 + Math.floor(Math.random()*24), sp = 150 + Math.random()*120;
+    for (let i = 0; i < n; i++){ const a = i/n*Math.PI*2 + Math.random()*0.1, v = sp*(0.55 + Math.random()*0.5); sparks.push({x:r.x, y:r.y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:1, c:Math.random() < 0.2 ? "#fff6d8" : r.c}); }
+    Sound.play("pop", 6 + Math.floor(Math.random()*10)); };
+  const frame = now => {
+    const dt = Math.min(0.05, (now - last)/1000); last = now; const el = now - t0;
+    if (launched < N && el > launched*260) launch();
+    x.globalCompositeOperation = "destination-out"; x.fillStyle = "rgba(0,0,0,0.28)"; x.fillRect(0, 0, W, H); x.globalCompositeOperation = "source-over";   // fading trails
+    for (let i = rockets.length - 1; i >= 0; i--){ const r = rockets[i]; r.y += r.vy*dt; r.vy += 700*dt;
+      x.fillStyle = r.c; x.beginPath(); x.arc(r.x, r.y, 2.5, 0, 7); x.fill();
+      if (r.y <= r.ty || r.vy >= 0){ burst(r); rockets.splice(i, 1); } }
+    for (let i = sparks.length - 1; i >= 0; i--){ const p = sparks[i]; p.vy += 160*dt; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx*dt; p.y += p.vy*dt; p.life -= dt*0.75;
+      if (p.life <= 0){ sparks.splice(i, 1); continue; }
+      x.globalAlpha = Math.min(1, p.life*1.6); x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, 3*p.life + 0.8, 0, 7); x.fill(); }
+    x.globalAlpha = 1;
+    if (launched < N || rockets.length || sparks.length || el < 600 + N*260) requestAnimationFrame(frame); else c.remove();
+  };
+  requestAnimationFrame(frame);
+}
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th","st","nd","rd"][n % 10] || "th");
+const MEDAL = ["", "🥇", "🥈", "🥉"];
+// your places on the three boards, as badges; a top three gets fireworks and the headline
+function showPlaces(st, would){
+  const names = ["today", "this week", "all time"], el = $("#ovPlace");
+  const items = st.map((x, i) => x && x.rank ? {r:x.rank, total:x.total, p:names[i], i} : null).filter(Boolean);
+  el.innerHTML = items.map(o => `<span class="place${o.r === 1 ? " gold" : o.r <= 3 ? " top" : ""}">${o.r <= 3 ? `<span class="m" aria-hidden="true">${MEDAL[o.r]}</span>` : ""}${would ? "Would be " : ""}${ordinal(o.r)} of ${fmt(o.total + (would ? 1 : 0))} ${o.p}</span>`).join("");
+  const top = items.filter(o => o.r <= 3).sort((a, b) => a.r - b.r || b.i - a.i)[0];
+  if (top){
+    const t = $("#ovTitle"); t.textContent = (would ? "You'd be " : "") + ordinal(top.r) + " place " + top.p + (would ? "" : "!"); t.classList.add("win");
+    fireworks(top.r === 1 ? 1.6 : 1); if (!would) Sound.play("best");
+    say(t.textContent);
+  }
+}
+
 function finish(g, score, meta){
   if (current !== g) return;
   $("#ctl").hidden = true;
@@ -2305,6 +2439,7 @@ function finish(g, score, meta){
   $("#ovGame").textContent = g.name;
   $("#ovTitle").textContent = g.id === "flip" ? (meta.practice ? "Solved (practice)" : "Solved") : isBest ? "New personal best" : "Run complete";
   $("#ovScore").textContent = fmt(score);
+  $("#ovPlace").innerHTML = ""; $("#ovTitle").classList.toggle("win", isBest && prevBest > 0); Guide.hide();
   $("#ovBest").textContent = g.id === "flip" ? `${meta.moves} taps · par ${meta.par} · ${Math.floor(meta.secs/60)}:${String(meta.secs%60).padStart(2,"0")}` : g.id === "strata" ? `${meta.layers} layer${meta.layers === 1 ? "" : "s"} · best ` + fmt(Math.max(prevBest, score)) : g.id === "roadmap" ? "Sprints " + meta.log.join(" · ") + " · best " + fmt(Math.max(prevBest, score)) : "Best " + fmt(Math.max(prevBest, score));
   $("#ovIn").hidden = true;
   $("#ovSaved").textContent = !counted ? "Practice round: only your first solve each day counts." : Cloud.configured && score > 0 ? "Saved to your scores. Checking where you stand…" : "Saved to your scores.";
@@ -2314,6 +2449,7 @@ function finish(g, score, meta){
   Mine.render(); refreshBoard();
   try { $("#over").showModal(); } catch(e){ $("#over").setAttribute("open", ""); }
   $("#againBtn").focus();
+  if (isBest && prevBest > 0) setTimeout(() => fireworks(1.2), 250); else if (isBest && score > 0) setTimeout(() => fireworks(0.4), 250);
   $("#intro").hidden = !!g.dom; $("#startBtn").textContent = "Play again"; $("#newBtn").hidden = true; $("#introTut").hidden = false;
   if (run && Cloud.configured) Cloud.submit(run).then(ok => ok && run.s > 0 ? showRanks(g.id, token) : run.s > 0 && Cloud.ok && !Cloud.user ? showWouldBe(g.id, run.s, token) : (pending === token && ($("#ovSaved").textContent = "Saved to your scores on this device.")));
 }
@@ -2325,7 +2461,8 @@ async function showWouldBe(g, s, token){
     const st = await Promise.all(["day", "week", "all"].map(p => Cloud.standing(g, p, s)));
     if (pending !== token) return;
     const [d, w, a] = st;
-    say2(`Saved on this device. You'd be #${fmt(d.rank)} of ${fmt(d.total + 1)} today` + (a.rank ? ` and #${fmt(a.rank)} all time` : "") + ". Sign in to post it.");
+    say2(`Saved on this device. Sign in to post it and claim your place.`);
+    showPlaces(st, true);
     $("#ovIn").hidden = false;
   } catch(e){ say2("Saved on this device. Sign in to post it to the leaderboard."); $("#ovIn").hidden = false; }
 }
@@ -2334,8 +2471,8 @@ async function showRanks(g, token){
   try {
     await Promise.race([Cloud.m.waitForPendingWrites(Cloud.db), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 6000))]);
     const st = await Promise.all(["day", "week", "all"].map(p => Cloud.standing(g, p)));
-    const parts = st.map((x, i) => x.row ? `${["Today", "This week", "All time"][i]} #${x.rank} of ${fmt(x.total)}` : "").filter(Boolean);
-    say2("Saved. " + (parts.length ? parts.join(" · ") : "")); refreshBoard();
+    say2("Saved to the leaderboard."); refreshBoard();
+    showPlaces(st.map(x => x.row ? x : null), false);
   } catch(e){ say2("Saved on this device. It reaches the leaderboard as soon as you're back online."); }
 }
 function saveName(){
