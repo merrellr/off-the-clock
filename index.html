@@ -357,6 +357,7 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
 .coach{position:absolute;left:50%;transform:translate(-50%,-6px);z-index:5;width:min(360px,calc(100% - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 14px;
   display:flex;gap:10px;align-items:flex-start;font:600 14px/1.35 var(--body);box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .2s, transform .2s}
 .coach.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.coach{left:auto;transform:translateY(4px);font-size:13px;line-height:1.35;box-shadow:0 10px 24px rgba(0,0,0,.22)}.coach.on{transform:none}
 .coach .ci{flex:none;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 12px var(--body);margin-top:1px}
 .coach p{margin:0;flex:1}
 .coach button{appearance:none;border:0;background:none;color:inherit;opacity:.7;font:600 12px var(--body);cursor:pointer;padding:2px 0 2px 6px;white-space:nowrap;text-decoration:underline;text-underline-offset:2px}
@@ -504,8 +505,11 @@ dialog#palette{margin:12vh auto auto;width:min(640px,calc(100vw - 24px));border-
 #signin.view{max-width:480px}
 :root[data-view] .wrap>:not(.view){display:none!important}
 @media (max-width:420px){.pa-nav{margin-left:calc(-1 * max(12px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(12px,env(safe-area-inset-right,0px)))}.pa-nav-in{padding:0 max(12px,env(safe-area-inset-left,0px))}}
-@media (max-width:600px){.nextline{flex-wrap:wrap;gap:6px 10px}.tourbtn{font-size:12.5px;padding:3px 12px 3px 3px}}
+@media (max-width:600px){.nextline{flex-wrap:nowrap;gap:8px;align-items:center}.nextline:has(#tourWrap:not([hidden])){justify-content:space-between}.nextline .nl-pre{display:none}.tourbtn{font-size:12.5px;padding:3px 12px 3px 3px}}
 :root:focus-visible,.view:focus{outline:none}
+.view .card>p:empty{margin:0 0 -14px}
+.sitabs{display:flex;align-self:stretch}.sitabs button{flex:1}
+.sitabs button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .view .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:14px}
 .view h1{font:400 44px/1.02 var(--display);margin:0;letter-spacing:-.01em}
 .backbtn{align-self:flex-start;appearance:none;border:0;background:none;color:var(--muted);font:600 14px var(--body);cursor:pointer;padding:6px 0;display:inline-flex;gap:6px;align-items:center}
@@ -538,7 +542,6 @@ dialog#palette{margin:12vh auto auto;width:min(640px,calc(100vw - 24px));border-
 .idea .bar{grid-column:2/4;height:4px;border-radius:2px;background:var(--sunk);overflow:hidden;margin-top:-4px}
 .idea .bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
 .kind{font:700 10px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 6px}
-.soon{font:700 10px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:color-mix(in srgb,var(--c2) 30%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c2) 70%,transparent);border-radius:999px;padding:3px 7px}
 .reqbox{display:flex;flex-direction:column;gap:8px;background:var(--sunk);border-radius:14px;padding:14px}
 .reqbox h3{margin:0;font:400 24px/1.1 var(--display);color:var(--ink);letter-spacing:0;text-transform:none}
 .reqbox textarea{font:500 15px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:76px;resize:vertical}
@@ -591,7 +594,7 @@ dialog#palette{margin:12vh auto auto;width:min(640px,calc(100vw - 24px));border-
   </header>
 
   <nav class="picker" id="picker" aria-label="Choose a game"></nav>
-  <div class="nextline"><span class="tourwrap" id="tourWrap" hidden><button type="button" class="tourbtn" id="tourBtn"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z"/><path d="M9 4.5v13M15 6.75v13"/></svg></span>New here? Take the tour</button><button type="button" class="tourx" id="tourX" aria-label="Hide the tour button. It stays in Help.">&times;</button></span><button type="button" class="nextbtn" id="ideasBtn"><span class="dot" aria-hidden="true"></span><span>Coming soon · <u>vote for the next game</u></span></button></div>
+  <div class="nextline"><span class="tourwrap" id="tourWrap" hidden><button type="button" class="tourbtn" id="tourBtn"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z"/><path d="M9 4.5v13M15 6.75v13"/></svg></span><span class="nl-pre">New here? </span>Take the tour</button><button type="button" class="tourx" id="tourX" aria-label="Hide the tour button. It stays in Help.">&times;</button></span><button type="button" class="nextbtn" id="ideasBtn"><span class="dot" aria-hidden="true"></span><span><span class="nl-pre">Coming soon · </span><u>vote for the next game</u></span></button></div>
 
   <main>
     <section class="stage" id="stage" aria-labelledby="gname" tabindex="-1">
@@ -682,7 +685,8 @@ dialog#palette{margin:12vh auto auto;width:min(640px,calc(100vw - 24px));border-
 <section class="view" id="signin" hidden aria-labelledby="siTitle" tabindex="-1">
   <button type="button" class="backbtn" data-back>&larr; Back to the games</button>
   <form class="card" id="siForm" novalidate>
-    <div class="eyebrow">Off the Clock &middot; Product Advisory account</div>
+    <div class="eyebrow">Product Advisory account</div>
+    <div class="seg sitabs" data-for="in up reset"><button type="button" data-go="in" id="tabIn">Sign in</button><button type="button" data-go="up" id="tabUp">Create account</button></div>
     <h1 id="siTitle">Sign in</h1>
     <p class="note" id="siLede"></p>
     <div data-for="in up"><button type="button" class="btn gbtn" id="siGoogle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10l3.7-2.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Continue with Google</button></div>
@@ -695,8 +699,8 @@ dialog#palette{margin:12vh auto auto;width:min(640px,calc(100vw - 24px));border-
     <p class="err" id="siErr" role="alert"></p>
     <p class="ok" id="siMsg" role="status"></p>
     <div class="row"><button type="submit" class="btn primary" id="siSubmit">Sign in</button><button type="button" class="btn" id="siCancel">Not now</button></div>
-    <p class="note links" data-for="in"><button type="button" class="linkbtn" data-go="reset">Forgot your password?</button> <span>New here? <button type="button" class="linkbtn" data-go="up">Create an account</button></span></p>
-    <p class="note links" data-for="up reset"><span>Already have an account? <button type="button" class="linkbtn" data-go="in">Sign in</button></span></p>
+    <p class="note links" data-for="in"><button type="button" class="linkbtn" data-go="reset">Forgot your password?</button></p>
+    <p class="note links" data-for="reset"><span>Already have an account? <button type="button" class="linkbtn" data-go="in">Sign in</button></span></p>
     <p class="note fine" data-for="in up">By continuing with Google you agree to the <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>. You can play without an account: your scores stay on this device.</p>
   </form>
 </section>
@@ -1315,6 +1319,7 @@ const SignIn = {
     $("#siLede").textContent = {in:"Use your Product Advisory account, the same one as the assessment. Signing in posts your scores to the leaderboard and keeps your games on every device.", up:"One free account for Off the Clock and the Product Advisory assessment.", reset:"Enter your email and we'll send you a link to choose a new password.", code:"Open your authenticator app and enter the current 6-digit code for Product Advisory."}[mode];
     $("#siSubmit").textContent = {in:"Sign in", up:"Create account", reset:"Send reset link", code:"Verify"}[mode];
     $("#siPw").autocomplete = mode === "up" ? "new-password" : "current-password";
+    $("#tabIn").setAttribute("aria-pressed", mode === "in" ? "true" : "false"); $("#tabUp").setAttribute("aria-pressed", mode === "up" ? "true" : "false");
     dlg.querySelectorAll("[data-for]").forEach(el => { el.hidden = !el.dataset.for.split(" ").includes(mode); el.querySelectorAll("input").forEach(i => i.disabled = el.hidden); });
     this.err(""); $("#siMsg").textContent = "";
     if (mode === "code") $("#siCode").focus();
@@ -2382,10 +2387,11 @@ $("#newBtn").addEventListener("click", () => { if (current){ autoFull(); Saves.c
 $("#pauseBtn").addEventListener("click", () => { if (session) session.pause(!session.paused); });
 // End the run now and put its points on your scores (from Pause, or when asked on Restart)
 const LOG_META = {merge: st => ({top:st.top || 0, topN:st.topN || 0}), strata: st => ({layers:Math.max(0, (st.stack || []).length - 1)}), stack: st => ({lines:st.lines || 0}), bloom: st => ({round:st.level || 1})};
-function liveScore(){
+function liveRun(){
   const s = session; if (!s || s.over || !s.snap || !current || !LOG_META[current.id]) return null;
-  try { const snap = s.snap(); return snap && snap.score > 0 ? snap : null; } catch(e){ return null; }
+  try { return s.snap() || null; } catch(e){ return null; }
 }
+function liveScore(){ const snap = liveRun(); return snap && snap.score > 0 ? snap : null; }
 function logShow(){ const b = $("#logBtn"), on = !!(session && session.paused && liveScore()); b.hidden = !on; if (on) b.textContent = "Log score · " + fmt(liveScore().score); }
 function logNow(){
   const snap = liveScore(), s = session, g = current; if (!snap) return false;
@@ -2397,12 +2403,14 @@ function restartNow(){ if (!current) return; if (session) session.discard = true
 $("#logBtn").addEventListener("click", logNow);
 $("#restartBtn").addEventListener("click", () => {
   if (!current) return;
-  const snap = liveScore();
-  if (!snap) return restartNow();
+  const run = liveRun(), snap = liveScore();
+  if (!run) return restartNow();
   session.pause(true);
-  $("#raText").textContent = `This run has ${fmt(snap.score)} points. Log it to your scores and the leaderboard before you start over?`;
+  $("#raTitle").textContent = snap ? "Log your score first?" : "Start over?";
+  $("#raText").textContent = snap ? `This run has ${fmt(snap.score)} points. Log it to your scores and the leaderboard before you start over?` : "This game has no points yet, so there's nothing to log. Start a new one?";
+  $("#raLog").hidden = !snap; $("#raNo").textContent = snap ? "No, start over" : "Start over";
   try { $("#restartAsk").showModal(); } catch(e){ $("#restartAsk").setAttribute("open", ""); }
-  $("#raLog").focus();
+  (snap ? $("#raLog") : $("#raKeep")).focus();
 });
 $("#raLog").addEventListener("click", () => { $("#restartAsk").close(); logNow(); });
 $("#raNo").addEventListener("click", () => { $("#restartAsk").close(); restartNow(); });
@@ -2650,7 +2658,7 @@ const Learn = {
     const tick = now => {
       if (!$("#learn").open) return;
       lnCtx.clearRect(0, 0, 320, 160);
-      this.steps()[this.i].demo(lnCtx, 320, 160, reduceMotion ? 1.3 : (now - this.t0)/1000);
+      this.steps()[this.i].demo(lnCtx, 320, 160, reduceMotion ? 1.3 : Math.max(0, (now - this.t0)/1000));
       this.raf = requestAnimationFrame(tick);
     };
     this.raf = requestAnimationFrame(tick);
@@ -2701,9 +2709,13 @@ const Guide = {
     this.shown.add(k); this.mark(current.id, k); this.show(text);
   },
   show(text){
-    const c = $("#coach"), area = current.dom ? $("#flip") : $("#screen");
-    c.style.top = (area.offsetTop + 10) + "px";
-    $("#coachText").textContent = text; c.classList.add("on");
+    // docked to the score bar and growing upward, over the page above the game, so it never covers the playfield
+    const c = $("#coach"), hud = $(".hud"), sc = $(".hud .hscore");
+    $("#coachText").textContent = text;
+    const pr = c.offsetParent.getBoundingClientRect(), hr = hud.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+    c.style.left = (hr.left - pr.left) + "px"; c.style.width = Math.max(220, Math.min(380, sr.left - hr.left - 12)) + "px";
+    c.style.top = "auto"; c.style.bottom = (pr.bottom - hr.bottom) + "px";
+    c.classList.add("on");
     clearTimeout(this.t); this.t = setTimeout(() => this.hide(), Math.max(3500, text.length*70));
   },
   hide(){ clearTimeout(this.t); $("#coach").classList.remove("on"); }
@@ -2820,7 +2832,6 @@ const Ideas = {
     const g = document.createElement("span"); g.className = "ig"; g.setAttribute("aria-hidden", "true"); g.style.background = orbColor(look.c); g.textContent = look.m;
     const tx = document.createElement("div"), h = document.createElement("h4"), nm = document.createElement("span"), p = document.createElement("p");
     nm.textContent = d.title; h.appendChild(nm);
-    if (d.status === "soon"){ const t = document.createElement("span"); t.className = "soon"; t.textContent = "Coming soon"; h.appendChild(t); }
     if (d.kind === "feature"){ const t = document.createElement("span"); t.className = "kind"; t.textContent = "Feature"; h.appendChild(t); }
     p.textContent = d.blurb || ""; tx.append(h, p);
     const v = document.createElement("div"); v.className = "vote";
