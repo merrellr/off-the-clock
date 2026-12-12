@@ -75,6 +75,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
 #signin [hidden]{display:none}
 #signin a{color:var(--accent);font-weight:600}
 #signin .eyebrow{margin:0}
+.pus{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.pus li{display:flex;gap:10px;align-items:flex-start}
+.pu{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font:700 11px var(--body);box-shadow:inset 0 0 0 1.5px #fff}
 .diffbox{display:flex;flex-direction:column;align-items:center;gap:6px}
 .diffbox[hidden]{display:none}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
@@ -518,6 +521,9 @@ const Sound = {
       case "merge": T2(mtof(64 + x*2), 0.14, {type:"triangle", vol:0.22}); T2(mtof(71 + x*2), 0.2, {type:"sine", vol:0.16, at:now + 0.05}); break;
       case "clear": [0, 4, 7, 12].forEach((n, i) => T2(mtof(72 + n + x), 0.18, {type:"square", vol:0.07, lp:3500, at:now + i*0.05})); break;
       case "big": [0, 4, 7, 12, 16].forEach((n, i) => T2(mtof(67 + n), 0.3, {type:"triangle", vol:0.2, at:now + i*0.07})); this.noise(0.4, {freq:7000, vol:0.04, at:now + 0.3}); break;
+      case "zap": T2(1400, 0.28, {type:"sawtooth", vol:0.06, lp:3200, to:260}); this.noise(0.22, {freq:5000, vol:0.04}); break;
+      case "life": [72, 76, 79, 84].forEach((n, i) => T2(mtof(n), 0.22, {type:"triangle", vol:0.2, at:now + i*0.06})); break;
+      case "power": T2(mtof(76), 0.4, {type:"triangle", vol:0.2, to:mtof(88)}); T2(mtof(64), 0.4, {vol:0.14, at:now + 0.04}); break;
       case "miss": T2(220, 0.3, {type:"sawtooth", vol:0.1, lp:900, to:140}); break;
       case "warn": T2(990, 0.06, {type:"square", vol:0.07, lp:2500}); break;
       case "over": [67, 64, 60, 55].forEach((n, i) => T2(mtof(n), 0.32, {type:"triangle", vol:0.2, at:now + i*0.16})); break;
@@ -1398,17 +1404,30 @@ const DailyFlip = {
 /* ======================================================================
    5. BLOOM  (one tap, chain reactions)
    ====================================================================== */
+// Bloom's power-up dots: what each does when it blooms, its color and its mark
+const BLOOM_PU = {
+  big:  {name:"Big bloom", say:"opens a bloom nearly twice as wide.", mark:"◎", col:() => orbColor(6)},
+  life: {name:"Extra life", say:"gives you one more life.", mark:"♥", col:() => T.danger},
+  row:  {name:"Row beam", say:"fires a beam left and right from where it blooms.", mark:"↔", col:() => orbColor(7)},
+  col:  {name:"Column beam", say:"fires a beam straight up and down from where it blooms.", mark:"↕", col:() => orbColor(7)},
+  arrow:{name:"Arrow beam", say:"fires one beam the way its arrow points: left to right, right to left, up or down.", mark:"→", col:() => orbColor(8)}
+};
+const BLOOM_POWERS = Object.keys(BLOOM_PU);
+const ARROWS = {r:[[1, 0], "→"], l:[[-1, 0], "←"], u:[[0, -1], "↑"], d:[[0, 1], "↓"]};
 const Bloom = {
   id:"bloom", name:"Bloom", tag:"One tap, big chains", canvas:[360, 540],
   intro:"Dots drift across the field. You get one tap a round: it opens a bloom, and any dot that touches a bloom blooms too. Catch enough dots to clear the round.",
-  how:["Tap or click once to open a bloom. That is your only tap this round.", "A dot that touches a bloom blooms too, so one tap can set off a long chain.", "Catch at least the target number of dots to clear the round.", "Miss the target and you lose a life. You get three, or four on Easy.", "Keys: arrows move the aim, <kbd>Space</kbd> blooms, <kbd>P</kbd> pauses."],
-  extra(){ return ""; },
+  how:["Tap or click once to open a bloom. That is your only tap this round.", "A dot that touches a bloom blooms too, so one tap can set off a long chain.", "Catch at least the target number of dots to clear the round.", "Miss the target and you lose a life. You get three, or four on Easy.", "Power-up dots (bigger, with a white mark) do something extra when they bloom: see the list below.", "Keys: arrows move the aim, <kbd>Space</kbd> blooms, <kbd>P</kbd> pauses."],
+  extra(){
+    return '<h3>Power-ups</h3><ul class="pus">' + BLOOM_POWERS.map(k => { const q = BLOOM_PU[k]; return `<li><span class="pu" style="background:${q.col()}" aria-hidden="true">${q.mark}</span><span><b>${q.name}</b> ${q.say}</span></li>`; }).join("") + "</ul>";
+  },
   start(S, over, sv){
     const W = VW, H = VH, TOP = 58, L = 6, RT = W - 6, B = H - 6, DR = 6, BR = 42;
     const D = S.diff || "normal", SPD = {easy:0.8, normal:1, hard:1.25}[D], NEED = {easy:-0.05, normal:0, hard:0.04}[D], LIVES = D === "easy" ? 4 : 3;
     // points follow how fast the dots move
     const mult = () => SPD*(47 + level*3)/50;
-    let level = 1, lives = LIVES, score = 0, dots = [], blooms = [], floats = [], tapped = false, caught = 0, need = 0, total = 0;
+    let level = 1, lives = LIVES, score = 0, dots = [], blooms = [], beams = [], floats = [], tapped = false, caught = 0, need = 0, total = 0;
+    const MAXLIVES = LIVES + 2, PR = DR + 3, BEAM = 560;
     let phase = "play", timer = 0, msg = "", sub = "", aim = {x:W/2, y:(TOP+H)/2}, showAim = false, done = false;
     setScore(0, "Score");
     const setup = () => {
@@ -1419,12 +1438,19 @@ const Bloom = {
         const a = Math.random()*Math.PI*2, sp = (32 + Math.random()*30 + level*3)*SPD;
         dots.push({x:L+DR + Math.random()*(RT-L-2*DR), y:TOP+DR + Math.random()*(B-TOP-2*DR), vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, c:i % 10});
       }
-      blooms = []; tapped = false; caught = 0; phase = "play"; msg = "Round " + level; sub = "Catch " + need + " of " + total; timer = 1.4;
+      // a few dots each round are power-ups; more as the rounds go on, and at most one extra life
+      const n = Math.min(4, 1 + Math.floor((level - 1)/2)), pool = ["big", "big", "row", "col", "arrow", "row", "col"];
+      for (let i = 0; i < n; i++){
+        const d = dots[i*7 % dots.length]; if (d.p) continue;
+        d.p = i === 1 && lives < MAXLIVES && Math.random() < 0.5 ? "life" : pool[Math.floor(Math.random()*pool.length)];
+        if (d.p === "arrow") d.dir = "rlud"[Math.floor(Math.random()*4)];
+      }
+      blooms = []; beams = []; tapped = false; caught = 0; phase = "play"; msg = "Round " + level; sub = "Catch " + need + " of " + total; timer = 1.4;
       Sound.play("load"); Sound.setPace(SPD + (level - 1)*0.06); setMult(mult());
     };
-    if (sv){ ({level, lives, score, dots, blooms, caught, need, total, tapped, phase, timer, msg, sub} = sv); setScore(score); Sound.setPace(SPD + (level - 1)*0.06); setMult(mult()); }
+    if (sv){ ({level, lives, score, dots, blooms, caught, need, total, tapped, phase, timer, msg, sub} = sv); beams = sv.beams || []; setScore(score); Sound.setPace(SPD + (level - 1)*0.06); setMult(mult()); }
     else setup();
-    S.snap = () => done || (level === 1 && !tapped && !score) ? null : {score, state:{level, lives, score, dots, blooms, caught, need, total, tapped, phase, timer, msg, sub}};
+    S.snap = () => done || (level === 1 && !tapped && !score) ? null : {score, state:{level, lives, score, dots, blooms, beams, caught, need, total, tapped, phase, timer, msg, sub}};
     const bloomAt = (x, y) => { if (phase !== "play" || tapped || done || S.paused) return; tapped = true; blooms.push({x, y, age:0, d:0, c:-1}); Sound.play("drop"); };
     S.on(cv, "pointermove", e => { const p = local(e); aim.x = p.x; aim.y = Math.max(TOP, p.y); showAim = e.pointerType === "mouse"; });
     S.on(cv, "pointerdown", e => { e.preventDefault(); const p = local(e); if (p.y < TOP) return; aim.x = p.x; aim.y = p.y; bloomAt(p.x, p.y); });
@@ -1437,32 +1463,51 @@ const Bloom = {
       aim.x = clamp(aim.x, L, RT); aim.y = clamp(aim.y, TOP, B); showAim = true; e.preventDefault();
     });
     // a bloom grows for 0.3s, stays open until 1.7s, then closes by 2.05s; it catches dots while open
-    const rOf = b => { const a = b.age; return a < 0.3 ? BR*ease(a/0.3) : a < 1.7 ? BR : a < 2.05 ? BR*(1 - ease((a-1.7)/0.35)) : 0; };
+    const rOf = b => { const a = b.age, R0 = b.big ? BR*1.9 : BR; return a < 0.3 ? R0*ease(a/0.3) : a < 1.7 ? R0 : a < 2.05 ? R0*(1 - ease((a-1.7)/0.35)) : 0; };
+    // how far a beam can run from (x, y) in direction (dx, dy) before it meets the edge of the field
+    const reach = (x, y, dx, dy) => dx > 0 ? RT - x : dx < 0 ? x - L : dy > 0 ? B - y : y - TOP;
+    // a dot blooms: points, the chain grows, and a power-up does its extra thing
+    function catchDot(d, depth){
+      const pts = Math.round(10*depth*mult());
+      blooms.push({x:d.x, y:d.y, age:0, d:depth, c:d.c, big:d.p === "big" ? 1 : 0});
+      caught++; score += pts; setScore(score);
+      floats.push({x:d.x, y:d.y - 12, t:0.8, s:"+" + pts});
+      if (!d.p){ Sound.play("pop", depth*2); return; }
+      const q = BLOOM_PU[d.p];
+      floats.push({x:d.x, y:d.y - 28, t:1.2, s:d.p === "life" ? "+1 life" : q.name, big:1});
+      say(q.name);
+      if (d.p === "life"){ lives = Math.min(MAXLIVES, lives + 1); Sound.play("life"); }
+      else if (d.p === "big") Sound.play("power");
+      else {
+        const dirs = d.p === "row" ? [[1, 0], [-1, 0]] : d.p === "col" ? [[0, 1], [0, -1]] : [ARROWS[d.dir || "r"][0]];
+        beams.push({x:d.x, y:d.y, dirs, len:0, max:Math.max(...dirs.map(([dx, dy]) => reach(d.x, d.y, dx, dy))), fade:0.35, d:depth, c:d.c});
+        Sound.play("zap");
+      }
+    }
     S.loop(dt => {
       if (dt > 0 && !done){
         for (const d of dots){
-          d.x += d.vx*dt; d.y += d.vy*dt;
-          if (d.x < L+DR){ d.x = L+DR; d.vx = Math.abs(d.vx); } if (d.x > RT-DR){ d.x = RT-DR; d.vx = -Math.abs(d.vx); }
-          if (d.y < TOP+DR){ d.y = TOP+DR; d.vy = Math.abs(d.vy); } if (d.y > B-DR){ d.y = B-DR; d.vy = -Math.abs(d.vy); }
+          d.x += d.vx*dt; d.y += d.vy*dt; const r = d.p ? PR : DR;
+          if (d.x < L+r){ d.x = L+r; d.vx = Math.abs(d.vx); } if (d.x > RT-r){ d.x = RT-r; d.vx = -Math.abs(d.vx); }
+          if (d.y < TOP+r){ d.y = TOP+r; d.vy = Math.abs(d.vy); } if (d.y > B-r){ d.y = B-r; d.vy = -Math.abs(d.vy); }
         }
         for (const b of blooms) b.age += dt;
         const open = blooms.filter(b => b.age < 1.7);
+        for (const bm of beams){ if (bm.len < bm.max) bm.len = Math.min(bm.max, bm.len + BEAM*dt); else bm.fade -= dt; }
         for (let i = dots.length - 1; i >= 0; i--){
-          const d = dots[i];
-          for (const b of open){
-            const r = rOf(b);
-            if ((d.x-b.x)**2 + (d.y-b.y)**2 < (r+DR)**2){
-              dots.splice(i, 1);
-              const depth = b.d + 1, pts = Math.round(10*depth*mult());
-              blooms.push({x:d.x, y:d.y, age:0, d:depth, c:d.c});
-              caught++; score += pts; setScore(score); Sound.play("pop", depth*2);
-              floats.push({x:d.x, y:d.y - 12, t:0.8, s:"+" + pts});
-              break;
-            }
+          const d = dots[i], dr = d.p ? PR : DR;
+          let hitBy = null;
+          for (const b of open){ const r = rOf(b); if ((d.x-b.x)**2 + (d.y-b.y)**2 < (r+dr)**2){ hitBy = b; break; } }
+          // a beam catches dots that touch its line, out to where it has reached so far
+          if (!hitBy) for (const bm of beams){
+            if (bm.fade < 0.35) continue;
+            if (bm.dirs.some(([dx, dy]) => { const along = (d.x - bm.x)*dx + (d.y - bm.y)*dy, side = Math.abs((d.x - bm.x)*dy - (d.y - bm.y)*dx); return along >= -dr && along <= bm.len + dr && side < dr + 4; })){ hitBy = bm; break; }
           }
+          if (hitBy){ dots.splice(i, 1); catchDot(d, hitBy.d + 1); }
         }
         blooms = blooms.filter(b => b.age < 2.05);
-        if (phase === "play" && tapped && !blooms.length){
+        beams = beams.filter(bm => bm.fade > 0);
+        if (phase === "play" && tapped && !blooms.length && !beams.length){
           if (caught >= need){
             const bonus = Math.round((50*level + (caught - need)*20)*mult());
             score += bonus; setScore(score);
@@ -1484,7 +1529,7 @@ const Bloom = {
       ctx.textBaseline = "alphabetic"; ctx.font = "700 11px " + T.mono; ctx.fillStyle = T.muted;
       ctx.textAlign = "left"; ctx.fillText("ROUND " + level, 12, 20);
       ctx.textAlign = "center"; ctx.fillStyle = T.ink; ctx.fillText(Math.min(caught, 999) + " / " + need, W/2, 20);
-      for (let i = 0; i < LIVES; i++){ ctx.fillStyle = i < lives ? T.danger : T.line; ctx.beginPath(); ctx.arc(W - 16 - i*16, 16, 5, 0, 7); ctx.fill(); }
+      for (let i = 0; i < Math.max(LIVES, lives); i++){ ctx.fillStyle = i < lives ? T.danger : T.line; ctx.beginPath(); ctx.arc(W - 16 - i*16, 16, 5, 0, 7); ctx.fill(); }
       ctx.fillStyle = T.line; rr(12, 30, W-24, 8, 4); ctx.fill();
       ctx.fillStyle = caught >= need ? T.accent : T.c2; rr(12, 30, Math.max(8, (W-24)*Math.min(1, caught/need)), 8, 4); ctx.fill();
       for (const b of blooms){
@@ -1493,14 +1538,32 @@ const Bloom = {
         ctx.globalAlpha = 0.28; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, 7); ctx.fill();
         ctx.globalAlpha = 0.85; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
       }
-      for (const d of dots){ ctx.fillStyle = orbColor(d.c); ctx.beginPath(); ctx.arc(d.x, d.y, DR, 0, 7); ctx.fill(); }
+      for (const bm of beams){
+        const a = Math.min(1, bm.fade/0.35);
+        ctx.save(); ctx.lineCap = "round";
+        for (const [dx, dy] of bm.dirs){
+          const ex = bm.x + dx*Math.min(bm.len, reach(bm.x, bm.y, dx, dy)), ey = bm.y + dy*Math.min(bm.len, reach(bm.x, bm.y, dx, dy));
+          ctx.globalAlpha = 0.25*a; ctx.strokeStyle = orbColor(7); ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(bm.x, bm.y); ctx.lineTo(ex, ey); ctx.stroke();
+          ctx.globalAlpha = 0.9*a; ctx.strokeStyle = T.ink; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(bm.x, bm.y); ctx.lineTo(ex, ey); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      for (const d of dots){
+        if (!d.p){ ctx.fillStyle = orbColor(d.c); ctx.beginPath(); ctx.arc(d.x, d.y, DR, 0, 7); ctx.fill(); continue; }
+        const q = BLOOM_PU[d.p];
+        ctx.fillStyle = q.col(); ctx.beginPath(); ctx.arc(d.x, d.y, PR, 0, 7); ctx.fill();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(d.x, d.y, PR - 1, 0, 7); ctx.stroke();
+        ctx.fillStyle = "#ffffff"; ctx.font = "700 11px " + T.body; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(d.p === "arrow" ? ARROWS[d.dir || "r"][1] : q.mark, d.x, d.y + 0.5);
+        ctx.textBaseline = "alphabetic";
+      }
       if (phase === "play" && !tapped && showAim && !done){
         ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = T.ink; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(aim.x, aim.y, BR, 0, 7); ctx.stroke(); ctx.restore();
         ctx.fillStyle = T.ink; ctx.beginPath(); ctx.arc(aim.x, aim.y, 2.5, 0, 7); ctx.fill();
       }
       ctx.font = "700 12px " + T.mono; ctx.textAlign = "center";
-      for (const f of floats){ ctx.globalAlpha = Math.min(1, f.t*2); ctx.fillStyle = T.ink; ctx.fillText(f.s, f.x, f.y); }
+      for (const f of floats){ ctx.globalAlpha = Math.min(1, f.t*2); ctx.fillStyle = f.big ? T.accent : T.ink; ctx.font = (f.big ? "700 13px " + T.body : "700 12px " + T.mono); ctx.fillText(f.s, clamp(f.x, 50, W - 50), f.y); }
       ctx.globalAlpha = 1;
       if (timer > 0 && msg){
         ctx.globalAlpha = Math.min(1, timer*2);
@@ -1950,7 +2013,7 @@ const TIPS = {
   stack:["Clearing four rows at once scores 8× a single row.", "Build rows one color at a time for pure lines, which triple a row's score.", "Hold a piece to save its color for the row that needs it.", "Keep the stack flat and leave one column open for the long piece.", "Hard drop when you are sure: it adds 2 points a row."],
   flip:["Order never matters, and tapping a tile twice cancels out.", "Chase the lights: tap below each lit tile, row by row, to push them to the bottom.", "Look for plus shapes in the starting pattern: each is one tap.", "The clock starts on your first tap, so plan first.", "Matching par keeps the full 1,000 before time; going under par earns nothing extra."],
   roadmap:["Compare points per cell, not just points: a 9-point 2×2 beats a 10-point 4×2.", "Fill all 32 cells for +15: keep a few 1×1 and 2×1 features to plug gaps.", "Ship at least one Growth, Quality and Platform feature each sprint for +10.", "Unshipped features lose 1 point every sprint, so ship high-value work early.", "Rotate with R or the Rotate button: a 4×1 can run down one day instead of across."],
-  bloom:["A dot's points are 10 × its place in the chain × the speed multiplier, so long chains beat big first blooms.", "Tap where dots are about to bunch up, not where they are now.", "Edges and corners trap dots, which makes them good chain starters.", "Every dot past the target adds 20 to the round bonus.", "Rounds get busier and faster, so early rounds are the time to build a cushion."]
+  bloom:["Power-ups are worth chasing: beams cut straight across the field, so a Row or Column beam can catch dots a bloom never would.", "A dot's points are 10 × its place in the chain × the speed multiplier, so long chains beat big first blooms.", "Tap where dots are about to bunch up, not where they are now.", "Edges and corners trap dots, which makes them good chain starters.", "Every dot past the target adds 20 to the round bonus.", "Rounds get busier and faster, so early rounds are the time to build a cushion."]
 };
 
 const lnCv = $("#lnCv"), lnCtx = lnCv.getContext("2d");
