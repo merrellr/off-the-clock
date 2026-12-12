@@ -301,6 +301,47 @@ footer a{color:inherit}
 @media (max-width:860px){main{grid-template-columns:1fr}.picker{grid-template-columns:repeat(2,minmax(0,1fr))}.pick:last-child:nth-child(odd){grid-column:1/-1}.rmcard{grid-template-columns:auto 1fr auto}.rmhand{grid-template-columns:1fr}}
 @media (max-width:420px){.stage{padding:12px}.glyph{width:32px;height:32px}.pick{gap:9px;padding:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- polish pass: feel, hierarchy, phones ---- */
+.btn,.pick,.themebtn,.iconbtn,.seg button,.tabs button,.rmcard,.pad button{transition:background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .12s}
+.btn:active,.themebtn:active,.iconbtn:active,.pad button:active{transform:scale(.96)}
+.btn.primary:hover{background:color-mix(in srgb,var(--accent) 88%,var(--ink));border-color:color-mix(in srgb,var(--accent) 88%,var(--ink))}
+.btn.primary{box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 14%,transparent)}
+.pick[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.pick:hover .glyph{transform:translateY(-1px)}
+.glyph{transition:transform .15s}
+.hud{align-items:center}
+.hud .score{transition:transform .18s}
+.hud .score.bump{transform:scale(1.14)}
+dl.stats dd.none{color:var(--muted);font-weight:500}
+/* the intro card leads with the game's mark and what it is about, not its name a second time */
+.overlay .glyph.big{zoom:1.6;display:block;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.overlay h2{font-size:clamp(30px,8vw,38px);text-wrap:balance}
+.ctl .btn.primary{min-width:92px}
+@media (max-width:600px){
+  .lede{display:none}
+  .wrap{gap:16px}
+  .picker{gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pick{flex-direction:column;justify-content:center;text-align:center;gap:5px;padding:9px 4px 8px;min-height:0;border-radius:12px}
+  .pick .glyph{zoom:.9}
+  .pick .txt span{display:none}
+  .pick b{font-size:13.5px;white-space:nowrap}
+  .stage{padding:12px;border-radius:16px;gap:12px}
+}
+@media (max-width:420px){
+  body{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+}
+@media (min-width:1000px){
+  /* one row of six, like cartridges on a shelf: the game sits higher on the page */
+  .picker{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .pick{flex-direction:column;text-align:center;gap:8px;padding:14px 8px 12px}
+  .pick .txt span{white-space:normal}
+}
+@media (min-width:1000px) and (min-height:940px){
+  /* big screens: a bigger playfield */
+  .hud,.screen,.ctl,.pad,.flip{max-width:460px}
+}
+@media (prefers-reduced-motion: reduce){.btn,.pick,.glyph,.hud .score{transition:none}.btn:active,.pad button:active{transform:none}}
 </style>
 </head>
 <body>
@@ -331,6 +372,7 @@ footer a{color:inherit}
       <div class="screen" id="screen">
         <canvas id="cv" width="360" height="540" role="img" aria-label="Game board"></canvas>
         <div class="overlay" id="intro">
+          <span id="introMark"></span>
           <h2 id="introTitle">Merge Jar</h2>
           <p id="introText"></p>
           <div class="diffbox" id="diffBox"><div class="seg" id="diff" role="radiogroup" aria-label="Difficulty" aria-describedby="diffNote"><button type="button" role="radio" data-d="easy">Easy</button><button type="button" role="radio" data-d="normal">Normal</button><button type="button" role="radio" data-d="hard">Hard</button></div><p class="hint" id="diffNote"></p><div class="seg" id="mapSeg" role="radiogroup" aria-label="Map" aria-describedby="mapNote"><button type="button" role="radio" data-m="classic">Classic</button><button type="button" role="radio" data-m="donut">Donut</button></div><p class="hint" id="mapNote"></p></div>
@@ -1050,13 +1092,16 @@ function makeSession(){
       const tick = now => { if (!alive) return; const dt = Math.min(0.05, (now - last)/1000); last = now; step(s.paused ? 0 : dt); raf = requestAnimationFrame(tick); };
       raf = requestAnimationFrame(tick);
     },
-    pause(v){ if (s.over) return; if (s.paused !== v) Sound.play(v ? "pause" : "resume"); s.paused = v; Sound.duck(v); if (v) saveNow(true); $("#pauseBtn").textContent = v ? "Resume" : "Pause"; $("#pauseBtn").setAttribute("aria-pressed", v ? "true" : "false"); if (v) say("Paused"); },
+    pause(v){ if (s.over) return; if (s.paused !== v) Sound.play(v ? "pause" : "resume"); s.paused = v; Sound.duck(v); if (v) saveNow(true); $("#pauseBtn").textContent = v ? "Resume" : "Pause"; $("#pauseBtn").classList.toggle("primary", v); $("#pauseBtn").setAttribute("aria-pressed", v ? "true" : "false"); if (v) say("Paused"); },
     end(){ alive = false; cancelAnimationFrame(raf); offs.forEach(f => f()); Sound.setPace(1); Sound.duck(false); }
   };
   return s;
 }
 let scoreLabel = "Score", multShown = "";
-function setScore(v, label){ $("#score").textContent = typeof v === "number" ? fmt(v) : v; if (label){ scoreLabel = label; multShown = ""; $("#slabel").textContent = label; } }
+let bumpT = 0;
+function setScore(v, label){ const el = $("#score"), t = typeof v === "number" ? fmt(v) : v;
+  if (el.textContent !== t && typeof v === "number" && v > 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches){ el.classList.add("bump"); clearTimeout(bumpT); bumpT = setTimeout(() => el.classList.remove("bump"), 160); }
+  el.textContent = t; if (label){ scoreLabel = label; multShown = ""; $("#slabel").textContent = label; } }
 // the live points multiplier: faster play scores more
 function setMult(m){ const t = "×" + (Math.round(m*10)/10).toFixed(1); if (t === multShown) return; multShown = t; $("#slabel").textContent = scoreLabel + " " + t; $("#slabel").title = "Points are multiplied by " + t.slice(1) + " at this speed"; }
 // draws the paused veil on the canvas after a game's own frame
@@ -1065,7 +1110,7 @@ function veil(){
   ctx.fillStyle = T.surface; ctx.globalAlpha = 0.8; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1;
   ctx.fillStyle = T.ink; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
   ctx.font = "400 40px " + T.display; ctx.fillText("Paused", VW/2, VH/2);
-  ctx.fillStyle = T.muted; ctx.font = "600 13px " + T.body; ctx.fillText("Press P or Resume to carry on", VW/2, VH/2 + 28);
+  ctx.fillStyle = T.muted; ctx.font = "600 13px " + T.body; ctx.fillText(matchMedia("(pointer:coarse)").matches ? "Tap Resume to carry on" : "Press P or Resume to carry on", VW/2, VH/2 + 28);
   ctx.font = "500 12px " + T.body; ctx.fillText("Your game is saved. You can close this page and come back.", VW/2, VH/2 + 50);
 }
 
@@ -1365,7 +1410,7 @@ const Stackwise = {
     // pad
     const pad = $("#pad"); pad.hidden = false;
     const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-    pad.innerHTML = [["L", icon("M15 5l-7 7 7 7"), "Move left"], ["R", icon("M9 5l7 7-7 7"), "Move right"], ["U", icon("M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"), "Rotate"], ["D", icon("M12 5v14M6 13l6 6 6-6"), "Soft drop"], ["H", icon("M6 4v16M18 4v16M6 12h12"), "Hard drop"], ["C", "Hold", "Hold piece"]]
+    pad.innerHTML = [["L", icon("M15 5l-7 7 7 7"), "Move left"], ["R", icon("M9 5l7 7-7 7"), "Move right"], ["U", icon("M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"), "Rotate"], ["D", icon("M12 5v14M6 13l6 6 6-6"), "Soft drop"], ["H", icon("M12 4v10M7 9l5 5 5-5M5 19h14"), "Hard drop"], ["C", "Hold", "Hold piece"]]
       .map(([k, inner, lbl]) => `<button type="button" data-k="${k}" aria-label="${lbl}" title="${lbl}">${inner}</button>`).join("");
     let rep = null;
     const act = { L:() => move(-1), R:() => move(1), U:() => rotate(1), D:soft, H:hard, C:doHold };
@@ -1863,7 +1908,7 @@ function select(id, user){
   LS.set("otc-last", current.id); Sound.setGame(current.id); if (user) Sound.play("whoosh");
   if (user) history.replaceState(null, "", "#" + current.id);
   document.querySelectorAll(".pick").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === current.id ? "true" : "false"));
-  $("#gname").textContent = current.name; $("#introTitle").textContent = current.name;
+  $("#gname").textContent = current.name; $("#introTitle").textContent = current.tag; $("#introMark").innerHTML = (glyphs[current.id] || "").replace('class="glyph', 'class="glyph big');
   $("#how").innerHTML = current.how.map(h => `<li>${h}</li>`).join("");
   $("#tips").innerHTML = TIPS[current.id].map(h => `<li>${h}</li>`).join("");
   $("#extra").innerHTML = current.extra();
@@ -1895,7 +1940,7 @@ function play(saved){
   const g = current; session.g = g;
   if (!DAILY(g.id)) session.diff = saved && saved.state && DIFFS.includes(saved.state.diff) ? saved.state.diff : diffOf(g.id);
   if (MAPS[g.id]) session.map = saved && saved.state && MAPS[g.id].includes(saved.state.map) ? saved.state.map : saved ? "classic" : mapOf(g.id);
-  if (!g.dom){ $("#ctl").hidden = false; $("#pauseBtn").textContent = "Pause"; $("#pauseBtn").setAttribute("aria-pressed", "false"); }
+  if (!g.dom){ $("#ctl").hidden = false; $("#pauseBtn").textContent = "Pause"; $("#pauseBtn").classList.remove("primary"); $("#pauseBtn").setAttribute("aria-pressed", "false"); }
   if (saved && saved.state){
     try { g.start(session, (score, meta) => finish(g, score, meta), saved.state); }
     catch(e){ console.warn("Off the Clock: couldn't resume", e); Saves.clear(g.id); teardown(); const d = session && session.diff, mp = session && session.map; session = makeSession(); session.g = g; session.diff = d; session.map = mp; g.start(session, (score, meta) => finish(g, score, meta)); saved = null; }
@@ -2410,7 +2455,7 @@ const Mine = {
     const g = current.id, runs = Runs.of(g), best = Math.max(Runs.best(g, "all"), LS.get("otc-best-" + g, 0));
     const cells = [["Best ever", best], ["Today", Runs.best(g, "day")], ["This week", Runs.best(g, "week")], ["Games played", runs.length]];
     $("#mineGame").textContent = current.name;
-    $("#stats").innerHTML = cells.map(([k, v], i) => `<div><dt>${k}</dt><dd>${i < 3 && !v ? "–" : fmt(v)}</dd></div>`).join("");
+    $("#stats").innerHTML = cells.map(([k, v], i) => `<div><dt>${k}</dt><dd${i < 3 && !v ? ' class="none"' : ""}>${i < 3 && !v ? "—" : fmt(v)}</dd></div>`).join("");
     const recent = runs.slice(-5).reverse();
     $("#recent").innerHTML = recent.length ? recent.map(r => `<li><span class="s">${fmt(r.s)}</span>${r.s && r.s === best ? '<span class="tag">best</span>' : ""}${tagsOf(r)}<span class="meta">${ago(r.t)}</span></li>`).join("") : '<li class="none">No games yet. Every finished game is saved here.</li>';
     const sv = Saves.get(g);
