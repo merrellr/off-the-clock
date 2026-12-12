@@ -417,6 +417,14 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
 .owner ul{list-style:none;margin:0;padding:0}
 #ideas h3.sec{margin:6px 0 0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
 @media (max-width:600px){.wrap>.nextline{order:1;justify-content:center;margin:-6px 0 -4px}.idea{grid-template-columns:34px minmax(0,1fr) auto;gap:10px;padding:10px}.idea .ig{width:34px;height:34px;font-size:19px}}
+
+.tallyrow{gap:10px;font-size:13.5px}
+.tally{display:inline-flex;align-items:center;gap:5px}
+.tally i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font:700 11px var(--mono);font-style:normal}
+.tally b{font:700 14px var(--mono);font-variant-numeric:tabular-nums}
+
+.themebtn.primary-ish{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.themebtn.primary-ish:hover{color:var(--accent-ink);background:color-mix(in srgb,var(--accent) 88%,var(--ink))}
 </style>
 </head>
 <body>
@@ -425,7 +433,7 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
   <div class="topbar">
     <a href="https://assessment.productadvisory.co/">&larr; Product Advisory</a>
     <span class="brand" aria-hidden="true">Off the <em>Clock</em></span>
-    <span class="topbtns"><button type="button" class="themebtn infobtn" id="infoBtn" aria-label="About Off the Clock and how to play" title="About and how to play">i</button><button type="button" class="themebtn" id="soundBtn" aria-haspopup="dialog">Sound</button><button type="button" class="themebtn" id="themeBtn" aria-label="Switch light or dark look">Dark</button></span>
+    <span class="topbtns"><button type="button" class="themebtn" id="topIn" hidden>Sign in</button><button type="button" class="themebtn infobtn" id="infoBtn" aria-label="About Off the Clock and how to play" title="About and how to play">i</button><button type="button" class="themebtn" id="soundBtn" aria-haspopup="dialog">Sound</button><button type="button" class="themebtn" id="themeBtn" aria-label="Switch light or dark look">Dark</button></span>
   </div>
   <header id="about" tabindex="-1">
     <div>
@@ -460,6 +468,7 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
       </div>
       <div class="ctl" id="ctl" hidden>
         <button type="button" class="btn" id="pauseBtn">Pause</button>
+        <button type="button" class="btn" id="logBtn" hidden>Log score</button>
         <button type="button" class="btn" id="restartBtn">Restart</button>
       </div>
       <div class="flip" id="flip" hidden></div>
@@ -571,6 +580,17 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
     <label class="vol">Volume <input type="range" id="volIn" min="0" max="1" step="0.05"></label>
     <p class="note">Game theme plays each game's own tune. All the music is original, made live in your browser, and it speeds up as the game does.</p>
     <div class="row"><button class="btn primary" value="done">Done</button></div>
+  </form>
+</dialog>
+<dialog id="restartAsk" aria-labelledby="raTitle">
+  <form class="dlg" method="dialog">
+    <h2 id="raTitle">Log your score first?</h2>
+    <p class="note" id="raText">This run has points on it. Log it to your scores and the leaderboard, or start over without it.</p>
+    <div class="row" style="flex-wrap:wrap">
+      <button type="button" class="btn primary" id="raLog">Yes, log it</button>
+      <button type="button" class="btn" id="raNo">No, start over</button>
+      <button type="button" class="btn" id="raKeep">Keep playing</button>
+    </div>
   </form>
 </dialog>
 <dialog id="over" aria-labelledby="ovTitle">
@@ -1050,7 +1070,7 @@ const Cloud = {
 };
 // forget the signed-in player's scores and saves on this device (their account keeps them)
 function clearDevice(){
-  ["otc-runs", "otc-scores", "otc-nick", "otc-uid", ...GAME_IDS.flatMap(g => ["otc-best-" + g, "otc-save-" + g])].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
+  ["otc-runs", "otc-scores", "otc-nick", "otc-uid", "otc-mtop", ...GAME_IDS.flatMap(g => ["otc-best-" + g, "otc-save-" + g])].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
   LS.set("otc-runs", []);
 }
 
@@ -1199,7 +1219,7 @@ function makeSession(){
       const tick = now => { if (!alive) return; const dt = Math.min(0.05, (now - last)/1000); last = now; step(s.paused ? 0 : dt); raf = requestAnimationFrame(tick); };
       raf = requestAnimationFrame(tick);
     },
-    pause(v){ if (s.over) return; if (s.paused !== v) Sound.play(v ? "pause" : "resume"); s.paused = v; if (v) $("#coach").classList.remove("on"); Sound.duck(v); if (v) saveNow(true); $("#pauseBtn").textContent = v ? "Resume" : "Pause"; $("#pauseBtn").classList.toggle("primary", v); $("#pauseBtn").setAttribute("aria-pressed", v ? "true" : "false"); if (v) say("Paused"); },
+    pause(v){ if (s.over) return; if (s.paused !== v) Sound.play(v ? "pause" : "resume"); s.paused = v; if (v) $("#coach").classList.remove("on"); Sound.duck(v); if (v) saveNow(true); $("#pauseBtn").textContent = v ? "Resume" : "Pause"; $("#pauseBtn").classList.toggle("primary", v); $("#pauseBtn").setAttribute("aria-pressed", v ? "true" : "false"); if (v) say("Paused"); logShow(); },
     end(){ alive = false; cancelAnimationFrame(raf); offs.forEach(f => f()); Sound.setPace(1); Sound.duck(false); }
   };
   return s;
@@ -1241,11 +1261,15 @@ const MergeJar = {
     // points: faster gravity and a fuller jar both raise the multiplier
     const mult = () => (GRAV/1500) * (1 + 0.5*fill);
     let balls = [], cur = rnd(), next = rnd(), px = W/2, cool = 0, score = 0, warn = 0, done = false, pops = [];
-    if (sv){ balls = sv.balls.map(b => ({...b, age:2})); cur = sv.cur; next = sv.next; score = sv.score; }
+    // the biggest orb made this run, and how many times: "9 ×3"
+    let top = 0, topN = 0, topFlash = 0;
+    if (sv){ balls = sv.balls.map(b => ({...b, age:2})); cur = sv.cur; next = sv.next; score = sv.score; top = sv.top || 0; topN = sv.topN || 0; }
     setScore(score, "Score"); setMult(mult());
     const r1 = v => Math.round(v*10)/10;
-    S.snap = () => done || (!balls.length && !score) ? null : {score, state:{balls:balls.filter(b => !b.dead).map(b => ({x:r1(b.x), y:r1(b.y), vx:r1(b.vx), vy:r1(b.vy), t:b.t})), cur, next, score}};
-    const nextEl = () => { $("#extra").innerHTML = '<h3>Next</h3><div class="row"><i style="display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:'+orbColor(next)+';color:'+orbInk(next)+';font:700 11px var(--mono);font-style:normal">'+(next+1)+'</i><span class="meta">size '+(next+1)+'</span></div>' + this.extra(); };
+    S.snap = () => done || (!balls.length && !score) ? null : {score, state:{balls:balls.filter(b => !b.dead).map(b => ({x:r1(b.x), y:r1(b.y), vx:r1(b.vx), vy:r1(b.vy), t:b.t})), cur, next, score, top, topN}};
+    const best = LS.get("otc-mtop", null);
+    const tally = (sz, n) => sz ? `<span class="tally"><i style="background:${orbColor(sz-1)};color:${orbInk(sz-1)}">${sz}</i><b>×${n}</b></span>` : '<span class="meta">none yet</span>';
+    const nextEl = () => { $("#extra").innerHTML = '<h3>Top orb</h3><div class="row tallyrow"><span>This run</span>' + tally(top, topN) + (best ? '<span class="meta">Best</span>' + tally(best.s, best.n) : '') + '</div><h3>Next</h3><div class="row"><i style="display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:'+orbColor(next)+';color:'+orbInk(next)+';font:700 11px var(--mono);font-style:normal">'+(next+1)+'</i><span class="meta">size '+(next+1)+'</span></div>' + this.extra(); };
     this.refresh = nextEl; nextEl();
     const drop = () => {
       if (cool > 0 || done || S.paused) return;
@@ -1282,6 +1306,9 @@ const MergeJar = {
               else {
                 born.push({x:(a.x+b.x)/2, y:(a.y+b.y)/2, vx:(a.vx+b.vx)/2, vy:Math.min(a.vy,b.vy)/2 - 60, t:t+1, age:0.6});
                 score += Math.round(PTS[t+1]*mult()); Sound.play("merge", t + 1);
+                const sz = t + 2;
+                if (sz > top){ top = sz; topN = 1; if (sz >= 5){ topFlash = 1.4; say("New top orb: size " + sz); } nextEl(); }
+                else if (sz === top){ topN++; topFlash = 0.9; nextEl(); }
                 if (performance.now() - lastMerge < 700){ chain++; if (chain >= 2) Sound.play("combo", chain); } else chain = 0; lastMerge = performance.now();
                 pops.push({x:(a.x+b.x)/2, y:(a.y+b.y)/2, r:R[t+1], life:0.35, c:orbColor(t+1)});
               }
@@ -1333,12 +1360,21 @@ const MergeJar = {
       for (const b of balls) orb(b.x, b.y, b.t);
       for (const p of pops){ ctx.globalAlpha = Math.max(0, p.life*2); ctx.strokeStyle = p.c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + (reduceMotion ? 0 : (0.6-p.life)*40), 0, 7); ctx.stroke(); }
       ctx.globalAlpha = 1;
+      if (top){
+        const k = 1 + Math.min(1, topFlash)*0.25, rr = 9*k, x0 = L + 8 + rr, y0 = 20;
+        ctx.save(); ctx.globalAlpha = 0.92;
+        ctx.fillStyle = orbColor(top - 1); ctx.beginPath(); ctx.arc(x0, y0, rr, 0, 7); ctx.fill();
+        ctx.fillStyle = orbInk(top - 1); ctx.font = `700 ${Math.round(10*k)}px ${T.mono}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(top, x0, y0 + 1);
+        ctx.fillStyle = T.ink; ctx.font = `700 ${Math.round(12*k)}px ${T.mono}`; ctx.textAlign = "left"; ctx.fillText("×" + topN, x0 + rr + 4, y0 + 1);
+        ctx.restore();
+      }
       if (warn > 0.05 && !done){ ctx.fillStyle = T.danger; ctx.font = "700 12px " + T.body; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic"; ctx.fillText("Too high: " + Math.max(0, 2 - warn).toFixed(1) + "s", W/2, LINE - 8); }
     }
 
     let warnTick = 0;
     S.loop(dt => {
       if (cool > 0 && cool - dt <= 0 && !done) Sound.play("load");
+      if (topFlash > 0) topFlash = Math.max(0, topFlash - dt*1.5);
       cool -= dt;
       if (!done && dt > 0){
         physics(dt/2); physics(dt/2);
@@ -1346,10 +1382,10 @@ const MergeJar = {
         warn = risky ? warn + dt : Math.max(0, warn - dt*2);
         if (warn > 0.05){ warnTick -= dt; if (warnTick <= 0){ Sound.play("warn"); warnTick = Math.max(0.12, 0.5 - warn*0.18); } } else warnTick = 0;
         // the higher the pile, the faster the music
-        const top = balls.reduce((m, b) => Math.min(m, b.y - R[b.t]), FLOOR);
-        fill = clamp((FLOOR - top)/(FLOOR - LINE), 0, 1);
+        const peak = balls.reduce((m, b) => Math.min(m, b.y - R[b.t]), FLOOR);
+        fill = clamp((FLOOR - peak)/(FLOOR - LINE), 0, 1);
         Sound.setPace(GRAV/1500 + 0.45*fill); setMult(mult());
-        if (warn > 2){ done = true; S.over = true; setTimeout(() => over(score, {}), 700); }
+        if (warn > 2){ done = true; S.over = true; setTimeout(() => over(score, {top, topN}), 700); }
       }
       pops.forEach(p => p.life -= dt); pops = pops.filter(p => p.life > 0);
       draw(); veil();
@@ -2048,7 +2084,7 @@ function play(saved){
   const g = current; session.g = g;
   if (!DAILY(g.id)) session.diff = saved && saved.state && DIFFS.includes(saved.state.diff) ? saved.state.diff : diffOf(g.id);
   if (MAPS[g.id]) session.map = saved && saved.state && MAPS[g.id].includes(saved.state.map) ? saved.state.map : saved ? "classic" : mapOf(g.id);
-  if (!g.dom){ $("#ctl").hidden = false; $("#pauseBtn").textContent = "Pause"; $("#pauseBtn").classList.remove("primary"); $("#pauseBtn").setAttribute("aria-pressed", "false"); }
+  if (!g.dom){ $("#ctl").hidden = false; $("#logBtn").hidden = true; $("#pauseBtn").textContent = "Pause"; $("#pauseBtn").classList.remove("primary"); $("#pauseBtn").setAttribute("aria-pressed", "false"); }
   if (saved && saved.state){
     try { g.start(session, (score, meta) => finish(g, score, meta), saved.state); }
     catch(e){ console.warn("Off the Clock: couldn't resume", e); Saves.clear(g.id); teardown(); const d = session && session.diff, mp = session && session.map; session = makeSession(); session.g = g; session.diff = d; session.map = mp; g.start(session, (score, meta) => finish(g, score, meta)); saved = null; }
@@ -2138,7 +2174,33 @@ const resumeOrStart = () => { const sv = current && Saves.get(current.id); play(
 $("#startBtn").addEventListener("click", () => { autoFull(); if (current && !LS.get("otc-learned-" + current.id, 0) && $("#startBtn").textContent === "Start") Learn.open(current, play); else resumeOrStart(); });
 $("#newBtn").addEventListener("click", () => { if (current){ autoFull(); Saves.clear(current.id); play(); } });
 $("#pauseBtn").addEventListener("click", () => { if (session) session.pause(!session.paused); });
-$("#restartBtn").addEventListener("click", () => { if (!current) return; if (session) session.discard = true; Saves.clear(current.id); play(); });
+// End the run now and put its points on your scores (from Pause, or when asked on Restart)
+const LOG_META = {merge: st => ({top:st.top || 0, topN:st.topN || 0}), strata: st => ({layers:Math.max(0, (st.stack || []).length - 1)}), stack: st => ({lines:st.lines || 0}), bloom: st => ({round:st.level || 1})};
+function liveScore(){
+  const s = session; if (!s || s.over || !s.snap || !current || !LOG_META[current.id]) return null;
+  try { const snap = s.snap(); return snap && snap.score > 0 ? snap : null; } catch(e){ return null; }
+}
+function logShow(){ const b = $("#logBtn"), on = !!(session && session.paused && liveScore()); b.hidden = !on; if (on) b.textContent = "Log score · " + fmt(liveScore().score); }
+function logNow(){
+  const snap = liveScore(), s = session, g = current; if (!snap) return false;
+  s.over = true; clearInterval(s.autosave); s.end(); $("#logBtn").hidden = true;
+  finish(g, snap.score, {...LOG_META[g.id](snap.state), early:true});
+  return true;
+}
+function restartNow(){ if (!current) return; if (session) session.discard = true; Saves.clear(current.id); play(); }
+$("#logBtn").addEventListener("click", logNow);
+$("#restartBtn").addEventListener("click", () => {
+  if (!current) return;
+  const snap = liveScore();
+  if (!snap) return restartNow();
+  session.pause(true);
+  $("#raText").textContent = `This run has ${fmt(snap.score)} points. Log it to your scores and the leaderboard before you start over?`;
+  try { $("#restartAsk").showModal(); } catch(e){ $("#restartAsk").setAttribute("open", ""); }
+  $("#raLog").focus();
+});
+$("#raLog").addEventListener("click", () => { $("#restartAsk").close(); logNow(); });
+$("#raNo").addEventListener("click", () => { $("#restartAsk").close(); restartNow(); });
+$("#raKeep").addEventListener("click", () => { $("#restartAsk").close(); if (session) session.pause(false); });
 window.addEventListener("keydown", e => {
   if (typing(e) || modal() || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === "Escape" && Full.on && !Full.api){ Full.toggle(false); }
@@ -2666,6 +2728,7 @@ const Ideas = {
   }
 };
 $("#ideasBtn").addEventListener("click", () => Ideas.open());
+$("#topIn").addEventListener("click", () => { if (Cloud.signedIn){ const p = $("#minePanel"); p.scrollIntoView({block:"start", behavior: reduceMotion ? "auto" : "smooth"}); } else SignIn.open(); });
 $("#ideasFoot").addEventListener("click", () => Ideas.open());
 $("#idClose").addEventListener("click", () => $("#ideas").close());
 $("#reqForm").addEventListener("submit", e => Ideas.send(e));
@@ -2683,10 +2746,11 @@ function finish(g, score, meta){
   pending = {g, score, meta, run};
   const token = pending;
   $("#ovGame").textContent = g.name;
-  $("#ovTitle").textContent = g.id === "flip" ? (meta.practice ? "Solved (practice)" : "Solved") : isBest ? "New personal best" : "Run complete";
+  $("#ovTitle").textContent = g.id === "flip" ? (meta.practice ? "Solved (practice)" : "Solved") : isBest ? "New personal best" : meta && meta.early ? "Score logged" : "Run complete";
   $("#ovScore").textContent = fmt(score);
   $("#ovPlace").innerHTML = ""; $("#ovTitle").classList.toggle("win", isBest && prevBest > 0); Guide.hide();
-  $("#ovBest").textContent = g.id === "flip" ? `${meta.moves} taps · par ${meta.par} · ${Math.floor(meta.secs/60)}:${String(meta.secs%60).padStart(2,"0")}` : g.id === "strata" ? `${meta.layers} layer${meta.layers === 1 ? "" : "s"} · best ` + fmt(Math.max(prevBest, score)) : g.id === "roadmap" ? "Sprints " + meta.log.join(" · ") + " · best " + fmt(Math.max(prevBest, score)) : "Best " + fmt(Math.max(prevBest, score));
+  $("#ovBest").textContent = g.id === "flip" ? `${meta.moves} taps · par ${meta.par} · ${Math.floor(meta.secs/60)}:${String(meta.secs%60).padStart(2,"0")}` : g.id === "strata" ? `${meta.layers} layer${meta.layers === 1 ? "" : "s"} · best ` + fmt(Math.max(prevBest, score)) : g.id === "roadmap" ? "Sprints " + meta.log.join(" · ") + " · best " + fmt(Math.max(prevBest, score)) : g.id === "merge" && meta.top ? `Top orb ${meta.top} ×${meta.topN} · best ` + fmt(Math.max(prevBest, score)) : "Best " + fmt(Math.max(prevBest, score));
+  if (g.id === "merge" && meta.top && counted){ const b = LS.get("otc-mtop", null); if (!b || meta.top > b.s || (meta.top === b.s && meta.topN > b.n)){ LS.set("otc-mtop", {s:meta.top, n:meta.topN}); if (b) $("#ovBest").textContent += " · new top orb!"; } }
   $("#ovIn").hidden = true;
   $("#ovSaved").textContent = !counted ? "Practice round: only your first solve each day counts." : Cloud.configured && score > 0 ? "Saved to your scores. Checking where you stand…" : "Saved to your scores.";
   $("#nick").value = LS.get("otc-nick", "");
@@ -2748,7 +2812,8 @@ function shareText(){
   }
   if (g.id === "roadmap") return `Off the Clock · Roadmap ${dayKey()}\n${fmt(score)} points · sprints ${meta.log.join(" / ")}\nhttps://${SITE}#roadmap`;
   const unit = " points";
-  return `I got ${fmt(score)}${unit} in ${g.name} on Off the Clock. Can you beat it?\nhttps://${SITE}#${g.id}`;
+  const extra = g.id === "merge" && meta && meta.top ? ` (top orb ${meta.top} ×${meta.topN})` : "";
+  return `I got ${fmt(score)}${unit}${extra} in ${g.name} on Off the Clock. Can you beat it?\nhttps://${SITE}#${g.id}`;
 }
 function drawCard(){
   if (!pending) return;
@@ -2762,7 +2827,7 @@ function drawCard(){
   x.font = "italic 60px " + T.display; x.fillStyle = T.accent;
   const nm = nameCheck($("#nick").value); x.fillText(nm.ok ? nm.name : "Anonymous", 80, 410);
   x.fillStyle = T.muted; x.font = "500 30px " + T.body;
-  const sub = g.id === "flip" ? `Puzzle #${meta.num} · ${meta.moves} taps, par ${meta.par}` : g.id === "strata" ? `${meta.layers} layer${meta.layers === 1 ? "" : "s"} high` : g.id === "stack" ? `${meta.lines || 0} lines cleared` : g.id === "bloom" ? `reached round ${meta.round}` : g.id === "roadmap" ? `sprints: ${meta.log.join(" · ")}` : "points";
+  const sub = g.id === "flip" ? `Puzzle #${meta.num} · ${meta.moves} taps, par ${meta.par}` : g.id === "strata" ? `${meta.layers} layer${meta.layers === 1 ? "" : "s"} high` : g.id === "stack" ? `${meta.lines || 0} lines cleared` : g.id === "bloom" ? `reached round ${meta.round}` : g.id === "merge" && meta.top ? `top orb ${meta.top} ×${meta.topN}` : g.id === "roadmap" ? `sprints: ${meta.log.join(" · ")}` : "points";
   x.fillText(sub + "  ·  " + new Date().toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}), 80, 460);
   x.fillStyle = T.ink; x.font = "600 30px " + T.body; x.fillText(SITE, 80, 560);
 }
@@ -2857,6 +2922,7 @@ const Account = {
     else html += `<button type="button" class="btn primary" id="inBtn">Sign in to post your scores</button>
       <p class="note">Playing without an account? Your scores and games stay on this device. Sign in with your Product Advisory account, or create one free, to post them to the leaderboard and play on any device.</p>`;
     el.innerHTML = html;
+    const ti = $("#topIn"); ti.hidden = !c.configured; ti.textContent = c.signedIn ? "Account" : "Sign in"; ti.classList.toggle("primary-ish", !c.signedIn);
     $("#whoName").textContent = name;
     if ($("#whoMail") && c.user && c.user.email) $("#whoMail").textContent = " as " + c.user.email;
     const form = $("#nameForm");
