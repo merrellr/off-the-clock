@@ -377,6 +377,46 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
   .wrap>header h1{font-size:40px}
   .lede{display:block;font-size:14px}
 }
+
+/* ---- what's next: coming soon, ideas to vote on, requests ---- */
+.nextline{display:flex;justify-content:flex-end;margin:-10px 0 -6px}
+.nextbtn{appearance:none;border:0;background:none;color:var(--muted);font:600 13px var(--body);cursor:pointer;padding:4px 2px;display:inline-flex;align-items:center;gap:7px}
+.nextbtn:hover{color:var(--ink)}
+.nextbtn .dot{width:7px;height:7px;border-radius:50%;background:var(--c2);box-shadow:0 0 0 3px color-mix(in srgb,var(--c2) 25%,transparent)}
+.nextbtn u{text-underline-offset:3px;text-decoration-thickness:1px}
+#ideas{width:min(640px,calc(100vw - 24px))}
+#ideas .dlg{gap:12px}
+.ideahead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.x{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;width:36px;height:36px;font:600 18px/1 var(--body);cursor:pointer;flex:none}
+.x:hover{color:var(--ink);border-color:var(--muted)}
+.istatus{margin:0;font-size:13.5px;font-weight:600;color:var(--ink);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.istatus .linkbtn{font-size:13.5px}
+.ilist{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.idea{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface)}
+.idea.mine{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.idea .ig{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font:400 22px/1 var(--display);color:#fff}
+.idea h4{margin:0;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.idea p{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.4}
+.idea .vote{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px}
+.idea .vbtn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:700 13px var(--body);cursor:pointer;min-height:34px;white-space:nowrap}
+.idea .vbtn:hover:not([disabled]){border-color:var(--accent)}
+.idea .vbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.idea .vbtn[disabled]{opacity:.5;cursor:default}
+.idea .vn{font:700 12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.idea .bar{grid-column:2/4;height:4px;border-radius:2px;background:var(--sunk);overflow:hidden;margin-top:-4px}
+.idea .bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.kind{font:700 10px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 6px}
+.soon{font:700 10px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:color-mix(in srgb,var(--c2) 30%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c2) 70%,transparent);border-radius:999px;padding:3px 7px}
+.reqbox{display:flex;flex-direction:column;gap:8px;background:var(--sunk);border-radius:14px;padding:14px}
+.reqbox h3{margin:0;font:400 24px/1.1 var(--display);color:var(--ink);letter-spacing:0;text-transform:none}
+.reqbox textarea{font:500 15px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:76px;resize:vertical}
+.reqbox .row{justify-content:space-between}
+.owner{border:1px dashed var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.owner select{font:600 12px var(--body);border:1px solid var(--line);border-radius:8px;padding:3px 6px;background:var(--surface);color:var(--ink)}
+.owner li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13.5px;border-bottom:1px solid var(--line);padding:6px 0}
+.owner ul{list-style:none;margin:0;padding:0}
+#ideas h3.sec{margin:6px 0 0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+@media (max-width:600px){.wrap>.nextline{order:1;justify-content:center;margin:-6px 0 -4px}.idea{grid-template-columns:34px minmax(0,1fr) auto;gap:10px;padding:10px}.idea .ig{width:34px;height:34px;font-size:19px}}
 </style>
 </head>
 <body>
@@ -397,6 +437,7 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
   </header>
 
   <nav class="picker" id="picker" aria-label="Choose a game"></nav>
+  <div class="nextline"><button type="button" class="nextbtn" id="ideasBtn" aria-haspopup="dialog"><span class="dot" aria-hidden="true"></span><span>Coming soon · <u>vote for the next game</u></span></button></div>
 
   <main>
     <section class="stage" id="stage" aria-labelledby="gname" tabindex="-1">
@@ -457,7 +498,7 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
       </div>
     </aside>
   </main>
-  <footer>Off the Clock &middot; finished games are saved automatically, and only your nickname appears on the boards. <a href="https://assessment.productadvisory.co/">Back to Product Advisory</a></footer>
+  <footer>Off the Clock &middot; finished games are saved automatically, and only your nickname appears on the boards. <button type="button" class="linkbtn" id="ideasFoot" style="font-size:inherit">Vote for the next game</button> · <a href="https://assessment.productadvisory.co/">Back to Product Advisory</a></footer>
 </div>
 
 <dialog id="learn" aria-labelledby="lnTitle">
@@ -494,6 +535,31 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
     <p class="note links" data-for="up reset"><span>Already have an account? <button type="button" class="linkbtn" data-go="in">Sign in</button></span></p>
     <p class="note fine" data-for="in up">By continuing with Google you agree to the <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>. You can play without an account: your scores stay on this device.</p>
   </form>
+</dialog>
+<dialog id="ideas" aria-labelledby="idTitle">
+  <div class="dlg">
+    <div class="ideahead">
+      <div><div class="eyebrow">Off the Clock &middot; What's next</div><h2 id="idTitle">Coming soon &amp; ideas</h2></div>
+      <button type="button" class="x" id="idClose" aria-label="Close">&times;</button>
+    </div>
+    <p class="note" style="font-size:14px;margin:0">Vote for the games you want us to build next. You get <b>3 votes</b>, and you can move them any time. The most wanted ideas get built first.</p>
+    <p class="istatus" id="idStatus"></p>
+    <p class="saved" id="idMsg" role="status"></p>
+    <h3 class="sec">Coming soon</h3>
+    <ul class="ilist" id="idSoon"></ul>
+    <h3 class="sec">Ideas to vote on</h3>
+    <ul class="ilist" id="idBacklog"></ul>
+    <form class="reqbox" id="reqForm" novalidate>
+      <h3>Got a better idea?</h3>
+      <label class="fld" for="reqText">Describe the game you'd love to play
+        <textarea id="reqText" maxlength="300" placeholder="A game where you…"></textarea>
+        <small>Please don't include your name, email or anything personal. We read every one.</small>
+      </label>
+      <p class="err" id="reqErr" role="alert"></p>
+      <div class="row"><span class="note" id="reqNote"></span><button type="submit" class="btn primary" id="reqBtn">Send idea</button></div>
+    </form>
+    <div class="owner" id="idOwner" hidden></div>
+  </div>
 </dialog>
 <dialog id="sound" aria-labelledby="sndTitle">
   <form method="dialog" class="dlg">
@@ -1112,7 +1178,7 @@ function local(e){
   return {x:(e.clientX - r.left) * VW / r.width, y:(e.clientY - r.top) * VH / r.height};
 }
 function rr(x, y, w, h, r){ ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
-const modal = () => $("#over").open || $("#learn").open || $("#sound").open || $("#signin").open;
+const modal = () => $("#over").open || $("#learn").open || $("#sound").open || $("#signin").open || $("#ideas").open;
 const typing = e => { const t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable); };
 const say = t => { $("#live").textContent = ""; setTimeout(() => $("#live").textContent = t, 30); };
 
@@ -2425,6 +2491,186 @@ function showPlaces(st, would){
   }
 }
 
+
+/* ======================================================================
+   WHAT'S NEXT: coming soon, ideas to vote on (3 votes each), and requests for new games.
+   Stored like the toolkit roadmap: gameIdeas/{id} with a public vote count, gameIdeaVotes/{uid_id},
+   gameIdeaRequests/{uid}. The starting list below shows even before the owner adds it online.
+   ====================================================================== */
+const IDEAS = [
+  {id:"pour", title:"Pour", kind:"game", status:"soon", c:6, m:"P", blurb:"Pour colored layers between jars until every jar holds one color. Calm and clever, with a new puzzle every day."},
+  {id:"orbit", title:"Orbit", kind:"game", status:"soon", c:4, m:"O", blurb:"One button: hop your moon from ring to ring around the planet and dodge the space rocks."},
+  {id:"live", title:"Live challenges", kind:"feature", status:"soon", c:9, m:"⚡", blurb:"Race a friend, a random player or a bot in the speed games, live, and send bonus obstacles their way."},
+  {id:"signal", title:"Signal", kind:"game", status:"backlog", c:7, m:"S", blurb:"Turn pipe tiles to carry power from the source to every lamp before the clock runs out."},
+  {id:"prism", title:"Prism", kind:"game", status:"backlog", c:8, m:"△", blurb:"Place mirrors to bend a laser through every crystal on the board."},
+  {id:"ripple", title:"Ripple", kind:"game", status:"backlog", c:5, m:"R", blurb:"Drop stones in a pond. The ripples bounce and light up lily pads. Light them all in as few stones as you can."},
+  {id:"blitz", title:"Backlog Blitz", kind:"game", status:"backlog", c:2, m:"B", blurb:"Ideas fall from the top. Swipe each one into Now, Next or Later before the board fills up."},
+  {id:"steps", title:"Word Steps", kind:"game", status:"backlog", c:3, m:"W", blurb:"Get from one word to another by changing one letter at a time. A new pair every day."},
+  {id:"flood", title:"Paint Flood", kind:"game", status:"backlog", c:1, m:"F", blurb:"Fill the whole board with one color, spreading from the corner, in as few moves as you can."},
+  {id:"echo", title:"Echo", kind:"game", status:"backlog", c:10, m:"E", blurb:"Watch the lights and listen, then play the pattern back. It gets one step longer every round."},
+  {id:"balance", title:"Balance", kind:"game", status:"backlog", c:0, m:"⚖", blurb:"Stack odd-shaped blocks on a seesaw and keep it level as long as you can."},
+  {id:"oneline", title:"One Line", kind:"game", status:"backlog", c:6, m:"L", blurb:"Draw one path through every square on the grid without crossing your own line."},
+  {id:"keystorm", title:"Keystorm", kind:"game", status:"backlog", c:4, m:"K", blurb:"Words rain down. Type each one before it lands. Great typing practice."},
+  {id:"duel", title:"Dot Duel", kind:"game", status:"backlog", c:9, m:"D", blurb:"Two players, one screen: take turns drawing lines and claim the most boxes."},
+  {id:"badges", title:"Badges", kind:"feature", status:"backlog", c:2, m:"★", blurb:"Earn badges for streaks, perfect drops and huge chains, and show them next to your name."},
+  {id:"weekly", title:"Weekly tournament", kind:"feature", status:"backlog", c:7, m:"T", blurb:"One game each week, one leaderboard, and a champion crowned every Sunday."},
+  {id:"avatar", title:"Your own avatar", kind:"feature", status:"backlog", c:8, m:"☺", blurb:"Pick a color and a character to show next to your name on the boards."},
+  {id:"streaks", title:"Daily streaks", kind:"feature", status:"backlog", c:5, m:"🔥", blurb:"Play every day to grow your streak and keep it alive."}
+];
+const IDEA_LOOK = Object.fromEntries(IDEAS.map((d, i) => [d.id, {c:d.c, m:d.m, order:(i + 1)*10}]));
+const MAX_VOTES = 3;
+const Ideas = {
+  list:[], mine:new Set(), busy:{}, owner:false, requests:[], live:false,
+  async load(){
+    const base = IDEAS.map(d => ({...d, votes:0, online:false, order:IDEA_LOOK[d.id].order}));
+    this.mine = new Set(); this.live = false;
+    if (await Cloud.init()){
+      const m = Cloud.m;
+      try {
+        const snap = await m.getDocs(m.collection(Cloud.db, "gameIdeas"));
+        const got = {}; snap.docs.forEach(x => got[x.id] = {...x.data(), id:x.id, online:true});
+        this.live = snap.size > 0;
+        const merged = base.map(d => got[d.id] ? {...d, ...got[d.id]} : d);
+        Object.values(got).forEach(d => { if (!IDEA_LOOK[d.id]) merged.push({c:(d.title.length % 11), m:d.title[0] || "?", ...d}); });
+        this.list = merged;
+      } catch(e){ console.warn("Off the Clock: ideas", e.code || e.message); this.list = base; }
+      if (Cloud.user){
+        try {
+          const v = await m.getDocs(m.query(m.collection(Cloud.db, "gameIdeaVotes"), m.where("uid", "==", Cloud.user.uid)));
+          v.docs.forEach(x => this.mine.add(x.data().idea));
+        } catch(e){}
+        try { this.owner = (await m.getDoc(Cloud.ref("platformAdmins", Cloud.user.uid))).exists(); } catch(e){ this.owner = false; }
+        try { const r = await m.getDoc(Cloud.ref("gameIdeaRequests", Cloud.user.uid)); this.myReq = r.exists() ? r.data() : null; } catch(e){ this.myReq = null; }
+        if (this.owner) try { this.requests = (await m.getDocs(m.collection(Cloud.db, "gameIdeaRequests"))).docs.map(x => ({id:x.id, ...x.data()})); } catch(e){ this.requests = []; }
+      } else { this.owner = false; this.myReq = null; }
+    } else this.list = base;
+  },
+  verified(){ return !!(Cloud.user && Cloud.user.emailVerified); },
+  left(){ return MAX_VOTES - [...this.mine].filter(id => this.list.some(d => d.id === id && d.status !== "released")).length; },
+  card(d){
+    const look = {c:d.c, m:d.m}, mine = this.mine.has(d.id), li = document.createElement("li");
+    li.className = "idea" + (mine ? " mine" : ""); li.dataset.id = d.id;
+    const g = document.createElement("span"); g.className = "ig"; g.setAttribute("aria-hidden", "true"); g.style.background = orbColor(look.c); g.textContent = look.m;
+    const tx = document.createElement("div"), h = document.createElement("h4"), nm = document.createElement("span"), p = document.createElement("p");
+    nm.textContent = d.title; h.appendChild(nm);
+    if (d.status === "soon"){ const t = document.createElement("span"); t.className = "soon"; t.textContent = "Coming soon"; h.appendChild(t); }
+    if (d.kind === "feature"){ const t = document.createElement("span"); t.className = "kind"; t.textContent = "Feature"; h.appendChild(t); }
+    p.textContent = d.blurb || ""; tx.append(h, p);
+    const v = document.createElement("div"); v.className = "vote";
+    const b = document.createElement("button"); b.type = "button"; b.className = "vbtn"; b.setAttribute("aria-pressed", mine ? "true" : "false");
+    b.textContent = mine ? "✓ Voted" : "Vote"; b.setAttribute("aria-label", (mine ? "Remove your vote for " : "Vote for ") + d.title);
+    b.disabled = !!this.busy[d.id] || (!mine && Cloud.user && this.verified() && this.left() <= 0) || (Cloud.configured && Cloud.ok && !d.online);
+    b.addEventListener("click", () => this.toggle(d));
+    const n = document.createElement("span"); n.className = "vn"; n.textContent = d.online ? fmt(d.votes || 0) + (d.votes === 1 ? " vote" : " votes") : "soon";
+    v.append(b, n);
+    li.append(g, tx, v);
+    if (d.online){ const max = Math.max(1, ...this.list.map(x => x.votes || 0)); const bar = document.createElement("div"); bar.className = "bar"; bar.setAttribute("aria-hidden", "true"); const i = document.createElement("i"); i.style.width = ((d.votes || 0)/max*100) + "%"; bar.appendChild(i); li.appendChild(bar); }
+    if (this.owner && d.online){
+      const sel = document.createElement("select"); sel.setAttribute("aria-label", "Status of " + d.title);
+      [["soon", "Coming soon"], ["backlog", "Backlog"], ["released", "Released"]].forEach(([k, t]) => { const o = document.createElement("option"); o.value = k; o.textContent = t; o.selected = d.status === k; sel.appendChild(o); });
+      sel.addEventListener("change", () => this.setStatus(d, sel.value));
+      sel.style.gridColumn = "2/4"; sel.style.justifySelf = "start"; li.appendChild(sel);
+    }
+    return li;
+  },
+  render(){
+    const sortV = (a, b) => (b.votes || 0) - (a.votes || 0) || (a.order || 0) - (b.order || 0);
+    const soon = this.list.filter(d => d.status === "soon").sort(sortV), back = this.list.filter(d => d.status === "backlog").sort(sortV);
+    $("#idSoon").replaceChildren(...soon.map(d => this.card(d)));
+    $("#idBacklog").replaceChildren(...back.map(d => this.card(d)));
+    const st = $("#idStatus"); st.replaceChildren();
+    const add = (t, btn, fn) => { const s1 = document.createElement("span"); s1.textContent = t; st.appendChild(s1); if (btn){ const b = document.createElement("button"); b.type = "button"; b.className = "linkbtn"; b.textContent = btn; b.addEventListener("click", fn); st.appendChild(b); } };
+    if (!Cloud.configured || !Cloud.ok) add("Voting needs a connection. You can still look around.");
+    else if (!this.live) add("Voting opens very soon.");
+    else if (!Cloud.user) add("Sign in to vote and send ideas.", "Sign in", () => SignIn.open(() => this.open()));
+    else if (!this.verified()) add("Verify your email to vote. We sent you a link.", "Send it again", () => Cloud.m.sendEmailVerification(Cloud.user).then(() => toast("Sent. Check your inbox."), () => toast("Couldn't send it just now.")));
+    else { const l = this.left(); add(l ? `${l} of ${MAX_VOTES} votes left` : "All 3 votes used. Tap ✓ Voted to move one."); }
+    $("#reqBtn").textContent = !Cloud.user ? "Sign in to send" : "Send idea";
+    $("#reqNote").textContent = this.myReq ? `Your last idea is ${this.myReq.status === "added" ? "on the list. Thank you!" : this.myReq.status === "declined" ? "not on the list this time. Send another!" : "waiting to be read."}` : "";
+    this.renderOwner();
+  },
+  renderOwner(){
+    const box = $("#idOwner"); box.hidden = !this.owner; if (!this.owner) return;
+    box.replaceChildren();
+    const h = document.createElement("h3"); h.className = "sec"; h.textContent = "Owner"; box.appendChild(h);
+    const missing = IDEAS.filter(d => !this.list.some(x => x.id === d.id && x.online));
+    if (missing.length){ const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = `Add the starting ideas (${missing.length})`; b.addEventListener("click", () => this.seed(missing)); box.appendChild(b); }
+    const ul = document.createElement("ul");
+    const pend = this.requests.slice().sort((a, b) => (a.status === "pending" ? 0 : 1) - (b.status === "pending" ? 0 : 1));
+    if (!pend.length){ const li = document.createElement("li"); li.textContent = "No requests yet."; ul.appendChild(li); }
+    pend.forEach(r => {
+      const li = document.createElement("li"), t = document.createElement("span"), meta = document.createElement("span");
+      t.textContent = "“" + r.text + "”"; meta.className = "meta"; meta.textContent = (r.n || "Anonymous") + " · " + r.status;
+      li.append(t, meta);
+      if (r.status === "pending") [["added", "Mark added"], ["declined", "Decline"]].forEach(([k, lbl]) => { const b = document.createElement("button"); b.type = "button"; b.className = "linkbtn"; b.textContent = lbl; b.addEventListener("click", () => this.review(r, k)); li.appendChild(b); });
+      ul.appendChild(li);
+    });
+    const h2 = document.createElement("h3"); h2.className = "sec"; h2.textContent = "Requests"; box.append(h2, ul);
+  },
+  msg(t){ $("#idMsg").textContent = t; },
+  async toggle(d){
+    this.msg("");
+    if (!Cloud.ok){ toast("Voting needs a connection."); return; }
+    if (!Cloud.user){ SignIn.open(() => this.open()); return; }
+    if (!this.verified()){ this.msg("Verify your email first, then vote."); return; }
+    const m = Cloud.m, uid = Cloud.user.uid, mine = this.mine.has(d.id);
+    if (!mine && this.left() <= 0){ this.msg("You've used all 3 votes. Tap ✓ Voted on one to move it."); return; }
+    this.busy[d.id] = true; this.render();
+    try {
+      const b = m.writeBatch(Cloud.db), vref = Cloud.ref("gameIdeaVotes", uid + "_" + d.id), iref = Cloud.ref("gameIdeas", d.id);
+      if (mine){ b.delete(vref); b.update(iref, {votes:m.increment(-1)}); }
+      else { b.set(vref, {uid, idea:d.id, t:m.serverTimestamp()}); b.update(iref, {votes:m.increment(1)}); }
+      await b.commit();
+      if (mine){ this.mine.delete(d.id); d.votes = Math.max(0, (d.votes || 0) - 1); this.msg("Vote taken back from " + d.title + "."); }
+      else { this.mine.add(d.id); d.votes = (d.votes || 0) + 1; this.msg("Thanks! Your vote for " + d.title + " is in."); Sound.play("merge", 4); }
+    } catch(e){ console.warn(e); this.msg("That didn't go through. Please try again."); }
+    finally { delete this.busy[d.id]; this.render(); }
+  },
+  async send(e){
+    e.preventDefault(); $("#reqErr").textContent = "";
+    const text = $("#reqText").value.replace(/\s+/g, " ").trim();
+    if (text.length < 5){ $("#reqErr").textContent = "Tell us a little more (at least 5 characters)."; $("#reqText").focus(); return; }
+    if (/@|\b\d{7,}\b/.test(text)){ $("#reqErr").textContent = "Please leave out emails and phone numbers."; return; }
+    if (!Cloud.ok){ toast("Sending needs a connection."); return; }
+    if (!Cloud.user){ try { sessionStorage.setItem("otc-req", text); } catch(_){} SignIn.open(() => this.open()); return; }
+    if (!this.verified()){ $("#reqErr").textContent = "Verify your email first, then send it."; return; }
+    const n = nameCheck(LS.get("otc-nick", "")), m = Cloud.m;
+    $("#reqBtn").disabled = true;
+    try {
+      await m.setDoc(Cloud.ref("gameIdeaRequests", Cloud.user.uid), {uid:Cloud.user.uid, n:n.ok && n.name ? n.name : "Anonymous", text, status:"pending", t:m.serverTimestamp()});
+      this.myReq = {text, status:"pending"}; $("#reqText").value = ""; try { sessionStorage.removeItem("otc-req"); } catch(_){}
+      this.msg("Got it, thank you! We read every idea."); Sound.play("best"); this.render();
+    } catch(err){ console.warn(err); $("#reqErr").textContent = "That didn't send. Please try again."; }
+    finally { $("#reqBtn").disabled = false; }
+  },
+  async seed(missing){
+    const m = Cloud.m, b = m.writeBatch(Cloud.db);
+    missing.forEach(d => b.set(Cloud.ref("gameIdeas", d.id), {title:d.title, blurb:d.blurb, kind:d.kind, status:d.status, order:IDEA_LOOK[d.id].order, votes:0, createdAt:m.serverTimestamp(), updatedAt:m.serverTimestamp()}));
+    try { await b.commit(); this.msg("Added " + missing.length + " ideas."); await this.load(); this.render(); } catch(e){ console.warn(e); this.msg("Couldn't add them: " + (e.code || e.message)); }
+  },
+  async setStatus(d, st){
+    const m = Cloud.m;
+    try { await m.updateDoc(Cloud.ref("gameIdeas", d.id), {status:st, updatedAt:m.serverTimestamp()}); d.status = st; this.render(); this.msg(d.title + " is now " + {soon:"coming soon", backlog:"in the backlog", released:"released"}[st] + "."); }
+    catch(e){ console.warn(e); this.msg("Couldn't change it: " + (e.code || e.message)); }
+  },
+  async review(r, st){
+    try { await Cloud.m.updateDoc(Cloud.ref("gameIdeaRequests", r.id), {status:st}); r.status = st; this.render(); } catch(e){ this.msg("Couldn't save that: " + (e.code || e.message)); }
+  },
+  async open(){
+    if (session && !current.dom && !session.over) session.pause(true);
+    this.msg(""); this.list = this.list.length ? this.list : IDEAS.map(d => ({...d, votes:0, online:false}));
+    this.render();
+    const dlg = $("#ideas"); if (!dlg.open){ try { dlg.showModal(); } catch(e){ dlg.setAttribute("open", ""); } }
+    try { const t = sessionStorage.getItem("otc-req"); if (t && !$("#reqText").value) $("#reqText").value = t; } catch(_){}
+    await this.load(); if (dlg.open) this.render();
+  }
+};
+$("#ideasBtn").addEventListener("click", () => Ideas.open());
+$("#ideasFoot").addEventListener("click", () => Ideas.open());
+$("#idClose").addEventListener("click", () => $("#ideas").close());
+$("#reqForm").addEventListener("submit", e => Ideas.send(e));
+$("#ideas").addEventListener("click", e => { if (e.target === $("#ideas")) $("#ideas").close(); });
+
 function finish(g, score, meta){
   if (current !== g) return;
   $("#ctl").hidden = true;
@@ -2637,6 +2883,7 @@ syncBests();
 Account.render();
 Cloud.init();
 const fromHash = location.hash.slice(1);
+if (fromHash === "ideas" || fromHash === "vote") setTimeout(() => Ideas.open(), 300);
 select(GAMES.some(g => g.id === fromHash) ? fromHash : LS.get("otc-last", "merge"));
 // fonts arrive after first paint: redraw anything that used them
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { readTokens(); if (pending) drawCard(); });
