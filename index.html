@@ -1065,10 +1065,10 @@ $("#soundBtn").addEventListener("click", () => {
   document.querySelectorAll('#musics input').forEach(i => i.checked = i.value === Sound.music);
   try { $("#sound").showModal(); } catch(e){ $("#sound").setAttribute("open", ""); }
 });
-$("#fxOn").addEventListener("change", e => { Sound.setFx(e.target.checked); Sound.play("tick"); soundLabel(); });
-$("#musics").addEventListener("change", e => { if (e.target.name === "music"){ Sound.setMusic(e.target.value); soundLabel(); } });
+$("#fxOn").addEventListener("change", e => { Sound.setFx(e.target.checked); Sound.play("tick"); soundLabel(); Prefs.changed(); });
+$("#musics").addEventListener("change", e => { if (e.target.name === "music"){ Sound.setMusic(e.target.value); soundLabel(); Prefs.changed(); } });
 $("#volIn").addEventListener("input", e => { Sound.setVol(+e.target.value); });
-$("#volIn").addEventListener("change", () => Sound.play("merge", 2));
+$("#volIn").addEventListener("change", () => { Sound.play("merge", 2); Prefs.changed(); });
 $("#sound").addEventListener("close", () => { $("#soundBtn").focus(); });
 const pal = i => T["c" + ((i % 7 + 7) % 7 + 1)];
 // Eleven clearly different colors for orbs and dots: red, orange, yellow, lime, green, teal, blue, indigo, violet, pink, then ink.
@@ -1261,7 +1261,7 @@ const Cloud = {
     saves.docs.forEach(d => { const s = d.data(), here = LS.get("otc-save-" + s.g, null); if (!here || here.t < s.t){ try { LS.set("otc-save-" + s.g, {...s, state:JSON.parse(s.state)}); } catch(e){} } });
     if (me.exists() && me.data().n && !LS.get("otc-nick", "")) LS.set("otc-nick", me.data().n);
     else if (!me.exists() && LS.get("otc-nick", "")) m.setDoc(this.ref("gamePlayers", uid), {n:LS.get("otc-nick", ""), t:Date.now()}).catch(() => {});
-    syncBests();
+    syncBests(); Prefs.sync();
     if (added || unsent.length || full) for (const g of GAME_IDS) for (const p of ["day", "week", "all"]){ const r = Runs.bestRun(g, p); if (r) await this.raise(g, p, r.s, r.d, r.m); }
     refreshPicks(); Mine.render(); refreshBoard(); Account.render();
     if (current && !session && (added || full)) select(current.id);
@@ -1277,7 +1277,7 @@ const Cloud = {
 };
 // forget the signed-in player's scores and saves on this device (their account keeps them)
 function clearDevice(){
-  ["otc-runs", "otc-scores", "otc-nick", "otc-uid", "otc-mtop", ...GAME_IDS.flatMap(g => ["otc-best-" + g, "otc-save-" + g])].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
+  ["otc-runs", "otc-scores", "otc-nick", "otc-uid", "otc-mtop", "otc-sndt", ...GAME_IDS.flatMap(g => ["otc-best-" + g, "otc-save-" + g])].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
   LS.set("otc-runs", []);
 }
 
@@ -2722,8 +2722,32 @@ const Guide = {
 };
 onSound = name => { if (session && !session.over && !session.paused) Guide.tip(name); };
 $("#tipsOn").checked = Guide.on;
-$("#tipsOn").addEventListener("change", e => { Guide.set(e.target.checked); toast(e.target.checked ? "Live tips on" : "Live tips off"); });
-$("#coachOff").addEventListener("click", () => { Guide.set(false); toast("Live tips off. Turn them back on from the start screen."); });
+$("#tipsOn").addEventListener("change", e => { Guide.set(e.target.checked); Prefs.changed(); toast(e.target.checked ? "Live tips on" : "Live tips off"); });
+// Sound settings and live tips follow a signed-in player to every device: the newest change wins.
+const Prefs = {
+  t: LS.get("otc-sndt", 0), h: 0,
+  ref(){ return Cloud.ref("gamePlayers", Cloud.user.uid, "prefs", "sound"); },
+  mine(){ return {fx:!!Sound.fx, music:Sound.music, vol:Math.round(Math.min(1, Math.max(0, +Sound.vol || 0))*100)/100, tips:!!Guide.on}; },
+  changed(){ this.t = Date.now(); LS.set("otc-sndt", this.t); clearTimeout(this.h); this.h = setTimeout(() => this.push(), 800); },
+  push(){ if (!Cloud.signedIn || !this.t) return; Cloud.m.setDoc(this.ref(), {...this.mine(), t:this.t}).catch(e => console.warn("Off the Clock: sound settings", e.code || e.message)); },
+  apply(r){
+    if (typeof r.fx === "boolean" && r.fx !== Sound.fx) Sound.setFx(r.fx);
+    if (typeof r.vol === "number" && r.vol !== Sound.vol) Sound.setVol(r.vol);
+    if (typeof r.music === "string" && r.music !== Sound.music && (r.music === "off" || r.music === "theme" || STYLES[r.music])) Sound.setMusic(r.music);
+    if (typeof r.tips === "boolean" && r.tips !== Guide.on) Guide.set(r.tips);
+    soundLabel(); this.t = r.t; LS.set("otc-sndt", r.t);
+  },
+  // on signing in: take the account's settings if they're newer, or send this device's if it changed them more recently
+  async sync(){
+    if (!Cloud.signedIn) return;
+    this.t = LS.get("otc-sndt", 0);   // 0 after another account signed out here: then this account's own settings win
+    try {
+      const x = await Cloud.m.getDoc(this.ref()), r = x.exists() ? x.data() : null;
+      if (r && r.t > this.t) this.apply(r); else if (this.t && (!r || this.t > r.t)) this.push();
+    } catch(e){ console.warn("Off the Clock: sound settings", e.code || e.message); }
+  }
+};
+$("#coachOff").addEventListener("click", () => { Guide.set(false); Prefs.changed(); toast("Live tips off. Turn them back on from the start screen."); });
 
 /* ======================================================================
    CELEBRATIONS: fireworks for a new best or a top-three place
