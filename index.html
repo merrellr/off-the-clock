@@ -453,6 +453,7 @@ body.full .pa-nav{display:none}
 .pa-nav-in{max-width:1072px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px));height:60px;display:flex;align-items:center;gap:14px;position:relative}
 .pa-brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
 .gm-mark{width:30px;height:30px;flex:none}
+.offnote{font:600 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:3px 9px;margin-left:10px;align-self:center}
 .gm-word{font-family:var(--display);font-size:26px;line-height:1;font-weight:400;letter-spacing:-.01em}
 .pa-links{display:flex;gap:2px;margin-left:auto}
 .pa-links a,.pa-links button{color:var(--muted);text-decoration:none;font:500 14.5px var(--body);padding:8px 11px;border-radius:10px;white-space:nowrap;background:none;border:0;cursor:pointer;text-align:left}
@@ -704,7 +705,7 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
 <body>
 <a class="skip" href="#stage">Skip to the game</a>
 <header class="pa-nav" id="paNav"><div class="pa-nav-in">
-  <a class="pa-brand" href="./" id="homeLink" aria-label="Games, home"><svg class="gm-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="10" width="56" height="44" rx="11" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="25" cy="38" r="10" fill="#f28c28"/><circle cx="42.5" cy="40" r="7" fill="#2e9b5e"/><circle cx="36" cy="22" r="6" fill="#3b7dd8"/></svg><span class="gm-word">Games</span></a>
+  <a class="pa-brand" href="./" id="homeLink" aria-label="Games, home"><svg class="gm-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="10" width="56" height="44" rx="11" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="25" cy="38" r="10" fill="#f28c28"/><circle cx="42.5" cy="40" r="7" fill="#2e9b5e"/><circle cx="36" cy="22" r="6" fill="#3b7dd8"/></svg><span class="gm-word">Games</span></a><span class="offnote" id="offNote" role="status" hidden>Offline</span>
   <nav class="pa-links" id="paLinks" aria-label="Main">
     <a href="#" data-go="games" aria-current="page">Games</a>
     <a href="#ideas" data-go="ideas">Coming soon</a>
@@ -889,7 +890,7 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
     <div class="eyebrow">Play it like an app</div>
     <h2 id="insTitle">Add to Home Screen</h2>
     <ol class="steps" id="insSteps"></ol>
-    <p class="note" style="margin:0">It opens full screen, with no browser bars, and keeps your scores and games in progress.</p>
+    <p class="note" style="margin:0">It opens full screen, with no browser bars, keeps your scores and games in progress, and plays with no connection.</p>
     <div class="row"><button type="button" class="btn primary" id="insOk">Got it</button></div>
   </form>
 </dialog>
@@ -2813,7 +2814,8 @@ const Match = {
     const o = this.opts();
     $("#chGame").textContent = current.name + " · " + DIFF_NAME[diffOf(current.id)];
     this.setSeg("#chVs", Cloud.configured ? o.vs : "bot"); this.setSeg("#chFmt", o.fmt); this.setSeg("#chLvl", o.lvl);
-    $("#chVsRow").hidden = !Cloud.configured; $("#chOkRow").hidden = !Cloud.signedIn; $("#chOk").checked = Live.ok();
+    const net = Cloud.configured && navigator.onLine; if (!net && o.vs === "player") this.setSeg("#chVs", "bot");
+    $("#chVsRow").hidden = !net; $("#chOkRow").hidden = !Cloud.signedIn; $("#chOk").checked = Live.ok();
     this.searching(false); this.notes();
     $("#chRec").textContent = this.recText(current.id);
     if (Cloud.signedIn){ const g = current.id; Rating.get(Cloud.user.uid).then(() => { if ($("#chal").open && current && current.id === g) $("#chRec").textContent = this.recText(g); }); }
@@ -4195,6 +4197,7 @@ const HELP = [
   ["Your account", "I forgot my password", "On the sign-in page, choose <b>Forgot your password?</b> and we'll email you a link to set a new one. If you signed up with Google, use <b>Continue with Google</b>.", "password reset forgot"],
   ["Coming soon", "How do I vote for the next game?", "Open <b>Coming soon</b> in the header. You get three votes and can move them any time. Voting needs a free account with a verified email.", "vote ideas next game coming soon roadmap"],
   ["Coming soon", "Can I suggest a game?", "Yes. At the bottom of <b>Coming soon</b>, describe the game you'd love to play and press <b>Send idea</b>. We read every one.", "suggest request idea new game"],
+  ["This site", "Does it work offline?", "Yes. Once you've opened the site, the games are kept on your device, so they open and play with no connection, on a plane or underground. Your scores save on the device and post to the leaderboard when you're back online. Live challenges against players need a connection; bots work offline. Add it to your Home Screen (<b>More</b>, then <b>Add to Home Screen</b>) to open it like an app.", "offline no signal plane wifi internet connection airplane"],
   ["This site", "Can I change how it looks?", "Yes. <b>Make it yours</b> (the sliders button at the top) sets light or dark, the accent colour, text size and motion. Your choice follows you to www.productadvisory.co and the assessment on this browser.", "dark mode light theme text size accent colour color motion"],
   ["This site", "How do I turn the sound off?", "Use the speaker button at the top. It sets sound effects, the music (each game has its own tune) and the volume.", "sound music mute volume quiet audio"],
   ["This site", "Are there keyboard shortcuts?", "<kbd>P</kbd> pauses, <kbd>Ctrl</kbd> <kbd>K</kbd> (or <kbd>/</kbd>) opens search, and each game lists its own keys under <b>How to play</b>.", "keyboard shortcuts keys pause search"]
@@ -4426,6 +4429,21 @@ select(GAMES.some(g => g.id === fromHash) ? fromHash : LS.get("otc-last", "merge
 if (fromHash === "ideas" || fromHash === "vote" || fromHash === "signin"){ history.replaceState(null, "", "#" + current.id); history.pushState({otcView:fromHash}, "", "#" + fromHash); View.route(); }
 // fonts arrive after first paint: redraw anything that used them
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { readTokens(); if (pending) drawCard(); });
+
+/* ---------- offline: the games keep working, and say so ---------- */
+// sw.js keeps the page, fonts and sign-in code on the device; scores made offline post when the connection comes back
+if ("serviceWorker" in navigator && !EMU && !/[?&]nosw\b/.test(location.search) && (location.protocol === "https:" || location.hostname === "localhost"))
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(e => console.warn("Off the Clock: offline", e.message)));
+const Net = {
+  show(){ const off = !navigator.onLine; document.documentElement.classList.toggle("offline", off); $("#offNote").hidden = !off; },
+  init(){
+    this.show();
+    addEventListener("offline", () => { this.show(); toast("You're offline. The games keep working, and scores post when you're back."); });
+    addEventListener("online", () => { this.show(); toast("Back online"); if (Cloud.ok){ Rating.flush(); if (Cloud.user) Cloud.syncing = Cloud.joined(); Live.beat(); refreshBoard(); }
+      else if (Cloud.configured){ Cloud.ready = null; Cloud.init().then(() => refreshBoard()); } });
+  }
+};
+Net.init();
 })();
 </script>
 </body>
