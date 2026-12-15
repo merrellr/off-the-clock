@@ -335,6 +335,18 @@ ol.recent .s{font:700 14px var(--mono);font-variant-numeric:tabular-nums}
 ol.recent .meta{margin-left:auto;font-size:12px}
 ol.recent li.none{display:block;border:0;color:var(--muted)}
 ol.recent li.inprog .s{color:var(--muted)}
+ol.matches .res{font:700 10.5px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 6px;flex:none;min-width:38px;text-align:center}
+ol.matches .res.w{background:var(--accent);color:var(--bg)}
+ol.matches .res.l{border:1px solid var(--line);color:var(--muted)}
+ol.matches .res.d{border:1px solid var(--muted);color:var(--ink)}
+ol.matches li{display:grid;grid-template-columns:auto minmax(0,1fr) auto 34px;align-items:center;gap:10px}
+ol.matches .who{min-width:0;display:flex;flex-direction:column;gap:1px}
+ol.matches .who .nm,ol.matches .who small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.matches .who small{color:var(--muted);font-size:12px}
+ol.matches .s{white-space:nowrap}
+ol.matches .rc{font:600 12px var(--mono);color:var(--muted);text-align:right}
+ol.matches .rc.up{color:var(--accent)}
+.rateline{margin:4px 0 6px;font-size:14px}
 .tag{font:700 10.5px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid currentColor;border-radius:999px;padding:3px 6px}
 .acct{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .acct .who{margin:0;font-size:14px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
@@ -788,6 +800,11 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
         <dl class="stats" id="stats"></dl>
         <h3>Recent runs</h3>
         <ol class="recent" id="recent"></ol>
+        <div id="matchBox" hidden>
+          <h3>Recent matches</h3>
+          <p class="rateline" id="rateLine" hidden></p>
+          <ol class="recent matches" id="matches"></ol>
+        </div>
         <div class="acct" id="acct"></div>
       </div>
       <div class="panel" id="lbPanel" data-pane="board">
@@ -1499,7 +1516,7 @@ const Cloud = {
 };
 // forget the signed-in player's scores and saves on this device (their account keeps them)
 function clearDevice(){
-  ["otc-runs", "otc-scores", "otc-nick", "otc-uid", "otc-mtop", "otc-sndt", ...GAME_IDS.flatMap(g => ["otc-best-" + g, "otc-save-" + g])].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
+  ["otc-runs", "otc-scores", "otc-nick", "otc-uid", "otc-mtop", "otc-matches", "otc-sndt", ...GAME_IDS.flatMap(g => ["otc-best-" + g, "otc-save-" + g])].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
   LS.set("otc-runs", []);
 }
 
@@ -2799,6 +2816,26 @@ const Rating = {
   }
 };
 if (EMU) window.otcRating = Rating;
+// Recent matches, on this device: the last 30, newest first, with the rating change for those against players
+const Matches = {
+  all(){ return LS.get("otc-matches", []); },
+  add(x){ const a = this.all(); a.unshift(x); LS.set("otc-matches", a.slice(0, 30)); Mine.render(); },
+  rated(c, from, to){ const a = this.all(), x = a.find(y => y.c === c); if (!x) return; x.rf = from; x.rt = to; LS.set("otc-matches", a); Mine.render(); },
+  render(g){
+    const box = $("#matchBox"); box.hidden = !CHAL_GAMES.includes(g); if (box.hidden) return;
+    const list = this.all().filter(x => x.g === g).slice(0, 5), rt = Rating.mine(g);
+    $("#rateLine").hidden = !(rt && Rating.played(rt));
+    if (rt && Rating.played(rt)) $("#rateLine").innerHTML = `Challenge rating <b>${rt.r}</b> <span class="meta">${rt.w} won, ${rt.l} lost${rt.d ? ", " + rt.d + " drawn" : ""}</span>`;
+    const el = $("#matches");
+    if (!list.length){ el.innerHTML = '<li class="none">No matches yet. Press <b>Challenge a player or bot</b> on the start screen.</li>'; return; }
+    el.innerHTML = list.map(x => {
+      const res = x.r > 0 ? ["w", "Won"] : x.r < 0 ? ["l", "Lost"] : ["d", "Drew"], d = typeof x.rt === "number" ? x.rt - x.rf : null;
+      const sc = x.fmt === "bo3" ? `${x.me}–${x.them}` : `${fmt(x.me)}–${fmt(x.them)}`;
+      return `<li><span class="res ${res[0]}">${res[1]}</span><span class="who"><span class="nm"></span><small>${FMTS[x.fmt] ? FMTS[x.fmt].name : ""}${x.left === "them" ? " · they left" : x.left ? " · you left" : ""} · ${ago(x.t)}</small></span><span class="s">${sc}</span><span class="rc${d > 0 ? " up" : ""}"${d === null ? "" : ' title="Rating change"'}>${d === null ? "" : (d >= 0 ? "+" : "−") + Math.abs(d)}</span></li>`;
+    }).join("");
+    [...el.querySelectorAll(".nm")].forEach((n, i) => { const x = list[i]; n.textContent = (x.vs === "player" ? "vs " : "vs bot ") + x.name + (x.vs === "player" ? "" : " · L" + x.lv); });
+  }
+};
 const Match = {
   m:null, swap:false, next:null, msgT:0, roundT:0, awayT:0, painted:{},
   opts(){ const o = LS.get("otc-chal-opt", {}); return {fmt: FMTS[o.fmt] ? o.fmt : "race", lvl: ["any", "0", "1"].includes(o.lvl) ? o.lvl : o.up ? "1" : "0", vs: o.vs === "bot" ? "bot" : "player"}; },
@@ -3004,7 +3041,7 @@ const Match = {
   },
   oppLeft(){
     const m = this.m; if (!m || m.done) return;
-    m.over = true; m.why = `${m.name} left the match.`; this.stopGame(); this.finish(1);
+    m.over = true; m.oppLeft = true; m.why = `${m.name} left the match.`; this.stopGame(); this.finish(1);
   },
   stopGame(){ const s = session; if (s && s.match === this.m){ s.over = true; clearInterval(s.autosave); s.end(); } $("#ctl").hidden = true; $("#pauseBtn").hidden = false; Guide.hide(); },
   roundEnd(r, why){
@@ -3022,11 +3059,14 @@ const Match = {
   finish(r){
     const m = this.m; m.done = true;
     const k = m.peer ? "pvp" : "chal", rec = this.rec(m.g.id, k); rec[r > 0 ? "w" : r < 0 ? "l" : "d"]++; LS.set("otc-" + k + "-" + m.g.id, rec);
+    Matches.add({t:Date.now(), g:m.g.id, fmt:m.fmt, vs:m.peer ? "player" : "bot", name:m.name, lv:m.bl, r, left:m.quit || m.left ? "you" : m.oppLeft ? "them" : "",
+      me:m.fmt === "bo3" ? m.wins[0] : Math.round(m.me), them:m.fmt === "bo3" ? m.wins[1] : Math.round(m.bot.s), c:m.peer ? m.peer.id : null});
     if (m.peer){
       clearInterval(m.peer.iv); m.peer.off && m.peer.off(); this.push(true); setTimeout(() => Live.beat(), 300);
       const id = m.peer.id; $("#coRate").textContent = "Updating your rating…"; $("#coRate").hidden = false;
       Cloud.m.updateDoc(Cloud.ref("gameChallenges", id), {st:"done"}).catch(() => {}).then(() => Rating.add(id, m.g.id, r, m.peer.or)).then(() => {
-        const x = Rating.last; if (!$("#chalOver").open || this.m !== m) return;
+        const x = Rating.last; if (x && x.c === id) Matches.rated(id, x.from, x.to);
+        if (!$("#chalOver").open || this.m !== m) return;
         $("#coRate").textContent = x && x.c === id ? `Your ${m.g.name} rating: ${x.to} (${x.to >= x.from ? "+" : "−"}${Math.abs(x.to - x.from)})` : "Your rating will update when you're back online.";
       });
     } else $("#coRate").hidden = true;
@@ -3049,14 +3089,15 @@ const Match = {
   },
   forfeit(){
     const m = this.m; if (!m || m.done) return;
-    m.over = true; m.why = "You left the match.";
+    m.over = true; m.quit = true; m.why = "You left the match.";
     if (m.peer){ m.left = true; m.out = true; m.ot = m.t; m.fin = m.round; }
     this.stopGame(); this.finish(-1);
   },
   // leave the match quietly: another game was picked, or the dialog closed. Against a player, that counts as leaving.
   abort(){
     const m = this.m;
-    if (m && m.peer){ if (!m.done){ m.left = true; m.out = true; m.fin = m.round; this.push(true); Cloud.m.updateDoc(Cloud.ref("gameChallenges", m.peer.id), {st:"done"}).catch(() => {}).then(() => Rating.add(m.peer.id, m.g.id, -1, m.peer.or)); const rec = this.rec(m.g.id, "pvp"); rec.l++; LS.set("otc-pvp-" + m.g.id, rec); } clearInterval(m.peer.iv); m.peer.off && m.peer.off(); }
+    if (m && m.peer){ if (!m.done){ m.left = true; m.out = true; m.fin = m.round; this.push(true); Cloud.m.updateDoc(Cloud.ref("gameChallenges", m.peer.id), {st:"done"}).catch(() => {}).then(() => Rating.add(m.peer.id, m.g.id, -1, m.peer.or)).then(() => { const x = Rating.last; if (x && x.c === m.peer.id) Matches.rated(x.c, x.from, x.to); }); const rec = this.rec(m.g.id, "pvp"); rec.l++; LS.set("otc-pvp-" + m.g.id, rec);
+      Matches.add({t:Date.now(), g:m.g.id, fmt:m.fmt, vs:"player", name:m.name, lv:m.bl, r:-1, left:"you", me:m.fmt === "bo3" ? m.wins[0] : Math.round(m.me), them:m.fmt === "bo3" ? m.wins[1] : Math.round(m.bot.s), c:m.peer.id}); } clearInterval(m.peer.iv); m.peer.off && m.peer.off(); }
     clearTimeout(this.roundT); clearTimeout(this.awayT); this.m = null; $("#vs").hidden = true; $("#pauseBtn").hidden = false; this.msg("", 0);
     if (m && m.peer) setTimeout(() => Live.beat(), 300);
   },
@@ -4033,6 +4074,7 @@ const Mine = {
     const recent = runs.slice(-5).reverse();
     $("#recent").innerHTML = recent.length ? recent.map(r => `<li><span class="s">${fmt(r.s)}</span>${r.s && r.s === best ? '<span class="tag">best</span>' : ""}${tagsOf(r)}<span class="meta">${ago(r.t)}</span></li>`).join("") : '<li class="none">No games yet. Every finished game is saved here.</li>';
     const sv = Saves.get(g);
+    Matches.render(g);
     if (sv && !(session && session.g === current)) $("#recent").insertAdjacentHTML("afterbegin", `<li class="inprog"><span class="s">${fmt(sv.score)}</span><span class="tag">in progress</span><span class="meta">saved ${ago(sv.t)}</span></li>`);
   }
 };
