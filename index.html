@@ -452,9 +452,8 @@ body{padding-top:0}
 body.full .pa-nav{display:none}
 .pa-nav-in{max-width:1072px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px));height:60px;display:flex;align-items:center;gap:14px;position:relative}
 .pa-brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
-.pa-wm{display:inline-flex;align-items:center;gap:.42em;font:600 17px/1 var(--body);letter-spacing:.01em}
-.pa-wm-box{border:2px solid currentColor;border-radius:.26em;padding:.25em .31em .11em .25em}
-.pa-app{font:700 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);border-left:1px solid var(--line);padding-left:10px}
+.gm-mark{width:30px;height:30px;flex:none}
+.gm-word{font-family:var(--display);font-size:26px;line-height:1;font-weight:400;letter-spacing:-.01em}
 .pa-links{display:flex;gap:2px;margin-left:auto}
 .pa-links a,.pa-links button{color:var(--muted);text-decoration:none;font:500 14.5px var(--body);padding:8px 11px;border-radius:10px;white-space:nowrap;background:none;border:0;cursor:pointer;text-align:left}
 .pa-links a:hover,.pa-links button:hover{color:var(--ink);background:var(--sunk)}
@@ -484,7 +483,7 @@ body.full .pa-nav{display:none}
 @media (max-width:1000px){.pa-help-lbl{display:none}.pa-help-btn{padding:0 9px}}
 @media (max-width:560px){
   .pa-nav-in{gap:8px;height:56px}.pa-links{top:56px}
-  .pa-wm{font-size:15px}.pa-app{display:none}
+  .gm-mark{width:26px;height:26px}.gm-word{font-size:23px}
   .pa-tools{gap:5px}.pa-icon{height:36px;min-width:36px;padding:0 8px}.pa-in.me{width:36px}
   .pa-tools .pa-prefs-btn,.pa-tools .pa-help-btn,.pa-tools .pa-theme-btn{display:none}
 }
@@ -705,7 +704,7 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
 <body>
 <a class="skip" href="#stage">Skip to the game</a>
 <header class="pa-nav" id="paNav"><div class="pa-nav-in">
-  <a class="pa-brand" href="./" id="homeLink" aria-label="Product Advisory Games: Off the Clock, home"><span class="pa-wm" aria-hidden="true"><span class="pa-wm-box">Product</span><span>&Lambda;dvisory</span></span><span class="pa-app">Games</span></a>
+  <a class="pa-brand" href="./" id="homeLink" aria-label="Games, home"><svg class="gm-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="10" width="56" height="44" rx="11" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="25" cy="38" r="10" fill="#f28c28"/><circle cx="42.5" cy="40" r="7" fill="#2e9b5e"/><circle cx="36" cy="22" r="6" fill="#3b7dd8"/></svg><span class="gm-word">Games</span></a>
   <nav class="pa-links" id="paLinks" aria-label="Main">
     <a href="#" data-go="games" aria-current="page">Games</a>
     <a href="#ideas" data-go="ideas">Coming soon</a>
