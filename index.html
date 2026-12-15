@@ -343,7 +343,9 @@ ol.matches li{display:grid;grid-template-columns:auto minmax(0,1fr) auto 34px;al
 ol.matches .who{min-width:0;display:flex;flex-direction:column;gap:1px}
 ol.matches .who .nm,ol.matches .who small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 ol.matches .who small{color:var(--muted);font-size:12px}
+ol.matches .sc{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
 ol.matches .s{white-space:nowrap}
+ol.matches .sc small{color:var(--muted);font-size:12px;white-space:nowrap}
 ol.matches .rc{font:600 12px var(--mono);color:var(--muted);text-align:right}
 ol.matches .rc.up{color:var(--accent)}
 .rateline{margin:4px 0 6px;font-size:14px}
@@ -2830,8 +2832,8 @@ const Matches = {
     if (!list.length){ el.innerHTML = '<li class="none">No matches yet. Press <b>Challenge a player or bot</b> on the start screen.</li>'; return; }
     el.innerHTML = list.map(x => {
       const res = x.r > 0 ? ["w", "Won"] : x.r < 0 ? ["l", "Lost"] : ["d", "Drew"], d = typeof x.rt === "number" ? x.rt - x.rf : null;
-      const sc = x.fmt === "bo3" ? `${x.me}–${x.them}` : `${fmt(x.me)}–${fmt(x.them)}`;
-      return `<li><span class="res ${res[0]}">${res[1]}</span><span class="who"><span class="nm"></span><small>${FMTS[x.fmt] ? FMTS[x.fmt].name : ""}${x.left === "them" ? " · they left" : x.left ? " · you left" : ""} · ${ago(x.t)}</small></span><span class="s">${sc}</span><span class="rc${d > 0 ? " up" : ""}"${d === null ? "" : ' title="Rating change"'}>${d === null ? "" : (d >= 0 ? "+" : "−") + Math.abs(d)}</span></li>`;
+      const k = v => v >= 10000 ? (Math.round(v/100)/10).toLocaleString() + "k" : fmt(v), sc = x.fmt === "bo3" ? `${x.me}–${x.them}` : `${k(x.me)}–${k(x.them)}`;
+      return `<li><span class="res ${res[0]}">${res[1]}</span><span class="who"><span class="nm"></span><small>${FMTS[x.fmt] ? FMTS[x.fmt].name : ""}${x.left === "them" ? " · they left" : x.left ? " · you left" : ""}</small></span><span class="sc"><span class="s">${sc}</span><small>${ago(x.t)}</small></span><span class="rc${d > 0 ? " up" : ""}"${d === null ? "" : ' title="Rating change"'}>${d === null ? "" : (d >= 0 ? "+" : "−") + Math.abs(d)}</span></li>`;
     }).join("");
     [...el.querySelectorAll(".nm")].forEach((n, i) => { const x = list[i]; n.textContent = (x.vs === "player" ? "vs " : "vs bot ") + x.name + (x.vs === "player" ? "" : " · L" + x.lv); });
   }
