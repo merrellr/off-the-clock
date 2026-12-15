@@ -698,6 +698,8 @@ body.full .toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
   html.app .pa-help-btn,html.app .pa-prefs-btn,html.app .pa-theme-btn,html.app .pa-menu-btn{display:none}
 }
 html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
+.lb .wl{font-family:var(--mono);font-size:12px;color:var(--muted);margin-right:10px;font-weight:400}
+.corate{margin:0;font-weight:600;font-size:14px}
 </style>
 </head>
 <body>
@@ -794,6 +796,7 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
           <button type="button" role="tab" data-p="day" aria-selected="true">Today</button>
           <button type="button" role="tab" data-p="week" aria-selected="false">This week</button>
           <button type="button" role="tab" data-p="all" aria-selected="false">All time</button>
+          <button type="button" role="tab" data-p="rated" aria-selected="false" id="ratedTab" title="Challenge ratings from live matches between players">Rated</button>
         </div>
         <ol class="lb" id="lb" aria-live="off"></ol>
         <p class="lbme" id="lbme"></p>
@@ -980,6 +983,7 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
     <div class="vsres"><div><small>You</small><b id="coMe">0</b></div><span aria-hidden="true">vs</span><div><small id="coBotName">Bot</small><b id="coBot">0</b></div></div>
     <p class="note" id="coText" style="margin:0"></p>
     <p class="note" id="coRec" style="margin:0"></p>
+    <p class="corate" id="coRate" hidden></p>
     <div class="row"><button type="button" class="btn primary" id="coAgain">Rematch</button><button type="button" class="btn" id="coChange">Change challenge</button><button type="button" class="btn" id="coClose" style="margin-left:auto">Close</button></div>
   </form>
 </dialog>
@@ -1401,7 +1405,7 @@ const Cloud = {
       m.onAuthStateChanged(this.auth, u => { const was = this.user && this.user.uid; this.user = u; Account.render(); Live.auth(); if (u && u.uid !== was) this.syncing = this.joined(); });
       if (EMU) window.otcCloud = this;   // lets the emulator tests sign in without a pop-up
       Account.render(); Live.auth(); Live.poll();
-      if (this.user) this.syncing = this.joined();
+      if (this.user){ this.syncing = this.joined(); Rating.flush(); }
       return true;
     })().catch(e => { console.warn("Off the Clock: online scores are off.", e && (e.code || e.message)); this.ok = false; Account.render(); return false; });
   },
@@ -1452,7 +1456,7 @@ const Cloud = {
   },
   async setName(n){
     if (!this.signedIn) return;
-    const m = this.m;
+    const m = this.m; Rating.rename(n);
     m.setDoc(this.ref("gamePlayers", this.user.uid), {n, t:Date.now()}).catch(() => {});
     await Promise.all(GAME_IDS.flatMap(g => ["day", "week", "all"].map(async p => {
       try { const ref = this.rowRef(g, p), x = await m.getDoc(ref); if (x.exists() && x.data().n !== n) await m.updateDoc(ref, {n, t:m.serverTimestamp()}); } catch(e){}
@@ -2720,14 +2724,89 @@ function playerLevel(g){
 const mmss = t => { t = Math.max(0, Math.ceil(t)); return Math.floor(t/60) + ":" + String(t % 60).padStart(2, "0"); };
 const OUT = m => m.g.id === "bloom" ? "ran out of lives" : "topped out";
 const cmp = (a, c) => a > c ? 1 : a < c ? -1 : 0;
+// Challenge rating: one per game, from live matches between players only (bots don't count). Everyone
+// starts at 1000; beating a higher-rated player moves you more. Each player's own device reports its own
+// result; the rules allow one change per finished match they were in, of at most 32 points.
+const RATE0 = 1000, RATE_K = 32;
+const Rating = {
+  cache:{}, busy:null, last:null,
+  of(d, g){ const x = d && d[g]; return x && typeof x.r === "number" ? {r:x.r, w:x.w || 0, l:x.l || 0, d:x.d || 0} : {r:RATE0, w:0, l:0, d:0}; },
+  async get(uid, fresh){
+    if (!uid || !Cloud.ok) return {};
+    if (!fresh && this.cache[uid]) return this.cache[uid];
+    try { const x = await Cloud.m.getDoc(Cloud.ref("gameRatings", uid)); this.cache[uid] = x.exists() ? x.data() : {}; }
+    catch(e){ return this.cache[uid] || {}; }
+    return this.cache[uid];
+  },
+  mine(g){ return Cloud.signedIn && this.cache[Cloud.user.uid] ? this.of(this.cache[Cloud.user.uid], g) : null; },
+  played(x){ return x && x.w + x.l + x.d > 0; },
+  // the change for a result (1 win, 0 draw, -1 loss) against a player rated or
+  delta(r, or, res){
+    const e = 1/(1 + Math.pow(10, (or - r)/400)), sc = res > 0 ? 1 : res < 0 ? 0 : 0.5;
+    let d = Math.round(RATE_K*(sc - e));
+    if (res > 0) d = Math.max(1, Math.min(32, d)); else if (res < 0) d = Math.min(-1, Math.max(-32, d)); else d = Math.max(-16, Math.min(16, d));
+    return Math.max(100, r + d) - r;
+  },
+  queue(){ return LS.get("otc-rate-q", []); },
+  // a finished match: queued on this device first, so a dropped connection doesn't lose it
+  add(c, g, res, or){
+    if (!Cloud.signedIn) return Promise.resolve();
+    const q = this.queue(); if (!q.some(x => x.c === c)) q.push({c, g, res, or:typeof or === "number" ? or : RATE0, u:Cloud.user.uid, n:0}); LS.set("otc-rate-q", q);
+    return this.flush();
+  },
+  flush(){
+    if (this.busy) return this.busy.then(() => this.queue().length ? this.flush() : null);
+    if (!Cloud.signedIn) return Promise.resolve();
+    return this.busy = (async () => {
+      for (const it of this.queue()){
+        if (it.u !== Cloud.user.uid) continue;
+        const keep = x => LS.set("otc-rate-q", this.queue().filter(y => y.c !== it.c).concat(x ? [x] : []));
+        try { await this.apply(it); keep(null); }
+        catch(e){ if (e.code === "permission-denied" && ++it.n >= 3) keep(null); else { keep(it); if (e.code !== "permission-denied") break; } }
+      }
+    })().finally(() => { this.busy = null; });
+  },
+  async apply(it){
+    const m = Cloud.m, uid = Cloud.user.uid;
+    await m.updateDoc(Cloud.ref("gameChallenges", it.c), {st:"done"}).catch(() => {});   // the match must be over first
+    const cur = await this.get(uid, true), o = this.of(cur, it.g), r = o.r + this.delta(o.r, it.or, it.res);
+    const x = {r, w:o.w + (it.res > 0 ? 1 : 0), l:o.l + (it.res < 0 ? 1 : 0), d:o.d + (it.res ? 0 : 1)};
+    const b = m.writeBatch(Cloud.db), n = myName().slice(0, 12);
+    b.set(Cloud.ref("gameRatings", uid), {n, c:it.c, t:m.serverTimestamp(), [it.g]:x}, {merge:true});
+    b.set(Cloud.ref("gameRatings", uid, "m", it.c), {t:m.serverTimestamp()});
+    await b.commit();
+    this.cache[uid] = Object.assign({}, cur, {n, c:it.c, [it.g]:x});
+    this.last = {c:it.c, g:it.g, from:o.r, to:r};
+    return this.last;
+  },
+  async rename(n){
+    if (!Cloud.signedIn) return;
+    const d = await this.get(Cloud.user.uid, true);
+    if (d && d.n && d.n !== n) Cloud.m.updateDoc(Cloud.ref("gameRatings", Cloud.user.uid), {n, t:Cloud.m.serverTimestamp()}).then(() => { d.n = n; }).catch(() => {});
+  },
+  text(x){ return x.r + (this.played(x) ? ` · ${x.w} won, ${x.l} lost${x.d ? ", " + x.d + " drawn" : ""}` : ""); },
+  async top(g){
+    const m = Cloud.m, col = m.collection(Cloud.db, "gameRatings");
+    const docs = (await m.getDocs(m.query(col, m.orderBy(g + ".r", "desc"), m.limit(10)))).docs;
+    return docs.map(d => Object.assign({uid:d.id, n:d.data().n}, this.of(d.data(), g)));
+  },
+  async standing(g){
+    const m = Cloud.m, col = m.collection(Cloud.db, "gameRatings"), total = (await m.getCountFromServer(m.query(col, m.orderBy(g + ".r")))).data().count;
+    const mine = Cloud.signedIn ? this.of(await this.get(Cloud.user.uid, true), g) : null;
+    if (!mine || !this.played(mine)) return {total, mine};
+    const above = (await m.getCountFromServer(m.query(col, m.where(g + ".r", ">", mine.r)))).data().count;
+    return {total, mine, rank:above + 1};
+  }
+};
+if (EMU) window.otcRating = Rating;
 const Match = {
   m:null, swap:false, next:null, msgT:0, roundT:0, awayT:0, painted:{},
   opts(){ const o = LS.get("otc-chal-opt", {}); return {fmt: FMTS[o.fmt] ? o.fmt : "race", lvl: ["any", "0", "1"].includes(o.lvl) ? o.lvl : o.up ? "1" : "0", vs: o.vs === "bot" ? "bot" : "player"}; },
   rec(g, k){ return LS.get("otc-" + (k || "chal") + "-" + g, {w:0, l:0, d:0}); },
   recText(g){
     const name = GAMES.find(x => x.id === g).name, line = (r, who) => r.w + r.l + r.d ? `against ${who}: ${r.w} won, ${r.l} lost${r.d ? ", " + r.d + " drawn" : ""}` : "";
-    const parts = [line(this.rec(g, "pvp"), "players"), line(this.rec(g), "bots")].filter(Boolean);
-    return parts.length ? `Your record in ${name} ` + parts.join("; ") + "." : "";
+    const parts = [line(this.rec(g, "pvp"), "players"), line(this.rec(g), "bots")].filter(Boolean), rt = Rating.mine(g);
+    return (parts.length ? `Your record in ${name} ` + parts.join("; ") + "." : "") + (rt && Rating.played(rt) ? ` Your rating: ${rt.r}.` : "");
   },
   // the setup dialog
   open(){
@@ -2738,6 +2817,7 @@ const Match = {
     $("#chVsRow").hidden = !Cloud.configured; $("#chOkRow").hidden = !Cloud.signedIn; $("#chOk").checked = Live.ok();
     this.searching(false); this.notes();
     $("#chRec").textContent = this.recText(current.id);
+    if (Cloud.signedIn){ const g = current.id; Rating.get(Cloud.user.uid).then(() => { if ($("#chal").open && current && current.id === g) $("#chRec").textContent = this.recText(g); }); }
     try { $("#chal").showModal(); } catch(e){ $("#chal").setAttribute("open", ""); }
     $("#chGo").focus();
     if (Cloud.configured) Live.poll().then(() => { if ($("#chal").open) this.notes(); });
@@ -2784,8 +2864,10 @@ const Match = {
     else if (View.cur !== "games") View.leave();
     const g = current, {l} = playerLevel(g.id), m = Cloud.m;
     this.m = {g, fmt:c.fmt, up:0, pl:l, bl:opp.lv || 1, name:opp.name || "Player", diff:c.d, round:1, wins:[0, 0], done:false, atk:0,
-      peer:{id, uid:opp.uid, live:{}, cache:{}, seen:0, last:Date.now() + 15000}};
+      peer:{id, uid:opp.uid, live:{}, cache:{}, seen:0, last:Date.now() + 15000, or:RATE0}};
     const p = this.m.peer, me = this.m;
+    Rating.get(opp.uid, true).then(d => { p.or = Rating.of(d, g.id).r; });
+    Rating.get(Cloud.user.uid);
     p.off = m.onSnapshot(Cloud.ref("gameChallenges", id, "live", opp.uid), snap => {
       if (this.m !== me) return;
       const d = snap.data(); if (!d) return;
@@ -2939,7 +3021,14 @@ const Match = {
   finish(r){
     const m = this.m; m.done = true;
     const k = m.peer ? "pvp" : "chal", rec = this.rec(m.g.id, k); rec[r > 0 ? "w" : r < 0 ? "l" : "d"]++; LS.set("otc-" + k + "-" + m.g.id, rec);
-    if (m.peer){ clearInterval(m.peer.iv); m.peer.off && m.peer.off(); this.push(true); Cloud.m.updateDoc(Cloud.ref("gameChallenges", m.peer.id), {st:"done"}).catch(() => {}); setTimeout(() => Live.beat(), 300); }
+    if (m.peer){
+      clearInterval(m.peer.iv); m.peer.off && m.peer.off(); this.push(true); setTimeout(() => Live.beat(), 300);
+      const id = m.peer.id; $("#coRate").textContent = "Updating your rating…"; $("#coRate").hidden = false;
+      Cloud.m.updateDoc(Cloud.ref("gameChallenges", id), {st:"done"}).catch(() => {}).then(() => Rating.add(id, m.g.id, r, m.peer.or)).then(() => {
+        const x = Rating.last; if (!$("#chalOver").open || this.m !== m) return;
+        $("#coRate").textContent = x && x.c === id ? `Your ${m.g.name} rating: ${x.to} (${x.to >= x.from ? "+" : "−"}${Math.abs(x.to - x.from)})` : "Your rating will update when you're back online.";
+      });
+    } else $("#coRate").hidden = true;
     Sound.setPace(1); Sound.play(r > 0 ? "best" : "over");
     this.msg("", 0);
     const bo3 = m.fmt === "bo3";
@@ -2966,7 +3055,7 @@ const Match = {
   // leave the match quietly: another game was picked, or the dialog closed. Against a player, that counts as leaving.
   abort(){
     const m = this.m;
-    if (m && m.peer){ if (!m.done){ m.left = true; m.out = true; m.fin = m.round; this.push(true); Cloud.m.updateDoc(Cloud.ref("gameChallenges", m.peer.id), {st:"done"}).catch(() => {}); const rec = this.rec(m.g.id, "pvp"); rec.l++; LS.set("otc-pvp-" + m.g.id, rec); } clearInterval(m.peer.iv); m.peer.off && m.peer.off(); }
+    if (m && m.peer){ if (!m.done){ m.left = true; m.out = true; m.fin = m.round; this.push(true); Cloud.m.updateDoc(Cloud.ref("gameChallenges", m.peer.id), {st:"done"}).catch(() => {}).then(() => Rating.add(m.peer.id, m.g.id, -1, m.peer.or)); const rec = this.rec(m.g.id, "pvp"); rec.l++; LS.set("otc-pvp-" + m.g.id, rec); } clearInterval(m.peer.iv); m.peer.off && m.peer.off(); }
     clearTimeout(this.roundT); clearTimeout(this.awayT); this.m = null; $("#vs").hidden = true; $("#pauseBtn").hidden = false; this.msg("", 0);
     if (m && m.peer) setTimeout(() => Live.beat(), 300);
   },
@@ -3105,6 +3194,11 @@ const Live = {
     this.inv = {id, c, left:ASK_SECS};
     $("#invTitle").textContent = `${c.fromN} challenges you`;
     $("#invText").textContent = `${g.name} · ${FMTS[c.fmt].name} · ${DIFF_NAME[c.d]}. ${c.fromN} is level ${c.lv} in ${g.name}; you're level ${playerLevel(c.g).l}.`;
+    Promise.all([Rating.get(c.from, true), Rating.get(Cloud.user.uid)]).then(([d]) => {
+      if (!this.inv || this.inv.id !== id) return;
+      const them = Rating.of(d, c.g), me = Rating.mine(c.g) || Rating.of(null, c.g);
+      if (Rating.played(them) || Rating.played(me)) $("#invText").textContent += ` Rated ${them.r}; you're ${me.r}.`;
+    });
     const tickT = () => { $("#invLeft").textContent = `Answer within ${this.inv.left}s`; };
     tickT(); this.inv.iv = setInterval(() => { if (!this.inv) return; this.inv.left--; tickT(); if (this.inv.left <= 0) this.answer(false); }, 1000);
     Sound.play("whoosh"); say(`${c.fromN} challenges you to ${g.name}`);
@@ -3869,6 +3963,9 @@ document.querySelectorAll("#tabs button").forEach(x => x.tabIndex = x.getAttribu
 let boardSeq = 0;
 async function refreshBoard(){
   if (!current) return;
+  const canRate = CHAL_GAMES.includes(current.id); $("#ratedTab").hidden = !canRate;
+  if (period === "rated" && !canRate){ period = "day"; document.querySelectorAll("#tabs button").forEach(x => { const on = x.dataset.p === "day"; x.setAttribute("aria-selected", on ? "true" : "false"); x.tabIndex = on ? 0 : -1; }); }
+  if (period === "rated") return ratedBoard();
   const g = current.id, p = period, n = ++boardSeq, when = p === "day" ? "today" : p === "week" ? "this week" : "yet";
   const list = $("#lb"), me = $("#lbme"), note = $("#lbnote");
   const empty = msg => `<li class="none"><p class="empty">${msg}</p></li>`;
@@ -3896,6 +3993,31 @@ async function refreshBoard(){
     if (n !== boardSeq) return;
     console.warn("Off the Clock: leaderboard", e.code || e.message);
     local(e.code === "failed-precondition" ? "The shared leaderboard is still being set up. Here are your best runs on this device." : "The shared leaderboard can't be reached right now, so these are your best runs on this device.");
+  }
+}
+
+// The rated board: challenge ratings for this game, from live matches between players
+async function ratedBoard(){
+  const g = current.id, n = ++boardSeq, list = $("#lb"), me = $("#lbme"), note = $("#lbnote");
+  const empty = msg => `<li class="none"><p class="empty">${msg}</p></li>`;
+  note.textContent = "Ratings move only in live matches between players. Everyone starts at 1000, and beating a higher-rated player moves you more. Each player's device reports its own results.";
+  if (!Cloud.configured){ list.innerHTML = empty("Ratings need a connection."); me.textContent = ""; return; }
+  if (!Cloud.ok){ list.innerHTML = empty("Loading the ratings…"); me.textContent = ""; }
+  const on = await Cloud.init();
+  if (n !== boardSeq) return;
+  if (!on){ list.innerHTML = empty("The ratings can't be reached right now."); me.textContent = ""; return; }
+  try {
+    const [rows, st] = await Promise.all([Rating.top(g), Rating.standing(g).catch(() => null)]);
+    if (n !== boardSeq) return;
+    const uid = Cloud.user ? Cloud.user.uid : "";
+    list.innerHTML = rows.length ? rows.map((r, i) => `<li class="${r.uid === uid ? "me" : ""}"><span class="r">${i+1}</span><span class="n"></span><span class="s"><span class="wl">${r.w}–${r.l}${r.d ? "–" + r.d : ""}</span>${r.r}</span></li>`).join("") : empty(`No rated matches in ${current.name} yet. Challenge a player to be the first.`);
+    [...list.querySelectorAll(".n")].forEach((el, i) => el.textContent = rows[i].n + (rows[i].uid === uid ? " (you)" : ""));
+    const players = x => fmt(x) + (x === 1 ? " rated player" : " rated players");
+    me.textContent = !Cloud.signedIn ? "Sign in and challenge a player to get a rating." : st && st.rank ? `You're #${st.rank} of ${players(st.total)}, rated ${Rating.text(st.mine)}.` : "You start at 1000. Win a live match against a player to climb.";
+  } catch(e){
+    if (n !== boardSeq) return;
+    console.warn("Off the Clock: ratings", e.code || e.message);
+    list.innerHTML = empty(e.code === "failed-precondition" ? "The ratings are still being set up." : "The ratings can't be reached right now."); me.textContent = "";
   }
 }
 
@@ -4061,6 +4183,7 @@ const HELP = [
   ["Getting started", "How do I play?", "Pick a game from the tiles at the top and press <b>Start</b>. <b>How to play</b>, beside the game, has the rules, and <b>Watch the tutorial</b> shows them step by step. The first time you play a game, the tutorial opens by itself.", "start play rules how tutorial learn"],
   ["Challenges", "How do bot challenges work?", "In Merge Jar, Strata, Stackwise and Bloom, press <b>Challenge a player or bot</b> on the start screen. Signed in, you can take on someone online: anyone, someone at your level, or one level up. They have 20 seconds to accept, and if nobody does you play a bot instead. Pick a <b>2-minute race</b> (higher score wins), <b>Last one standing</b> (first to top out loses) or <b>Best of 3</b> rounds, and a bot at your level or one level up. Bonus moves, like combos, perfect drops and line clears, fill your attack bar; when it's full you send the bot an obstacle. It sends some back. Challenge games aren't saved and don't go on the leaderboard.", "challenge bot versus vs opponent race attack obstacle best of 3 last one standing player online live"],
   ["Challenges", "Can I stop other players challenging me?", "Yes. Untick <b>Let other players challenge me</b> in the challenge box. You're also never sent a challenge while you're playing, and you can always say <b>Not now</b>.", "decline stop challenges busy online invite"],
+  ["Challenges", "How does the challenge rating work?", "Each game you can challenge in has its own rating. Everyone starts at 1000. Only live matches against other players count, not bots: a win moves you up and a loss moves you down, by up to 32 points, and more when the other player is rated higher than you. Leaving a match counts as a loss. See the top players on the leaderboard's <b>Rated</b> tab.", "rating elo rank rated board wins losses"],
   ["Challenges", "What is my level?", "Your level in each game, from 1 to 6, comes from your best score there. Beat a bot at your level and you're offered one level up.", "level bot rating skill"],
   ["Getting started", "What are live tips?", "Short hints that pop up while you play, the first few times something happens. Turn them on or off with <b>Live tips while you play</b> on a game's start screen.", "tips hints coach guide toggle off"],
   ["Scores", "Do my scores save?", "Yes. Every finished game is saved on this device straight away. Sign in and your scores also post to the leaderboard and follow you to every device.", "save scores history device"],
