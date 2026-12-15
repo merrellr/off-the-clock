@@ -206,6 +206,13 @@ canvas#cv{display:block;width:100%;height:auto;border-radius:12px;background:var
 .chalmsg[hidden]{display:none}
 .chalmsg b{display:block;font:400 26px var(--display)}
 .chalbtn{margin-top:-2px}
+.onlinenote{margin:-4px 0 0;font-size:12.5px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px}
+.onlinenote[hidden]{display:none}
+.onlinenote .dot{width:8px;height:8px;border-radius:50%;background:#2e9b5e;box-shadow:0 0 0 3px color-mix(in srgb,#2e9b5e 25%,transparent)}
+.chstatus{margin:0;padding:10px 12px;border-radius:10px;background:var(--sunk);font-size:14px;font-weight:600}
+.chstatus[hidden]{display:none}
+#chForm.busy .seg{opacity:.55}
+.seg button[hidden]{display:none}
 .chrow{display:flex;flex-direction:column;gap:6px}
 .chlbl{font-size:13px;font-weight:700}
 .chrow .hint{margin:0;font-size:12.5px;color:var(--muted)}
@@ -648,7 +655,8 @@ dialog#palette{margin:12vh auto auto;width:min(640px,calc(100vw - 24px));border-
           <p id="introText"></p>
           <div class="diffbox" id="diffBox"><div class="seg" id="diff" role="radiogroup" aria-label="Difficulty" aria-describedby="diffNote"><button type="button" role="radio" data-d="easy">Easy</button><button type="button" role="radio" data-d="normal">Normal</button><button type="button" role="radio" data-d="hard">Hard</button></div><p class="hint" id="diffNote"></p><div class="seg" id="mapSeg" role="radiogroup" aria-label="Map" aria-describedby="mapNote"><button type="button" role="radio" data-m="classic">Classic</button><button type="button" role="radio" data-m="donut">Donut</button></div><p class="hint" id="mapNote"></p></div>
           <div class="row"><button class="btn primary" id="startBtn" type="button">Start</button><button class="btn" id="newBtn" type="button" hidden>New game</button><button class="btn" id="introTut" type="button">How to play</button></div>
-          <button class="btn chalbtn" id="chalBtn" type="button" hidden><span aria-hidden="true">⚔</span> Challenge a bot</button>
+          <button class="btn chalbtn" id="chalBtn" type="button" hidden><span aria-hidden="true">⚔</span> Challenge a player or bot</button>
+          <p class="hint onlinenote" id="onlineNote" hidden></p>
           <label class="chk tipchk"><input type="checkbox" id="tipsOn"> Live tips while you play</label>
           <p class="hint" id="introHint"></p>
         </div>
@@ -807,11 +815,23 @@ dialog#palette{margin:12vh auto auto;width:min(640px,calc(100vw - 24px));border-
   <form class="dlg" method="dialog" id="chForm">
     <div class="eyebrow" id="chGame">Merge Jar</div>
     <h2 id="chTitle">Challenge a bot</h2>
-    <p class="note" style="margin:0">Fill your attack bar with bonus moves to send obstacles at the bot. It fires back. Challenge games don't go on the leaderboard.</p>
+    <p class="note" style="margin:0">Fill your attack bar with bonus moves to send obstacles at your opponent. They fire back. Challenge games don't go on the leaderboard.</p>
+    <div class="chrow" id="chVsRow"><span class="chlbl" id="chVsLbl">Play against</span><div class="seg" id="chVs" role="radiogroup" aria-labelledby="chVsLbl"><button type="button" role="radio" data-v="player">A player</button><button type="button" role="radio" data-v="bot">A bot</button></div><p class="hint" id="chVsNote"></p></div>
     <div class="chrow"><span class="chlbl" id="chFmtLbl">Format</span><div class="seg" id="chFmt" role="radiogroup" aria-labelledby="chFmtLbl"><button type="button" role="radio" data-v="race">2-minute race</button><button type="button" role="radio" data-v="last">Last one standing</button><button type="button" role="radio" data-v="bo3">Best of 3</button></div><p class="hint" id="chFmtNote"></p></div>
-    <div class="chrow"><span class="chlbl" id="chLvlLbl">Opponent</span><div class="seg" id="chLvl" role="radiogroup" aria-labelledby="chLvlLbl"><button type="button" role="radio" data-v="0">Your level</button><button type="button" role="radio" data-v="1">One level up</button></div><p class="hint" id="chLvlNote"></p></div>
+    <div class="chrow"><span class="chlbl" id="chLvlLbl">Opponent</span><div class="seg" id="chLvl" role="radiogroup" aria-labelledby="chLvlLbl"><button type="button" role="radio" data-v="any">Anyone</button><button type="button" role="radio" data-v="0">Your level</button><button type="button" role="radio" data-v="1">One level up</button></div><p class="hint" id="chLvlNote"></p></div>
+    <label class="chk small" id="chOkRow"><input type="checkbox" id="chOk"> Let other players challenge me</label>
+    <p class="chstatus" id="chStatus" role="status" hidden></p>
     <p class="note" id="chRec" style="margin:0"></p>
     <div class="row"><button type="button" class="btn primary" id="chGo">Start the challenge</button><button type="button" class="btn" id="chCancel">Cancel</button></div>
+  </form>
+</dialog>
+<dialog id="invite" aria-labelledby="invTitle">
+  <form class="dlg" method="dialog">
+    <div class="eyebrow">Live challenge</div>
+    <h2 id="invTitle">You're challenged</h2>
+    <p class="note" id="invText" style="margin:0"></p>
+    <p class="meta" id="invLeft" role="timer"></p>
+    <div class="row"><button type="button" class="btn primary" id="invYes">Accept</button><button type="button" class="btn" id="invNo">Not now</button></div>
   </form>
 </dialog>
 <dialog id="chalOver" aria-labelledby="coTitle">
@@ -1239,9 +1259,9 @@ const Cloud = {
       if (EMU){ m.connectAuthEmulator(this.auth, "http://127.0.0.1:9099", {disableWarnings:true}); m.connectFirestoreEmulator(this.db, "127.0.0.1", 8080); }
       this.user = await new Promise(res => { const off = m.onAuthStateChanged(this.auth, u => { off(); res(u); }); });
       this.ok = true;
-      m.onAuthStateChanged(this.auth, u => { const was = this.user && this.user.uid; this.user = u; Account.render(); if (u && u.uid !== was) this.syncing = this.joined(); });
+      m.onAuthStateChanged(this.auth, u => { const was = this.user && this.user.uid; this.user = u; Account.render(); Live.auth(); if (u && u.uid !== was) this.syncing = this.joined(); });
       if (EMU) window.otcCloud = this;   // lets the emulator tests sign in without a pop-up
-      Account.render();
+      Account.render(); Live.auth(); Live.poll();
       if (this.user) this.syncing = this.joined();
       return true;
     })().catch(e => { console.warn("Off the Clock: online scores are off.", e && (e.code || e.message)); this.ok = false; Account.render(); return false; });
@@ -1468,7 +1488,7 @@ function local(e){
   return {x:(e.clientX - r.left) * VW / r.width, y:(e.clientY - r.top) * VH / r.height};
 }
 function rr(x, y, w, h, r){ ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
-const modal = () => $("#over").open || $("#learn").open || $("#sound").open || $("#restartAsk").open || $("#prefs").open || $("#help").open || $("#palette").open || $("#chal").open || $("#chalOver").open || View.cur !== "games" || Tour.on;
+const modal = () => $("#over").open || $("#learn").open || $("#sound").open || $("#restartAsk").open || $("#prefs").open || $("#help").open || $("#palette").open || $("#chal").open || $("#chalOver").open || $("#invite").open || View.cur !== "games" || Tour.on;
 const typing = e => { const t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable); };
 const say = t => { $("#live").textContent = ""; setTimeout(() => $("#live").textContent = t, 30); };
 
@@ -1491,7 +1511,7 @@ function makeSession(){
       const tick = now => { if (!alive) return; const dt = Math.min(0.05, (now - last)/1000); last = now; step(s.paused ? 0 : dt); if (s.tick && alive) s.tick(s.paused ? 0 : dt); raf = requestAnimationFrame(tick); };
       raf = requestAnimationFrame(tick);
     },
-    pause(v){ if (s.over) return; if (s.paused !== v) Sound.play(v ? "pause" : "resume"); s.paused = v; if (v) $("#coach").classList.remove("on"); Sound.duck(v); if (v) saveNow(true); $("#pauseBtn").textContent = v ? "Resume" : "Pause"; $("#pauseBtn").classList.toggle("primary", v); $("#pauseBtn").setAttribute("aria-pressed", v ? "true" : "false"); if (v) say("Paused"); logShow(); },
+    pause(v){ if (s.over || (v && s.noPause)) return; if (s.paused !== v) Sound.play(v ? "pause" : "resume"); s.paused = v; if (v) $("#coach").classList.remove("on"); Sound.duck(v); if (v) saveNow(true); $("#pauseBtn").textContent = v ? "Resume" : "Pause"; $("#pauseBtn").classList.toggle("primary", v); $("#pauseBtn").setAttribute("aria-pressed", v ? "true" : "false"); if (v) say("Paused"); logShow(); if (typeof Live !== "undefined") Live.nudge(); },
     end(){ alive = false; cancelAnimationFrame(raf); offs.forEach(f => f()); Sound.setPace(1); Sound.duck(false); }
   };
   return s;
@@ -1550,6 +1570,7 @@ const MergeJar = {
       balls.push({x:clamp(px, L+r, RW-r), y:DROPY, vx:(Math.random()-.5)*4, vy:0, t:cur, age:0});
       cur = next; next = rnd(); cool = COOL; nextEl(); Sound.play("drop");
     };
+    S.danger = () => Math.max(fill, warn/2);
     // a challenge obstacle: two junk orbs fall into the jar
     S.hit = () => { for (let i = 0; i < 2; i++){ const t = 2 + Math.floor(Math.random()*3), r = R[t]; balls.push({x:L + r + Math.random()*(RW - L - 2*r), y:DROPY - i*30, vx:(Math.random()-.5)*60, vy:0, t, age:0}); } Sound.play("drop"); return "junk orbs"; };
     let downAt = null;
@@ -1689,6 +1710,7 @@ const Strata = {
     // a layer is worth 10 points at the normal starting speed, more as the slab speeds up; a perfect drop doubles it
     let rush = 0;   // a challenge obstacle: the slab speeds up for a few seconds
     const speed = () => Math.min(SP[2], SP[0] + stack.length*SP[1]) * (rush > 0 ? 1.45 : 1);
+    S.danger = () => clamp(1 - stack[stack.length-1].w/190, 0, 1);
     S.hit = () => { rush = 6; const t = stack[stack.length-1]; if (t.w > 40){ const cut = Math.min(18, t.w - 40); t.x += cut/2; t.w -= cut; if (cur && cur.w > t.w) cur.w = t.w; } flash = 0.8; msg = "Speed burst"; Sound.play("warn"); return "a speed burst"; };
     setMult(speed()/130);
     const place = () => {
@@ -1804,6 +1826,7 @@ const Stackwise = {
       } else spawn();
       setScore(score);
     }
+    S.danger = () => { let r = 0; while (r < ROWS && board[r].every(v => v < 0)) r++; return 1 - r/ROWS; };
     // a challenge obstacle: a gray row with one gap pushes up from the bottom
     S.hit = () => {
       if (done) return "";
@@ -2040,6 +2063,7 @@ const Bloom = {
     else setup();
     S.snap = () => done || (level === 1 && !tapped && !score) ? null : {score, state:{level, lives, score, dots, blooms, beams, caught, need, total, tapped, phase, timer, msg, sub}};
     const bloomAt = (x, y) => { if (phase !== "play" || tapped || done || S.paused) return; if (!outside(x, y, 0)){ say("That's the hole. Tap the ring around it."); floats.push({x, y, t:0.9, s:"Tap the ring", big:1}); Sound.play("warn"); return; } tapped = true; blooms.push({x, y, age:0, d:0, c:-1}); Sound.play("drop"); };
+    S.danger = () => clamp((LIVES - lives)/LIVES, 0, 1);
     S.hit = () => { shrink = 0.8; for (const d of dots){ d.vx *= 1.3; d.vy *= 1.3; } floats.push({x:W/2, y:TOP + 40, t:1.4, s:"Shrink!", big:1}); Sound.play("warn"); return "a shrink"; };
     S.on(cv, "pointermove", e => { const p = local(e); aim.x = p.x; aim.y = Math.max(TOP, p.y); showAim = e.pointerType === "mouse"; });
     S.on(cv, "pointerdown", e => { e.preventDefault(); const p = local(e); if (p.y < TOP) return; aim.x = p.x; aim.y = p.y; bloomAt(p.x, p.y); });
@@ -2357,7 +2381,7 @@ function select(id, user){
   $("#introText").textContent = sv ? `You have a game in progress: ${fmt(sv.score)} points${sv.state && sv.state.diff ? " on " + DIFF_NAME[sv.state.diff] : ""}${sv.state && sv.state.map === "donut" ? ", Donut map" : ""}, saved ${ago(sv.t)}.` : current.intro + (best ? " Your best: " + fmt(best) + "." : "");
   $("#introHint").textContent = current.id === "stack" ? "Tip: a keyboard is easiest, but the buttons work well on a phone." : "";
   $("#startBtn").textContent = sv ? "Resume" : "Start";
-  $("#newBtn").hidden = !sv; $("#introTut").hidden = !!sv; $("#chalBtn").hidden = !CHAL_GAMES.includes(current.id);
+  $("#newBtn").hidden = !sv; $("#introTut").hidden = !!sv; $("#chalBtn").hidden = !CHAL_GAMES.includes(current.id); Live.show(); Live.nudge();
   renderDiff();
   Mine.render();
   if (current.dom){ $("#intro").hidden = true; idleDraw = null; play(sv); if (!LS.get("otc-learned-" + current.id, 0)) Learn.open(current); }
@@ -2371,14 +2395,14 @@ function select(id, user){
   Full.fit();
 }
 
-function play(saved){
+function play(saved, opt){
   teardown();
   $("#intro").hidden = true;
   idleDraw = null;
   if (current.canvas) sizeCanvas(...current.canvas);
   session = makeSession();
   const g = current; session.g = g;
-  if (!DAILY(g.id)) session.diff = saved && saved.state && DIFFS.includes(saved.state.diff) ? saved.state.diff : diffOf(g.id);
+  if (!DAILY(g.id)) session.diff = opt && opt.diff ? opt.diff : saved && saved.state && DIFFS.includes(saved.state.diff) ? saved.state.diff : diffOf(g.id);
   if (MAPS[g.id]) session.map = saved && saved.state && MAPS[g.id].includes(saved.state.map) ? saved.state.map : saved ? "classic" : mapOf(g.id);
   if (!g.dom){ $("#ctl").hidden = false; $("#logBtn").hidden = true; $("#pauseBtn").textContent = "Pause"; $("#pauseBtn").classList.remove("primary"); $("#pauseBtn").setAttribute("aria-pressed", "false"); }
   const s0 = session, done = (score, meta) => s0.match ? Match.playerOut(s0, score) : finish(g, score, meta);
@@ -2389,6 +2413,7 @@ function play(saved){
   if (saved){ if (!g.dom) session.pause(true); toast(g.dom ? "Picked up where you left off" : "Picked up where you left off. Press Resume when you're ready."); }
   session.autosave = setInterval(() => saveNow(false), 4000);
   Guide.reset(); setTimeout(() => { if (session && session.g === g && !session.paused) Guide.tip("start"); }, saved ? 400 : 700);
+  Live.nudge();
   // bring the playfield into view on small screens, and keep keys from scrolling the page
   Full.fit();
   if (!g.dom && !Full.on){ const r = $("#screen").getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) $("#screen").scrollIntoView({block:"center", behavior: reduceMotion ? "auto" : "smooth"}); }
@@ -2536,59 +2561,127 @@ function playerLevel(g){
 }
 const mmss = t => { t = Math.max(0, Math.ceil(t)); return Math.floor(t/60) + ":" + String(t % 60).padStart(2, "0"); };
 const OUT = m => m.g.id === "bloom" ? "ran out of lives" : "topped out";
+const cmp = (a, c) => a > c ? 1 : a < c ? -1 : 0;
 const Match = {
-  m:null, swap:false, next:null, msgT:0, roundT:0, painted:{},
-  opts(){ const o = LS.get("otc-chal-opt", {}); return {fmt: FMTS[o.fmt] ? o.fmt : "race", up: o.up ? 1 : 0}; },
-  rec(g){ return LS.get("otc-chal-" + g, {w:0, l:0, d:0}); },
-  recText(g){ const r = this.rec(g); return r.w + r.l + r.d ? `Your record against bots in ${GAMES.find(x => x.id === g).name}: ${r.w} won, ${r.l} lost${r.d ? ", " + r.d + " drawn" : ""}.` : ""; },
+  m:null, swap:false, next:null, msgT:0, roundT:0, awayT:0, painted:{},
+  opts(){ const o = LS.get("otc-chal-opt", {}); return {fmt: FMTS[o.fmt] ? o.fmt : "race", lvl: ["any", "0", "1"].includes(o.lvl) ? o.lvl : o.up ? "1" : "0", vs: o.vs === "bot" ? "bot" : "player"}; },
+  rec(g, k){ return LS.get("otc-" + (k || "chal") + "-" + g, {w:0, l:0, d:0}); },
+  recText(g){
+    const name = GAMES.find(x => x.id === g).name, line = (r, who) => r.w + r.l + r.d ? `against ${who}: ${r.w} won, ${r.l} lost${r.d ? ", " + r.d + " drawn" : ""}` : "";
+    const parts = [line(this.rec(g, "pvp"), "players"), line(this.rec(g), "bots")].filter(Boolean);
+    return parts.length ? `Your record in ${name} ` + parts.join("; ") + "." : "";
+  },
   // the setup dialog
   open(){
     if (!current || !CHAL_GAMES.includes(current.id)) return;
     const o = this.opts();
     $("#chGame").textContent = current.name + " · " + DIFF_NAME[diffOf(current.id)];
-    this.setSeg("#chFmt", o.fmt); this.setSeg("#chLvl", String(o.up)); this.notes();
+    this.setSeg("#chVs", Cloud.configured ? o.vs : "bot"); this.setSeg("#chFmt", o.fmt); this.setSeg("#chLvl", o.lvl);
+    $("#chVsRow").hidden = !Cloud.configured; $("#chOkRow").hidden = !Cloud.signedIn; $("#chOk").checked = Live.ok();
+    this.searching(false); this.notes();
     $("#chRec").textContent = this.recText(current.id);
     try { $("#chal").showModal(); } catch(e){ $("#chal").setAttribute("open", ""); }
     $("#chGo").focus();
+    if (Cloud.configured) Live.poll().then(() => { if ($("#chal").open) this.notes(); });
   },
   setSeg(sel, v){ $(sel).querySelectorAll("button").forEach(b => { const on = b.dataset.v === v; b.setAttribute("aria-checked", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; }); },
   segVal(sel){ const b = $(sel).querySelector('[aria-checked="true"]'); return b ? b.dataset.v : null; },
   notes(){
-    const f = this.segVal("#chFmt") || "race", up = +(this.segVal("#chLvl") || 0), {l, best} = playerLevel(current.id), bl = Math.min(7, l + up);
+    const vs = this.segVal("#chVs") || "bot", f = this.segVal("#chFmt") || "race", {l, best} = playerLevel(current.id);
+    const any = $("#chLvl").querySelector('[data-v="any"]'); any.hidden = vs !== "player";
+    if (vs !== "player" && this.segVal("#chLvl") === "any") this.setSeg("#chLvl", "0");
+    const lv = this.segVal("#chLvl") || "0", up = lv === "1" ? 1 : 0, bl = Math.min(7, l + up);
     $("#chFmtNote").textContent = FMTS[f].note;
     $("#chLvl").querySelector('[data-v="0"]').textContent = "Your level (" + l + ")";
     $("#chLvl").querySelector('[data-v="1"]').textContent = "One level up (" + Math.min(7, l + 1) + ")";
-    $("#chLvlNote").textContent = (best ? `Your level here is ${l}, from your best score of ${fmt(best)}.` : "Your level here is 1. Finish a game to set your level.") + ` ${BOT_NAMES[bl - 1]} plays at level ${bl}.`;
+    const mine = best ? `Your level here is ${l}, from your best score of ${fmt(best)}.` : "Your level here is 1. Finish a game to set your level.";
+    if (vs === "player"){
+      const free = Live.free(current.id, lv).length, on = Live.list.length;
+      $("#chVsNote").textContent = !Cloud.signedIn ? "Sign in to challenge other players. " + (on ? `${on} online now.` : "") : `${on} player${on === 1 ? "" : "s"} online, ${free} free for this match. If nobody accepts, you'll play a bot instead.`;
+      $("#chLvlNote").textContent = mine + (lv === "any" ? " Anyone online can take you on." : "");
+      $("#chGo").textContent = Cloud.signedIn ? "Find a player" : "Sign in";
+    } else {
+      $("#chVsNote").textContent = "A bot is always ready.";
+      $("#chLvlNote").textContent = mine + ` ${BOT_NAMES[bl - 1]} plays at level ${bl}.`;
+      $("#chGo").textContent = "Start the challenge";
+    }
+  },
+  // while looking for a player, the choices are locked and the status shows who is being asked
+  searching(on, text){
+    $("#chForm").classList.toggle("busy", !!on);
+    ["#chVs", "#chFmt", "#chLvl"].forEach(s => $(s).querySelectorAll("button").forEach(b => { b.disabled = !!on; }));
+    $("#chGo").hidden = !!on; $("#chCancel").textContent = on ? "Stop looking" : "Cancel";
+    $("#chStatus").textContent = text || ""; $("#chStatus").hidden = !text;
   },
   start(fmtId, up){
     const g = current; if (!g || !CHAL_GAMES.includes(g.id)) return;
-    LS.set("otc-chal-opt", {fmt:fmtId, up});
     const {l} = playerLevel(g.id), bl = Math.min(7, l + up);
     this.m = {g, fmt:fmtId, up, pl:l, bl, name:BOT_NAMES[bl - 1], diff:diffOf(g.id), round:1, wins:[0, 0], done:false};
     autoFull(); this.round();
   },
-  // a fresh game and a fresh bot: the match, or one round of best of 3
+  // a match against another player: c is the challenge, opp the other player
+  startPeer(id, c, opp){
+    if (this.m) this.abort();
+    if (!current || current.id !== c.g){ if (View.cur !== "games") View.leave(); select(c.g); }
+    else if (View.cur !== "games") View.leave();
+    const g = current, {l} = playerLevel(g.id), m = Cloud.m;
+    this.m = {g, fmt:c.fmt, up:0, pl:l, bl:opp.lv || 1, name:opp.name || "Player", diff:c.d, round:1, wins:[0, 0], done:false, atk:0,
+      peer:{id, uid:opp.uid, live:{}, cache:{}, seen:0, last:Date.now() + 15000}};
+    const p = this.m.peer, me = this.m;
+    p.off = m.onSnapshot(Cloud.ref("gameChallenges", id, "live", opp.uid), snap => {
+      if (this.m !== me) return;
+      const d = snap.data(); if (!d) return;
+      p.live = d; p.last = Date.now(); if (d.r === me.round) p.cache = d;
+      this.peerCheck();
+    }, e => console.warn("Off the Clock: live", e.code || e.message));
+    p.iv = setInterval(() => { if (this.m !== me) return; this.push(); this.peerCheck(); if (!me.over && Date.now() - p.last > 15000) this.oppLeft(); }, 1000);
+    Live.beat(); autoFull(); this.round();
+  },
+  // a fresh game and a fresh opponent: the match, or one round of best of 3
   round(){
     const m = this.m, B = BOT[m.g.id], k = DIFF_PTS[m.diff] || 1;
-    Object.assign(m, {t:0, me:0, charge:0, out:false, over:false});
-    m.bot = {s:0, h:0.1, alive:true, slow:0, n:0.5, pps:B.pps[m.bl - 1]*k, life:B.life[m.bl - 1], next:this.every()*(0.6 + Math.random()*0.5)};
-    this.swap = true; try { play(); } finally { this.swap = false; }
-    const s = session; if (!s) return;
-    s.match = m; s.discard = true;
-    // points feed the attack bar a little; bonus moves feed it a lot
-    const unit = B.pps[m.pl - 1]*k*28;
-    s.onScore = v => { if (v > m.me && !m.over) m.charge += (v - m.me)/unit; m.me = Math.max(m.me, v); };
-    s.onBonus = n => { if (!m.over) m.charge += n; };
-    s.tick = dt => this.tick(dt);
-    $("#vs").hidden = false; this.painted = {}; this.paint(); Full.fit();
-    this.msg(m.fmt === "bo3" ? `<b>Round ${m.round}</b>${m.wins[0]}–${m.wins[1]} · first to two` : `<b>${m.name}, level ${m.bl}</b>${FMTS[m.fmt].name}`, 1.8);
+    Object.assign(m, {t:0, me:0, charge:0, out:false, ot:0, fin:0, over:false, sd:10, pushed:0});
+    m.bot = {s:0, h:m.peer ? 0 : 0.1, alive:true, slow:0, n:0.5, pps:B.pps[Math.min(7, m.bl) - 1]*k, life:B.life[Math.min(7, m.bl) - 1], next:this.every()*(0.6 + Math.random()*0.5)};
+    if (m.peer){ m.peer.seen = Math.max(m.peer.seen, m.peer.live.atk || 0); m.peer.cache = {}; }
+    const go = () => {
+      if (this.m !== m) return;
+      this.swap = true; try { play(undefined, {diff:m.diff}); } finally { this.swap = false; }
+      const s = session; if (!s) return;
+      s.match = m; s.discard = true; s.noPause = !!m.peer;
+      $("#pauseBtn").hidden = !!m.peer;
+      // points feed the attack bar a little; bonus moves feed it a lot
+      const unit = B.pps[m.pl - 1]*k*28;
+      s.onScore = v => { if (v > m.me && !m.over) m.charge += (v - m.me)/unit; m.me = Math.max(m.me, v); };
+      s.onBonus = n => { if (!m.over) m.charge += n; };
+      s.tick = dt => this.tick(dt);
+      this.painted = {}; this.paint(); Full.fit();
+      this.msg(m.fmt === "bo3" ? `<b>Round ${m.round}</b>${m.wins[0]}–${m.wins[1]} · first to two` : `<b>${m.name}, level ${m.bl}</b>${FMTS[m.fmt].name}`, 1.8);
+      if (m.peer) this.push(true);
+    };
+    $("#vs").hidden = false; this.painted = {}; this.paint();
     say(`Challenge: ${FMTS[m.fmt].name} against ${m.name}, level ${m.bl}.` + (m.fmt === "bo3" ? " Round " + m.round + "." : ""));
+    if (!m.peer) return go();
+    // a short count-in, so both players start together
+    this.swap = true; try { teardown(); } finally { this.swap = false; }
+    $("#intro").hidden = true; if (idleDraw) idleDraw();
+    let n = 3; const step = () => { if (this.m !== m) return; if (n === 0) return go(); this.msg(`<b>${n}</b>${m.fmt === "bo3" ? "Round " + m.round + " against " : "Get ready to play "}${m.name}`, 1.2); Sound.play("tick"); n--; this.roundT = setTimeout(step, 1000); };
+    step();
   },
-  every(){ return BOT_EVERY[this.m.bl - 1]; },
+  every(){ return BOT_EVERY[Math.min(7, this.m.bl) - 1]; },
   tick(dt){
     const m = this.m; if (!m || m.over || !dt || !session || session.match !== m) return;
     m.t += dt;
-    const b = m.bot, sudden = m.fmt === "last" && m.t > SUDDEN ? 1 + (m.t - SUDDEN)/30 : 1;
+    const b = m.bot;
+    if (m.peer){
+      const o = m.peer.live, cur = o.r === m.round;
+      b.s = cur ? o.s : 0; b.h = cur ? o.h : 0; b.alive = !(cur && o.out);
+      if ((o.atk || 0) > m.peer.seen){ const n = o.atk - m.peer.seen; m.peer.seen = o.atk; for (let i = 0; i < Math.min(n, 3); i++) this.hitMe(); }
+      // last one standing: after two minutes, obstacles fall on both sides every ten seconds
+      if (m.fmt === "last" && m.t > SUDDEN && !m.out){ m.sd -= dt; if (m.sd <= 0){ m.sd = 10; const what = session.hit ? session.hit() : ""; if (what) this.msg(`<b>Sudden death</b>Here comes ${what}`, 1.4); } }
+      if (m.charge >= 1 && !m.out && !session.over){ m.charge -= 1; m.atk++; Sound.play("zap"); this.msg(`<b>Attack!</b>You sent ${m.name} ${SENT[m.g.id]}`, 1.3); say("You sent " + SENT[m.g.id]); this.push(true); }
+      this.peerCheck(); this.paint(); return;
+    }
+    const sudden = m.fmt === "last" && m.t > SUDDEN ? 1 + (m.t - SUDDEN)/30 : 1;
     if (b.alive){
       b.n = clamp(b.n + (Math.random() - 0.5)*dt*1.5, 0, 1);
       b.s += b.pps*(0.6 + 0.8*b.n)*(b.slow > 0 ? 0.45 : 1)*dt;
@@ -2601,7 +2694,7 @@ const Match = {
     this.check(); this.paint();
   },
   hitMe(){
-    const m = this.m, what = session && session.hit && !session.over ? session.hit() : "";
+    const m = this.m, what = session && session.hit && !session.over && session.match === m ? session.hit() : "";
     if (!what) return;
     this.msg(`<b>Incoming</b>${m.name} sent ${what}`, 1.5); say(m.name + " sent " + what);
   },
@@ -2614,11 +2707,13 @@ const Match = {
   // your game ended: you topped out (or ran out of lives)
   playerOut(s, score){
     const m = this.m; if (!m || s !== session || s.match !== m || m.over) return;
-    m.me = Math.max(m.me, score); m.out = true; this.check(); this.paint();
+    m.me = Math.max(m.me, score); m.out = true; m.ot = m.t;
+    if (m.peer) return this.peerCheck(true);
+    this.check(); this.paint();
   },
   check(){
     const m = this.m; if (!m || m.over) return;
-    const b = m.bot, cmp = (a, c) => a > c ? 1 : a < c ? -1 : 0;
+    const b = m.bot;
     if (m.fmt === "race"){
       if (!b.alive && !m.out && m.me > b.s) return this.roundEnd(1, `${m.name} ${OUT(m)}, and you're ahead.`);
       if (m.out){
@@ -2635,13 +2730,48 @@ const Match = {
     if (m.out && !b.alive) return this.roundEnd(cmp(m.me, b.s), `You both ${OUT(m)}, so it went to points.`);
     if (m.fmt === "bo3" && m.t >= ROUND){ const r = cmp(m.me, b.s); return this.roundEnd(r, "You both lasted the round, so it went to points."); }
   },
-  stopGame(){ const s = session; if (s && s.match === this.m){ s.over = true; clearInterval(s.autosave); s.end(); } $("#ctl").hidden = true; Guide.hide(); },
+  // your live state, for the other player: about once a second, and at once for an attack or the end of a round
+  push(now){
+    const m = this.m; if (!m || !m.peer || !Cloud.signedIn) return;
+    const t = Date.now(); if (!now && t - m.pushed < 950) return; m.pushed = t;
+    let h = 0; try { h = session && session.match === m && session.danger ? clamp(+session.danger() || 0, 0, 1) : 0; } catch(e){}
+    const d = {s:Math.max(0, Math.round(m.me)), h:Math.round(h*100)/100, out:!!m.out, ot:Math.round(m.ot*10)/10, atk:m.atk, r:Math.min(5, m.round), fin:Math.min(5, m.fin), left:!!m.left, t:Cloud.m.serverTimestamp()};
+    return Cloud.m.setDoc(Cloud.ref("gameChallenges", m.peer.id, "live", Cloud.user.uid), d).catch(e => console.warn("Off the Clock: live push", e.code || e.message));
+  },
+  // against a player: end your side of the round when it's over for you, then settle it once both sides are in
+  peerCheck(force){
+    const m = this.m; if (!m || !m.peer || m.over) return;
+    const o = m.peer.live, cur = o.r === m.round || o.fin >= m.round, oc = o.r === m.round ? o : m.peer.cache, oFin = o.fin >= m.round;
+    if (o.left) return this.oppLeft();
+    if (!m.fin){
+      let end = m.out;
+      if (m.fmt === "race") end = end || m.t >= RACE || (oFin && oc.out && m.me > (oc.s || 0));
+      else end = end || (cur && !!oc.out) || (m.fmt === "bo3" && m.t >= ROUND);
+      if (!end) return;
+      m.fin = m.round; this.stopGame(); this.push(true); this.paint(true);
+      if (!oFin) this.msg(`<b>Waiting for ${m.name}</b>${m.fmt === "race" && !oc.out ? "They're still playing." : "Settling the round…"}`, 120);
+    } else if (force) this.push(true);
+    if (!oFin) return;
+    const op = {s:oc.s || 0, out:!!oc.out, ot:oc.ot || 0}, me = {s:Math.round(m.me), out:m.out, ot:m.ot};
+    let r, why;
+    if (m.fmt === "race"){ r = cmp(me.s, op.s); why = r > 0 ? "You finished ahead." : r < 0 ? `${m.name} finished ahead.` : "All square on points."; }
+    else if (me.out && !op.out){ r = -1; why = `You ${OUT(m)} first.`; }
+    else if (!me.out && op.out){ r = 1; why = `${m.name} ${OUT(m)} first.`; }
+    else if (me.out && op.out){ r = cmp(me.ot, op.ot) || cmp(me.s, op.s); why = `You both ${OUT(m)}; ${r > 0 ? "you" : r < 0 ? m.name : "nobody"} lasted longer.`; }
+    else { r = cmp(me.s, op.s); why = "You both lasted the round, so it went to points."; }
+    m.bot.s = op.s; this.roundEnd(r, why);
+  },
+  oppLeft(){
+    const m = this.m; if (!m || m.done) return;
+    m.over = true; m.why = `${m.name} left the match.`; this.stopGame(); this.finish(1);
+  },
+  stopGame(){ const s = session; if (s && s.match === this.m){ s.over = true; clearInterval(s.autosave); s.end(); } $("#ctl").hidden = true; $("#pauseBtn").hidden = false; Guide.hide(); },
   roundEnd(r, why){
     const m = this.m; m.over = true; m.why = why; this.stopGame(); this.paint(true);
     if (m.fmt !== "bo3") return this.finish(r);
     if (r > 0) m.wins[0]++; else if (r < 0) m.wins[1]++;
     m.last = r;
-    if (m.wins[0] === 2 || m.wins[1] === 2) return this.finish(m.wins[0] > m.wins[1] ? 1 : -1);
+    if (m.wins[0] === 2 || m.wins[1] === 2 || m.round >= 5) return this.finish(cmp(m.wins[0], m.wins[1]));
     Sound.play(r > 0 ? "clear" : r < 0 ? "miss" : "tock");
     this.msg(`<b>${r > 0 ? "Round to you" : r < 0 ? "Round to " + m.name : "Drawn round"}</b>${why} ${m.wins[0]}–${m.wins[1]}`, 2.6);
     say((r > 0 ? "You take round " : r < 0 ? m.name + " takes round " : "Round drawn, round ") + m.round + ". " + m.wins[0] + " to " + m.wins[1] + ".");
@@ -2650,27 +2780,38 @@ const Match = {
   },
   finish(r){
     const m = this.m; m.done = true;
-    const rec = this.rec(m.g.id); rec[r > 0 ? "w" : r < 0 ? "l" : "d"]++; LS.set("otc-chal-" + m.g.id, rec);
+    const k = m.peer ? "pvp" : "chal", rec = this.rec(m.g.id, k); rec[r > 0 ? "w" : r < 0 ? "l" : "d"]++; LS.set("otc-" + k + "-" + m.g.id, rec);
+    if (m.peer){ clearInterval(m.peer.iv); m.peer.off && m.peer.off(); this.push(true); Cloud.m.updateDoc(Cloud.ref("gameChallenges", m.peer.id), {st:"done"}).catch(() => {}); setTimeout(() => Live.beat(), 300); }
     Sound.setPace(1); Sound.play(r > 0 ? "best" : "over");
     this.msg("", 0);
     const bo3 = m.fmt === "bo3";
-    $("#coGame").textContent = m.g.name + " · " + FMTS[m.fmt].name;
+    $("#coGame").textContent = m.g.name + " · " + FMTS[m.fmt].name + (m.peer ? " · live" : "");
     $("#coTitle").textContent = r > 0 ? "You win" : r < 0 ? m.name + " wins" : "It's a draw"; $("#coTitle").classList.toggle("win", r > 0);
     $("#coMe").textContent = bo3 ? m.wins[0] : fmt(Math.round(m.me));
     $("#coBot").textContent = bo3 ? m.wins[1] : fmt(Math.round(m.bot.s));
     $("#coBotName").textContent = m.name + " · level " + m.bl;
-    $("#coText").textContent = (bo3 ? (r > 0 ? `You took ${m.wins[0]} rounds to ${m.wins[1]}. ` : `${m.name} took ${m.wins[1]} rounds to ${m.wins[0]}. `) + "Last round: " + m.why : m.why) + (r > 0 && !m.up && m.bl < 7 ? " Ready for one level up?" : "");
+    m.offerUp = !m.peer && r > 0 && !m.up && m.bl < 7;
+    $("#coText").textContent = (bo3 && m.wins[0] + m.wins[1] ? (r > 0 ? `You took ${m.wins[0]} rounds to ${m.wins[1]}. ` : r < 0 ? `${m.name} took ${m.wins[1]} rounds to ${m.wins[0]}. ` : "") + "Last round: " + m.why : m.why) + (m.offerUp ? " Ready for one level up?" : "");
     $("#coRec").textContent = this.recText(m.g.id);
-    m.offerUp = r > 0 && !m.up && m.bl < 7;
     $("#coAgain").textContent = m.offerUp ? "Try one level up" : "Rematch";
     this.next = null;
     try { $("#chalOver").showModal(); } catch(e){ $("#chalOver").setAttribute("open", ""); }
     $("#coAgain").focus();
     if (r > 0) setTimeout(() => fireworks(0.8), 200);
   },
-  forfeit(){ const m = this.m; if (!m || m.over) return; m.over = true; m.why = "You left the match."; this.stopGame(); this.finish(-1); },
-  // leave the match quietly: another game was picked, or the dialog closed
-  abort(){ clearTimeout(this.roundT); this.m = null; $("#vs").hidden = true; this.msg("", 0); },
+  forfeit(){
+    const m = this.m; if (!m || m.done) return;
+    m.over = true; m.why = "You left the match.";
+    if (m.peer){ m.left = true; m.out = true; m.ot = m.t; m.fin = m.round; }
+    this.stopGame(); this.finish(-1);
+  },
+  // leave the match quietly: another game was picked, or the dialog closed. Against a player, that counts as leaving.
+  abort(){
+    const m = this.m;
+    if (m && m.peer){ if (!m.done){ m.left = true; m.out = true; m.fin = m.round; this.push(true); Cloud.m.updateDoc(Cloud.ref("gameChallenges", m.peer.id), {st:"done"}).catch(() => {}); const rec = this.rec(m.g.id, "pvp"); rec.l++; LS.set("otc-pvp-" + m.g.id, rec); } clearInterval(m.peer.iv); m.peer.off && m.peer.off(); }
+    clearTimeout(this.roundT); clearTimeout(this.awayT); this.m = null; $("#vs").hidden = true; $("#pauseBtn").hidden = false; this.msg("", 0);
+    if (m && m.peer) setTimeout(() => Live.beat(), 300);
+  },
   msg(html, secs){
     const el = $("#chalMsg"); clearTimeout(this.msgT);
     if (!html){ el.hidden = true; return; }
@@ -2686,24 +2827,172 @@ const Match = {
     set("bh", Math.round(b.h*100), v => $("#vsBotH").style.width = v + "%");
     const clock = m.fmt === "race" ? mmss(RACE - m.t) : m.fmt === "bo3" ? mmss(ROUND - m.t) : mmss(m.t);
     set("clk", clock, v => $("#vsClock").textContent = v);
-    const label = m.fmt === "bo3" ? `Round ${m.round} · ${m.wins[0]}–${m.wins[1]}` : m.fmt === "last" && m.t > SUDDEN ? "Sudden death" : FMTS[m.fmt].short;
+    const label = (m.fmt === "bo3" ? `Round ${m.round} · ${m.wins[0]}–${m.wins[1]}` : m.fmt === "last" && m.t > SUDDEN ? "Sudden death" : FMTS[m.fmt].short) + (m.peer ? " · live" : "");
     set("fmt", label, v => $("#vsFmt").textContent = v);
   }
 };
+// Against a player, there's no pausing: switching away for more than ten seconds counts as leaving
+document.addEventListener("visibilitychange", () => {
+  const m = Match.m; if (!m || !m.peer || m.done) return;
+  clearTimeout(Match.awayT);
+  if (document.hidden) Match.awayT = setTimeout(() => { if (Match.m === m && !m.done) Match.forfeit(); }, 10000);
+});
+window.addEventListener("pagehide", () => { const m = Match.m; if (m && m.peer && !m.done){ m.left = true; m.out = true; m.fin = m.round; Match.push(true); } });
+
+/* ---------- live players: who's online, and challenges between them ----------
+   Presence: each signed-in player keeps a small record (nickname, level per game, free or busy) fresh while the page is open.
+   Finding a player works like a ride request: it goes to one free player at a time, and each has 20 seconds to accept.
+   If nobody accepts, you play a bot at the level you asked for. */
+const ASK_SECS = 20, FRESH = 90000;
+const Live = {
+  list:[], uid:null, hbT:0, nT:0, offIn:null, seen:new Set(), inv:null, find:null, lastSt:"",
+  ok(){ return LS.get("otc-pvp-ok", true); },
+  levels(){ const o = {}; CHAL_GAMES.forEach(g => { o[g] = playerLevel(g).l; }); return o; },
+  state(){ if (Match.m && Match.m.peer) return "match"; if (Match.m || this.find || this.inv || (session && !session.paused && !session.over && current && !current.dom)) return "play"; return "idle"; },
+  // signed in (or out): start or stop sharing presence and listening for challenges
+  auth(){
+    if (!Cloud.signedIn){ this.stop(); return; }
+    if (this.uid === Cloud.user.uid) return;
+    this.stop(); this.uid = Cloud.user.uid;
+    this.beat(); this.hbT = setInterval(() => { if (!document.hidden) this.beat(); }, 30000);
+    const m = Cloud.m;
+    this.offIn = m.onSnapshot(m.query(m.collection(Cloud.db, "gameChallenges"), m.where("to", "==", this.uid), m.where("st", "==", "open")), snap => {
+      snap.docChanges().forEach(ch => {
+        if (ch.type === "added") this.incoming(ch.doc.id, ch.doc.data());
+        else if (ch.type === "removed" && this.inv && this.inv.id === ch.doc.id) this.gone();
+      });
+    }, e => console.warn("Off the Clock: challenges", e.code || e.message));
+  },
+  stop(){ clearInterval(this.hbT); if (this.offIn) this.offIn(); this.offIn = null; this.uid = null; },
+  beat(){
+    if (!Cloud.signedIn) return;
+    const st = this.state(); this.lastSt = st;
+    return Cloud.m.setDoc(Cloud.ref("gamePresence", Cloud.user.uid), {n:myName().slice(0, 12), st, ok:this.ok(), g:current ? current.id : "", lv:this.levels(), t:Cloud.m.serverTimestamp()}).catch(e => console.warn("Off the Clock: presence", e.code || e.message));
+  },
+  // say so when you start or stop playing, so you aren't sent challenges mid-game
+  nudge(){ clearTimeout(this.nT); this.nT = setTimeout(() => { if (Cloud.signedIn && this.state() !== this.lastSt) this.beat(); }, 800); },
+  async poll(){
+    if (!(await Cloud.init())) return;
+    const m = Cloud.m;
+    try { const snap = await m.getDocs(m.query(m.collection(Cloud.db, "gamePresence"), m.where("t", ">", m.Timestamp.fromMillis(Date.now() - FRESH)))); this.list = snap.docs.map(d => ({uid:d.id, ...d.data()})); }
+    catch(e){ console.warn("Off the Clock: online", e.code || e.message); }
+    this.show();
+  },
+  show(){
+    const n = this.list.length, el = $("#onlineNote");
+    el.hidden = !n || !current || !CHAL_GAMES.includes(current.id);
+    el.innerHTML = `<span class="dot" aria-hidden="true"></span>${n} player${n === 1 ? "" : "s"} online`;
+  },
+  // free players for a match in this game: anyone, your level, or one level up
+  free(g, lvl){
+    const me = Cloud.user && Cloud.user.uid, mine = playerLevel(g).l;
+    return this.list.filter(p => p.uid !== me && p.st === "idle" && p.ok && p.lv
+      && (lvl === "any" || (p.lv[g] || 1) === (lvl === "1" ? Math.min(7, mine + 1) : mine)));
+  },
+  // ask free players one at a time; with `only`, just that player (a rematch)
+  async findPlayer(g, fmt, lvl, only){
+    const f = this.find = {g, fmt, lvl, stop:false};
+    this.nudge(); Match.searching(true, only ? `Asking ${only.n}…` : "Looking for players…");
+    let list;
+    if (only) list = [only];
+    else { await this.poll(); list = this.free(g, lvl); for (let i = list.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i + 1)); [list[i], list[j]] = [list[j], list[i]]; } }
+    for (const p of list){
+      if (f.stop) return;
+      const res = await this.ask(f, p);
+      if (res === "accepted" || f.stop) return;
+    }
+    if (f.stop || this.find !== f) return;
+    this.find = null; this.nudge();
+    if (only){ Match.searching(false, `${only.n} can't play right now.`); return; }
+    Match.searching(true, list.length ? "Nobody accepted, so here's a bot at that level instead." : "Nobody's free right now, so here's a bot at that level instead.");
+    setTimeout(() => { if (this.find || !$("#chal").open) return; $("#chal").close(); Match.start(fmt, lvl === "1" ? 1 : 0); }, 1800);
+  },
+  ask(f, p){
+    return new Promise(async done => {
+      const m = Cloud.m, ref = m.doc(m.collection(Cloud.db, "gameChallenges")), lv = p.lv ? p.lv[f.g] || 1 : 1;
+      let left = ASK_SECS, off = null, tick = 0, over = false;
+      const end = r => { if (over) return; over = true; clearInterval(tick); if (off) off(); done(r); };
+      const status = () => { if (!f.stop) Match.searching(true, `Asking ${p.n} (level ${lv})… ${left}s`); };
+      try { await m.setDoc(ref, {from:Cloud.user.uid, fromN:myName().slice(0, 12), to:p.uid, g:f.g, fmt:f.fmt, d:diffOf(f.g), lv:playerLevel(f.g).l, st:"open", t:m.serverTimestamp()}); }
+      catch(e){ console.warn("Off the Clock: challenge", e.code || e.message); return end("error"); }
+      f.cur = ref; status();
+      const withdraw = async () => {
+        try { await m.updateDoc(ref, {st:"cancelled"}); end("cancelled"); }
+        catch(e){ try { const x = await m.getDoc(ref); if (x.exists() && x.data().st === "accepted") return accepted(x.data()); } catch(e2){} end("cancelled"); }
+      };
+      const accepted = c => {
+        if (over) return; end("accepted");
+        if (f.stop){ m.updateDoc(ref, {st:"done"}).catch(() => {}); return; }
+        this.find = null; if ($("#chal").open) $("#chal").close();
+        Match.startPeer(ref.id, c, {uid:p.uid, name:p.n, lv});
+      };
+      off = m.onSnapshot(ref, snap => {
+        const c = snap.data(); if (!c) return;
+        if (c.st === "accepted") accepted(c);
+        else if (c.st === "declined"){ Match.searching(true, `${p.n} said not now.`); setTimeout(() => end("declined"), 700); }
+      }, () => {});
+      f.withdraw = withdraw;
+      tick = setInterval(() => { if (f.stop){ withdraw(); return; } left--; status(); if (left <= 0) withdraw(); }, 1000);
+    });
+  },
+  stopFind(){ const f = this.find; if (!f) return; f.stop = true; this.find = null; if (f.withdraw) f.withdraw(); this.nudge(); },
+  // a challenge for you
+  incoming(id, c){
+    if (this.seen.has(id)) return; this.seen.add(id);
+    const age = c.t && c.t.toMillis ? Date.now() - c.t.toMillis() : 0;
+    const busy = Match.m || this.find || this.inv || !this.ok() || age > (ASK_SECS + 5)*1000;
+    if (busy){ Cloud.m.updateDoc(Cloud.ref("gameChallenges", id), {st:"declined"}).catch(() => {}); return; }
+    if (session && !session.over && !session.paused && !current.dom) session.pause(true);
+    const g = GAMES.find(x => x.id === c.g);
+    this.inv = {id, c, left:ASK_SECS};
+    $("#invTitle").textContent = `${c.fromN} challenges you`;
+    $("#invText").textContent = `${g.name} · ${FMTS[c.fmt].name} · ${DIFF_NAME[c.d]}. ${c.fromN} is level ${c.lv} in ${g.name}; you're level ${playerLevel(c.g).l}.`;
+    const tickT = () => { $("#invLeft").textContent = `Answer within ${this.inv.left}s`; };
+    tickT(); this.inv.iv = setInterval(() => { if (!this.inv) return; this.inv.left--; tickT(); if (this.inv.left <= 0) this.answer(false); }, 1000);
+    Sound.play("whoosh"); say(`${c.fromN} challenges you to ${g.name}`);
+    try { $("#invite").showModal(); } catch(e){ $("#invite").setAttribute("open", ""); }
+    $("#invYes").focus(); this.nudge();
+  },
+  async answer(yes){
+    const v = this.inv; if (!v) return;
+    clearInterval(v.iv); this.inv = null; if ($("#invite").open) $("#invite").close();
+    const m = Cloud.m, ref = Cloud.ref("gameChallenges", v.id);
+    if (!yes){ m.updateDoc(ref, {st:"declined"}).catch(() => {}); this.nudge(); return; }
+    try { await m.updateDoc(ref, {st:"accepted", at:m.serverTimestamp()}); }
+    catch(e){ toast(`${v.c.fromN} has withdrawn the challenge.`); this.nudge(); return; }
+    Match.startPeer(v.id, v.c, {uid:v.c.from, name:v.c.fromN, lv:v.c.lv});
+  },
+  gone(){ const v = this.inv; if (!v) return; clearInterval(v.iv); this.inv = null; if ($("#invite").open) $("#invite").close(); toast(`${v.c.fromN} withdrew the challenge.`); this.nudge(); }
+};
+if (EMU){ window.otcMatch = Match; window.otcLive = Live; }   // for the emulator tests
+$("#invYes").addEventListener("click", () => Live.answer(true));
+$("#invNo").addEventListener("click", () => Live.answer(false));
+$("#invite").addEventListener("cancel", e => { e.preventDefault(); Live.answer(false); });
+$("#chOk").addEventListener("change", e => { LS.set("otc-pvp-ok", e.target.checked); Live.beat(); });
+setInterval(() => { if (!document.hidden && Cloud.ok) Live.poll(); }, 45000);
 // the setup dialog: format and opponent
-["#chFmt", "#chLvl"].forEach(sel => {
+["#chVs", "#chFmt", "#chLvl"].forEach(sel => {
   const box = $(sel);
-  box.addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (!b) return; Match.setSeg(sel, b.dataset.v); Match.notes(); b.focus(); });
+  box.addEventListener("click", e => { const b = e.target.closest("button[data-v]"); if (!b || b.disabled) return; Match.setSeg(sel, b.dataset.v); Match.notes(); b.focus(); });
   box.addEventListener("keydown", e => {
-    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key) || Live.find) return;
     e.preventDefault(); e.stopPropagation();
-    const bs = [...box.querySelectorAll("button")], i = bs.findIndex(b => b.getAttribute("aria-checked") === "true"), j = clamp(i + (e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1), 0, bs.length - 1);
+    const bs = [...box.querySelectorAll("button")].filter(b => !b.hidden), i = bs.findIndex(b => b.getAttribute("aria-checked") === "true"), j = clamp(i + (e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1), 0, bs.length - 1);
     Match.setSeg(sel, bs[j].dataset.v); Match.notes(); bs[j].focus(); Sound.play("tick");
   });
 });
 $("#chalBtn").addEventListener("click", () => Match.open());
-$("#chCancel").addEventListener("click", () => $("#chal").close());
-$("#chGo").addEventListener("click", () => { const f = Match.segVal("#chFmt") || "race", up = +(Match.segVal("#chLvl") || 0); $("#chal").close(); Match.start(f, up); });
+$("#chCancel").addEventListener("click", () => { if (Live.find){ Live.stopFind(); Match.searching(false); Match.notes(); return; } $("#chal").close(); });
+$("#chal").addEventListener("close", () => { if (Live.find) Live.stopFind(); Match.searching(false); });
+$("#chGo").addEventListener("click", () => {
+  const vs = Match.segVal("#chVs") || "bot", f = Match.segVal("#chFmt") || "race", lvl = Match.segVal("#chLvl") || "0";
+  LS.set("otc-chal-opt", {fmt:f, lvl, vs});
+  if (vs === "player"){
+    if (!Cloud.signedIn){ $("#chal").close(); SignIn.open(); return; }
+    Live.findPlayer(current.id, f, lvl); return;
+  }
+  $("#chal").close(); Match.start(f, lvl === "1" ? 1 : 0);
+});
 $("#coAgain").addEventListener("click", () => { Match.next = "again"; $("#chalOver").close(); });
 $("#coChange").addEventListener("click", () => { Match.next = "change"; $("#chalOver").close(); });
 $("#coClose").addEventListener("click", () => $("#chalOver").close());
@@ -2713,7 +3002,10 @@ $("#chalOver").addEventListener("close", () => {
   // a win at your level offers the next level up
   const up = m.offerUp ? 1 : m.up;
   Match.abort(); select(m.g.id);
-  if (next === "again") Match.start(m.fmt, up);
+  if (next === "again"){
+    if (m.peer){ Match.open(); Match.setSeg("#chVs", "player"); Match.setSeg("#chFmt", m.fmt); Match.notes(); Live.findPlayer(m.g.id, m.fmt, "any", {uid:m.peer.uid, n:m.name, lv:{[m.g.id]:m.bl}}); }
+    else Match.start(m.fmt, up);
+  }
   else if (next === "change") Match.open();
   else $("#chalBtn").focus();
 });
@@ -3280,6 +3572,7 @@ $("#reqForm").addEventListener("submit", e => Ideas.send(e));
 
 function finish(g, score, meta){
   if (current !== g) return;
+  Live.nudge();
   $("#ctl").hidden = true;
   Saves.clear(g.id);
   const counted = !(meta && meta.practice);
@@ -3535,7 +3828,8 @@ document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click"
 const HELP = [
   ["Getting started", "What is Off the Clock?", "Six small games to play on a break: Merge Jar, Strata, Stackwise, Bloom, Roadmap and Daily Flip. Each takes a few minutes, and the leaderboard shows how you stack up today, this week and all time.", "about games what"],
   ["Getting started", "How do I play?", "Pick a game from the tiles at the top and press <b>Start</b>. <b>How to play</b>, beside the game, has the rules, and <b>Watch the tutorial</b> shows them step by step. The first time you play a game, the tutorial opens by itself.", "start play rules how tutorial learn"],
-  ["Challenges", "How do bot challenges work?", "In Merge Jar, Strata, Stackwise and Bloom, press <b>Challenge a bot</b> on the start screen. Pick a <b>2-minute race</b> (higher score wins), <b>Last one standing</b> (first to top out loses) or <b>Best of 3</b> rounds, and a bot at your level or one level up. Bonus moves, like combos, perfect drops and line clears, fill your attack bar; when it's full you send the bot an obstacle. It sends some back. Challenge games aren't saved and don't go on the leaderboard.", "challenge bot versus vs opponent race attack obstacle best of 3 last one standing"],
+  ["Challenges", "How do bot challenges work?", "In Merge Jar, Strata, Stackwise and Bloom, press <b>Challenge a player or bot</b> on the start screen. Signed in, you can take on someone online: anyone, someone at your level, or one level up. They have 20 seconds to accept, and if nobody does you play a bot instead. Pick a <b>2-minute race</b> (higher score wins), <b>Last one standing</b> (first to top out loses) or <b>Best of 3</b> rounds, and a bot at your level or one level up. Bonus moves, like combos, perfect drops and line clears, fill your attack bar; when it's full you send the bot an obstacle. It sends some back. Challenge games aren't saved and don't go on the leaderboard.", "challenge bot versus vs opponent race attack obstacle best of 3 last one standing player online live"],
+  ["Challenges", "Can I stop other players challenging me?", "Yes. Untick <b>Let other players challenge me</b> in the challenge box. You're also never sent a challenge while you're playing, and you can always say <b>Not now</b>.", "decline stop challenges busy online invite"],
   ["Challenges", "What is my level?", "Your level in each game, from 1 to 6, comes from your best score there. Beat a bot at your level and you're offered one level up.", "level bot rating skill"],
   ["Getting started", "What are live tips?", "Short hints that pop up while you play, the first few times something happens. Turn them on or off with <b>Live tips while you play</b> on a game's start screen.", "tips hints coach guide toggle off"],
   ["Scores", "Do my scores save?", "Yes. Every finished game is saved on this device straight away. Sign in and your scores also post to the leaderboard and follow you to every device.", "save scores history device"],
