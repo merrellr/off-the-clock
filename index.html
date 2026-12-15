@@ -28,6 +28,14 @@
 <meta name="theme-color" content="#f5f2ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141513" media="(prefers-color-scheme: dark)">
 <script>
+/* App mode: phones and tablets get a tab bar and a playfield sized to the screen, like an app. ?app shows it anywhere, ?web turns it off. */
+(function(){ var r = document.documentElement, q = location.search;
+  var touch = window.matchMedia && matchMedia("(pointer:coarse)").matches && Math.min(screen.width, screen.height) <= 1100;
+  if (!/[?&]web\b/.test(q) && (touch || /[?&]app\b/.test(q))){ r.classList.add("app"); r.setAttribute("data-tab", "play"); }
+  if ((window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone) r.classList.add("standalone");
+})();
+</script>
+<script>
 /* The shared Product Advisory look ("Make it yours"): light or dark, accent, text size and motion, before the page paints.
    Kept in the pa_look cookie on .productadvisory.co, so a choice made on www.productadvisory.co or the assessment opens here the same way. */
 (function(){ var p = null;
@@ -170,6 +178,15 @@ body.full .ctl .btn{min-height:clamp(36px,4.5vw,46px);font-size:clamp(13px,1.6vw
 /* centered when it fits, and scrolls from the top when it doesn't */
 body.full .stage>.hud{margin-top:auto;flex:none}
 body.full .stage::after{content:"";flex:none;margin-top:auto}
+/* a phone on its side: score and buttons beside the playfield, so the board gets the full height */
+body.full .stage.side{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:18px;row-gap:10px;align-content:center;justify-items:center}
+body.full .stage.side::after{display:none}
+body.full .stage.side>.hud{grid-column:1;grid-row:1;margin:0;max-width:none;width:100%;align-self:end}
+body.full .stage.side>.vs{grid-column:1;grid-row:2;max-width:none}
+body.full .stage.side>.ctl{grid-column:1;grid-row:3;max-width:none;flex-wrap:wrap;justify-content:center}
+body.full .stage.side>.screen{grid-column:2;grid-row:1/span 4;align-self:center}
+body.full .stage.side>.pad{grid-column:3;grid-row:1/span 4;align-self:center;max-width:220px;grid-template-columns:repeat(3,minmax(0,1fr))}
+body.full .stage.side>.pad button{height:min(56px,16vh)}
 button,a,.cell,.rmcell,.rmcard{touch-action:manipulation}
 .hud .name{font-family:var(--display);font-size:28px;line-height:1;margin:0;font-weight:400}
 .hud .score{font-family:var(--mono);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
@@ -596,6 +613,91 @@ dialog#palette{margin:12vh auto auto;width:min(640px,calc(100vw - 24px));border-
 .tally i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font:700 11px var(--mono);font-style:normal}
 .tally b{font:700 14px var(--mono);font-variant-numeric:tabular-nums}
 
+
+/* ===== App mode (phones and tablets): a tab bar, one pane at a time, the playfield sized to the screen ===== */
+.tabbar,.morepane,.installcard{display:none}
+html.app{-webkit-tap-highlight-color:transparent}
+html.app body{overscroll-behavior-y:none;padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+html.app .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:36;justify-content:center;gap:2px;
+  padding:6px max(8px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-top:1px solid var(--line)}
+.tabbar button{flex:1;max-width:128px;appearance:none;border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font:600 11px var(--body);letter-spacing:.01em;padding:2px 0;min-height:50px;cursor:pointer;touch-action:manipulation}
+.tabbar .tb-ic{display:grid;place-items:center;width:56px;height:30px;border-radius:999px;transition:background-color .2s,color .2s}
+.tabbar svg{width:22px;height:22px}
+.tabbar button[aria-current="page"]{color:var(--ink)}
+.tabbar button[aria-current="page"] .tb-ic{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.tabbar button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:12px}
+body.full .tabbar{display:none}
+html.app:not([data-view]) .tabbar{z-index:36}
+/* one pane at a time */
+html.app:not([data-tab="play"]) [data-pane="play"],html.app:not([data-tab="scores"]) [data-pane="scores"],html.app:not([data-tab="board"]) [data-pane="board"],
+html.app:not([data-tab="learn"]) [data-pane="learn"],html.app:not([data-tab="more"]) [data-pane="more"]{display:none!important}
+html.app[data-view] [data-pane]{display:none!important}
+html.app main{grid-template-columns:minmax(0,1fr)}
+html.app[data-tab="play"] aside{display:none}
+html.app .wrap>.nextline{display:none}
+html.app .wrap>header h1{font-size:clamp(40px,10vw,56px)}
+html.app .wrap>header{order:0}
+html.app .lede{display:block}
+/* the games: one row you can swipe */
+html.app .picker{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:2px max(16px,env(safe-area-inset-left,0px)) 4px;scroll-padding-inline:16px}
+html.app .picker::-webkit-scrollbar{display:none}
+html.app .pick{flex:1 0 92px;scroll-snap-align:start;flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:10px 6px 9px;min-height:0;border-radius:14px}
+html.app .pick .txt span{display:none}
+html.app .pick b{font-size:13px;white-space:nowrap}
+html.app .pick:active{transform:scale(.96)}
+@media (max-width:420px){html.app .picker{margin:0 calc(-1 * max(12px,env(safe-area-inset-left,0px)));padding-inline:max(12px,env(safe-area-inset-left,0px))}}
+/* the playfield fits between the header and the tab bar */
+html.app .hud,html.app .screen,html.app .ctl,html.app .pad,html.app .flip,html.app .vs{max-width:var(--fitw,400px)}
+html.app .screen,html.app #cv,html.app .pad,html.app .vs,html.app .hud{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.app[data-tab="play"] .stage{min-height:calc(100dvh - var(--navh,60px) - var(--tabh,64px) - 16px);box-sizing:border-box}
+html.app .ctl .btn{min-height:42px;padding-inline:18px;font-size:14px}
+html.app .btn:active,html.app .mlist>*:active{transform:scale(.97)}
+/* tablets in landscape: your scores and the board beside the game */
+@media (min-width:900px) and (orientation:landscape){
+  html.app[data-tab="play"] main{grid-template-columns:minmax(0,1fr) 320px}
+  html.app[data-tab="play"] aside{display:flex;position:sticky;top:calc(76px + env(safe-area-inset-top,0px));max-height:calc(100dvh - 170px);overflow:auto;overscroll-behavior:contain;border-radius:16px}
+  html.app[data-tab="play"] #minePanel,html.app[data-tab="play"] #lbPanel{display:flex!important}
+}
+/* Scores, Leaders and How to: full width, a little roomier */
+html.app aside{gap:14px}
+html.app:not([data-tab="play"]) .panel{padding:18px}
+/* the More page: grouped rows, like a settings screen */
+html.app .morepane{display:flex;flex-direction:column;gap:16px}
+.morepane h2{font:400 38px/1 var(--display);margin:4px 0 0}
+.mlist{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mlist>*{appearance:none;border:0;background:none;color:var(--ink);font:inherit;text-align:left;display:flex;align-items:center;gap:14px;padding:13px 16px;min-height:56px;cursor:pointer;text-decoration:none;touch-action:manipulation;transition:background-color .15s,transform .12s}
+.mlist>*+*{border-top:1px solid var(--line)}
+.mlist>*:hover{background:var(--sunk)}
+.mlist>*:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.mlist svg{width:22px;height:22px;flex:none;color:var(--accent)}
+.mlist b{display:block;font-weight:600;font-size:15px}
+.mlist small{display:block;color:var(--muted);font-size:12.5px}
+.mlist>*::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--line);border-top:2px solid var(--line);transform:rotate(45deg);flex:none}
+.mlist>*[hidden]{display:none}
+.mfoot{text-align:center;font-size:12px;margin:0}
+/* add to Home Screen */
+html.app .installcard:not([hidden]){display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.installcard .ic img{display:block;border-radius:9px}
+.installcard b{display:block;font-size:14px}.installcard small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
+.installcard .btn{margin-left:auto;min-height:36px;padding:6px 14px;font-size:13px;flex:none}
+.installx{appearance:none;border:0;background:none;color:var(--muted);font-size:22px;line-height:1;width:32px;height:32px;cursor:pointer;flex:none}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.steps svg{width:18px;height:18px;vertical-align:-3px;color:var(--accent)}
+/* dialogs slide up from the bottom on phones, like an app's sheets */
+@media (max-width:700px){
+  html.app dialog:not(.sheet):not(#palette){margin:auto 0 0;width:100%;max-width:100%;border-radius:24px 24px 0 0;border-left:0;border-right:0;border-bottom:0;max-height:92dvh;padding-bottom:env(safe-area-inset-bottom,0px)}
+  html.app dialog:not(.sheet):not(#palette)>.dlg::before{content:"";align-self:center;width:38px;height:5px;border-radius:3px;background:var(--line);margin:-10px 0 -4px}
+  html.app dialog[open]:not(.sheet):not(#palette){animation:otcSheet .3s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes otcSheet{from{transform:translateY(60px);opacity:.3}}
+html.app .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body.full .toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+/* on a phone the header keeps only what you reach for mid-game; the rest is under More */
+@media (max-width:700px){
+  html.app .pa-help-btn,html.app .pa-prefs-btn,html.app .pa-theme-btn,html.app .pa-menu-btn{display:none}
+}
+html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
 </style>
 </head>
 <body>
@@ -622,7 +724,7 @@ dialog#palette{margin:12vh auto auto;width:min(640px,calc(100vw - 24px));border-
   </div>
 </div></header>
 <div class="wrap">
-  <header id="about" tabindex="-1">
+  <header id="about" tabindex="-1" data-pane="learn">
     <div>
       <div class="eyebrow">A side project &middot; Robert Merrell</div>
       <h1>Off the <em>Clock</em><span class="beta">Beta</span></h1>
@@ -631,11 +733,12 @@ dialog#palette{margin:12vh auto auto;width:min(640px,calc(100vw - 24px));border-
     <p class="lede">Six small, thinky games. Play as yourself or stay anonymous, and see how you stack up today, this week, and all time.</p>
   </header>
 
-  <nav class="picker" id="picker" aria-label="Choose a game"></nav>
-  <div class="nextline"><span class="tourwrap" id="tourWrap" hidden><button type="button" class="tourbtn" id="tourBtn"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z"/><path d="M9 4.5v13M15 6.75v13"/></svg></span><span class="nl-pre">New here? </span>Take the tour</button><button type="button" class="tourx" id="tourX" aria-label="Hide the tour button. It stays in Help.">&times;</button></span><button type="button" class="nextbtn" id="ideasBtn"><span class="dot" aria-hidden="true"></span><span><span class="nl-pre">Coming soon · </span><u>vote for the next game</u></span></button></div>
+  <nav class="picker" id="picker" aria-label="Choose a game" data-pane="play"></nav>
+  <div class="installcard" id="installCard" data-pane="play" hidden><span class="ic" aria-hidden="true"><img src="images/icons/icon-192.png" alt="" width="36" height="36"></span><span><b>Play it like an app</b><small>Add it to your Home Screen: full screen, one tap away.</small></span><button type="button" class="btn" id="installGo">How</button><button type="button" class="installx" id="installX" aria-label="Hide this">&times;</button></div>
+  <div class="nextline" data-pane="play"><span class="tourwrap" id="tourWrap" hidden><button type="button" class="tourbtn" id="tourBtn"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z"/><path d="M9 4.5v13M15 6.75v13"/></svg></span><span class="nl-pre">New here? </span>Take the tour</button><button type="button" class="tourx" id="tourX" aria-label="Hide the tour button. It stays in Help.">&times;</button></span><button type="button" class="nextbtn" id="ideasBtn"><span class="dot" aria-hidden="true"></span><span><span class="nl-pre">Coming soon · </span><u>vote for the next game</u></span></button></div>
 
   <main>
-    <section class="stage" id="stage" aria-labelledby="gname" tabindex="-1">
+    <section class="stage" id="stage" aria-labelledby="gname" tabindex="-1" data-pane="play">
       <div class="hud">
         <h2 class="name" id="gname">Merge Jar</h2>
         <div class="hscore"><small id="slabel">Score</small><div class="score" id="score" aria-live="off">0</div></div>
@@ -673,19 +776,19 @@ dialog#palette{margin:12vh auto auto;width:min(640px,calc(100vw - 24px));border-
     </section>
 
     <aside>
-      <div class="panel">
+      <div class="panel" data-pane="learn">
         <div class="phead"><h2>How to play</h2><button type="button" class="linkbtn" id="tutBtn">Watch the tutorial</button></div>
         <ul class="how" id="how"></ul>
         <div class="side-extra" id="extra"></div>
       </div>
-      <div class="panel" id="minePanel">
+      <div class="panel" id="minePanel" data-pane="scores">
         <div class="phead"><h2>Your scores</h2><span class="meta" id="mineGame"></span></div>
         <dl class="stats" id="stats"></dl>
         <h3>Recent runs</h3>
         <ol class="recent" id="recent"></ol>
         <div class="acct" id="acct"></div>
       </div>
-      <div class="panel" id="lbPanel">
+      <div class="panel" id="lbPanel" data-pane="board">
         <h2>Leaderboard</h2>
         <div class="tabs" role="tablist" id="tabs" aria-label="Leaderboard period">
           <button type="button" role="tab" data-p="day" aria-selected="true">Today</button>
@@ -696,13 +799,33 @@ dialog#palette{margin:12vh auto auto;width:min(640px,calc(100vw - 24px));border-
         <p class="lbme" id="lbme"></p>
         <p class="note" id="lbnote"></p>
       </div>
-      <div class="panel">
+      <div class="panel" data-pane="learn">
         <h2>Score higher</h2>
         <ul class="how" id="tips"></ul>
       </div>
     </aside>
   </main>
-  <footer>Off the Clock &middot; finished games are saved automatically, and only your nickname appears on the boards. <button type="button" class="linkbtn" id="ideasFoot" style="font-size:inherit">Vote for the next game</button> · <button type="button" class="linkbtn" id="helpFoot" style="font-size:inherit">Help</button> · <a href="https://assessment.productadvisory.co/">Back to Product Advisory</a></footer>
+  <footer data-pane="learn">Off the Clock &middot; finished games are saved automatically, and only your nickname appears on the boards. <button type="button" class="linkbtn" id="ideasFoot" style="font-size:inherit">Vote for the next game</button> · <button type="button" class="linkbtn" id="helpFoot" style="font-size:inherit">Help</button> · <a href="https://assessment.productadvisory.co/">Back to Product Advisory</a></footer>
+  <section class="morepane" id="morePane" data-pane="more" aria-labelledby="moreTitle">
+    <h2 id="moreTitle">More</h2>
+    <div class="mlist">
+      <button type="button" data-m="ideas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span><b>Coming soon &amp; ideas</b><small>Vote for the next game</small></span></button>
+      <button type="button" data-m="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span><b id="mAcctT">Sign in</b><small id="mAcctS">Post scores and challenge players</small></span></button>
+      <button type="button" data-m="install" id="mInstall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11l3 3 3-3"/></svg><span><b>Add to Home Screen</b><small>Play it like an app</small></span></button>
+    </div>
+    <div class="mlist">
+      <button type="button" data-m="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg><span><b>Help</b><small>Answers and feedback</small></span></button>
+      <button type="button" data-m="tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z"/><path d="M9 4.5v13M15 6.75v13"/></svg><span><b>Take the tour</b><small>A quick look around</small></span></button>
+      <button type="button" data-m="prefs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span><b>Make it yours</b><small>Colours, text size, motion</small></span></button>
+      <button type="button" data-m="theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg><span><b>Light / dark</b><small id="mTheme"></small></span></button>
+      <button type="button" data-m="sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span><b>Sound</b><small>Effects, music and volume</small></span></button>
+    </div>
+    <div class="mlist">
+      <a href="https://assessment.productadvisory.co/lms-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2Z"/><path d="M8 7h8"/></svg><span><b>Learning</b><small>Product Advisory courses</small></span></a>
+      <a href="https://portfolio.productadvisory.co/contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4Z"/></svg><span><b>Send feedback</b><small>We read every note</small></span></a>
+    </div>
+    <p class="note mfoot">Off the Clock &middot; a side project by Robert Merrell &middot; Beta</p>
+  </section>
 <section class="view" id="ideas" hidden aria-labelledby="idTitle" tabindex="-1">
   <button type="button" class="backbtn" id="idClose" data-back>&larr; Back to the games</button>
   <div class="card">
@@ -752,6 +875,22 @@ dialog#palette{margin:12vh auto auto;width:min(640px,calc(100vw - 24px));border-
 </section>
 </div>
 
+<nav class="tabbar" id="tabbar" aria-label="Sections">
+  <button type="button" data-tab="play" aria-current="page"><span class="tb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h4M8 9v4"/><circle cx="15.5" cy="10.5" r="1"/><circle cx="17.5" cy="13.5" r="1"/><path d="M7.5 5h9a5 5 0 0 1 5 5v1.5a5 5 0 0 1-9 3h-1a5 5 0 0 1-9-3V10a5 5 0 0 1 5-5Z"/></svg></span><span>Play</span></button>
+  <button type="button" data-tab="scores"><span class="tb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span>Scores</span></button>
+  <button type="button" data-tab="board"><span class="tb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/></svg></span><span>Leaders</span></button>
+  <button type="button" data-tab="learn"><span class="tb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6.5 12 3l10 3.5-10 3.5Z"/><path d="M6 8.5V14c0 1.7 2.7 3 6 3s6-1.3 6-3V8.5"/></svg></span><span>How to</span></button>
+  <button type="button" data-tab="more"><span class="tb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span><span>More</span></button>
+</nav>
+<dialog id="install" aria-labelledby="insTitle">
+  <form class="dlg" method="dialog">
+    <div class="eyebrow">Play it like an app</div>
+    <h2 id="insTitle">Add to Home Screen</h2>
+    <ol class="steps" id="insSteps"></ol>
+    <p class="note" style="margin:0">It opens full screen, with no browser bars, and keeps your scores and games in progress.</p>
+    <div class="row"><button type="button" class="btn primary" id="insOk">Got it</button></div>
+  </form>
+</dialog>
 <dialog id="learn" aria-labelledby="lnTitle">
   <div class="dlg">
     <div class="row" style="justify-content:space-between"><div class="eyebrow" id="lnGame">Tutorial</div><div class="meta" id="lnStep">Step 1 of 4</div></div>
@@ -1488,7 +1627,7 @@ function local(e){
   return {x:(e.clientX - r.left) * VW / r.width, y:(e.clientY - r.top) * VH / r.height};
 }
 function rr(x, y, w, h, r){ ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
-const modal = () => $("#over").open || $("#learn").open || $("#sound").open || $("#restartAsk").open || $("#prefs").open || $("#help").open || $("#palette").open || $("#chal").open || $("#chalOver").open || $("#invite").open || View.cur !== "games" || Tour.on;
+const modal = () => $("#install").open || $("#over").open || $("#learn").open || $("#sound").open || $("#restartAsk").open || $("#prefs").open || $("#help").open || $("#palette").open || $("#chal").open || $("#chalOver").open || $("#invite").open || View.cur !== "games" || Tour.on;
 const typing = e => { const t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable); };
 const say = t => { $("#live").textContent = ""; setTimeout(() => $("#live").textContent = t, 30); };
 
@@ -2393,6 +2532,7 @@ function select(id, user){
   }
   refreshBoard();
   Full.fit();
+  if (APP){ const pk = $('#picker .pick[aria-pressed="true"]'), pr = $("#picker"); if (pk && pr.scrollWidth > pr.clientWidth) pr.scrollTo({left:Math.max(0, pk.offsetLeft - (pr.clientWidth - pk.offsetWidth)/2), behavior: user ? "smooth" : "auto"}); }
 }
 
 function play(saved, opt){
@@ -2416,7 +2556,8 @@ function play(saved, opt){
   Live.nudge();
   // bring the playfield into view on small screens, and keep keys from scrolling the page
   Full.fit();
-  if (!g.dom && !Full.on){ const r = $("#screen").getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) $("#screen").scrollIntoView({block:"center", behavior: reduceMotion ? "auto" : "smooth"}); }
+  if (!g.dom && !Full.on && APP){ requestAnimationFrame(() => $("#stage").scrollIntoView({block:"start", behavior: reduceMotion ? "auto" : "smooth"})); }
+  else if (!g.dom && !Full.on){ const r = $("#screen").getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) $("#screen").scrollIntoView({block:"center", behavior: reduceMotion ? "auto" : "smooth"}); }
 }
 // a snapshot of the game in progress: every few seconds on this device, and to your account when you pause, switch away or leave
 function saveNow(push){
@@ -2473,7 +2614,24 @@ const Full = {
   // the biggest playfield that fits on screen with the score above and the buttons below
   fit(){
     const st = $("#stage");
+    if (!this.on && current && current.canvas && document.documentElement.classList.contains("app") && st.offsetParent){
+      const cs = getComputedStyle(st), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), gap = parseFloat(cs.rowGap) || 12;
+      const shown = [...st.children].filter(el => el.id !== "screen" && el.offsetParent !== null && el.offsetHeight > 0 && getComputedStyle(el).position !== "absolute");
+      const other = shown.reduce((a, el) => a + el.offsetHeight, 0) + gap*shown.length;
+      const navh = $("#paNav").offsetHeight, tabh = $("#tabbar").offsetHeight, root = document.documentElement.style;
+      root.setProperty("--navh", navh + "px"); root.setProperty("--tabh", tabh + "px");
+      const availH = innerHeight - navh - tabh - padY - other - 22;
+      const w = Math.min(st.clientWidth - padX, availH * current.canvas[0] / current.canvas[1]);
+      st.style.setProperty("--fitw", Math.max(180, Math.min(560, Math.floor(w))) + "px"); refit(); return;
+    }
+    const side = !!(this.on && current && current.canvas && innerWidth > innerHeight * 1.4 && innerHeight < 560);
+    st.classList.toggle("side", side);
     if (!this.on || !current){ st.style.removeProperty("--fitw"); if (current && current.canvas) refit(); return; }
+    if (side){
+      const cs = getComputedStyle(st), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      const w = Math.min((innerHeight - padY - 4) * current.canvas[0] / current.canvas[1], (innerWidth - padX) * 0.5);
+      st.style.setProperty("--fitw", Math.max(140, Math.floor(w)) + "px"); refit(); return;
+    }
     const cs = getComputedStyle(st), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     const shown = [...st.children].filter(el => el.id !== "screen" && el.offsetParent !== null && el.offsetHeight > 0);
     const other = shown.reduce((a, el) => a + el.offsetHeight, 0) + 10*shown.length;
@@ -2490,7 +2648,7 @@ $("#fsBtn").addEventListener("click", () => Full.toggle());
 let fitT = 0;
 window.addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(() => Full.fit(), 80); });
 // On a phone, a game opens full screen unless the player has turned that off
-const autoFull = () => { if (coarse && smallScreen() && LS.get("otc-full", true)) Full.toggle(true, false); };
+const autoFull = () => { if (coarse && (smallScreen() || document.documentElement.classList.contains("app")) && LS.get("otc-full", true)) Full.toggle(true, false); };
 const resumeOrStart = () => { const sv = current && Saves.get(current.id); play(sv || undefined); };
 // the first time someone starts a game, show its tutorial first; they can skip straight to playing
 $("#startBtn").addEventListener("click", () => { autoFull(); if (current && !LS.get("otc-learned-" + current.id, 0) && $("#startBtn").textContent === "Start") Learn.open(current, play); else resumeOrStart(); });
@@ -3282,7 +3440,7 @@ const LIVE_TIPS = {
     warn:"Careful: the pile is over the dashed line. Bring it down or the run ends.", big:"Two of the biggest orbs vanish for a big bonus."},
   strata:{start: TOUCH ? "Tap when the moving layer is right over the stack." : "Click or press Space when the moving layer is over the stack.",
     cut:"The part that hangs over gets trimmed. Land it exactly for a Perfect.", clear:"Perfect! Perfects in a row keep your layer full width."},
-  stack:{start: TOUCH ? "Drag the board to move, tap it to rotate, or use the buttons below." : "Arrows move, Up rotates, Space drops it all the way.",
+  stack:{start: TOUCH ? "Drag the board to move, tap it to rotate, or use the buttons." : "Arrows move, Up rotates, Space drops it all the way.",
     clear:"Line cleared! A row that's all one color scores triple.", swap:"Saved for later. Hold again to swap it back.", levelup:"Level up: pieces fall faster now, and score more."},
   bloom:{start:"One tap a round: tap where the dots are thickest.", pop:"Every dot you catch blooms too, so the chain keeps going.",
     target:"Target reached! Every extra dot is bonus.", miss:"Missed the target, so you lose a life. Try the busiest spot next time.",
@@ -3308,8 +3466,16 @@ const Guide = {
     const c = $("#coach"), hud = $(".hud"), sc = $(".hud .hscore");
     $("#coachText").textContent = text;
     const pr = c.offsetParent.getBoundingClientRect(), hr = hud.getBoundingClientRect(), sr = sc.getBoundingClientRect();
-    c.style.left = (hr.left - pr.left) + "px"; c.style.width = Math.max(220, Math.min(380, sr.left - hr.left - 12)) + "px";
-    c.style.top = "auto"; c.style.bottom = (pr.bottom - hr.bottom) + "px";
+    c.style.left = (hr.left - pr.left) + "px"; c.style.width = Math.max(200, Math.min(380, sr.left - hr.left - 12)) + "px";
+    const ch = c.offsetHeight, roof = Full.on ? 0 : Math.max(0, $("#paNav").getBoundingClientRect().bottom);
+    if (hr.bottom - ch < roof + 4){
+      // no room above: under the controls if it fits there, otherwise over the Pause and Restart row (never over the playfield or the pad)
+      const ctl = $("#ctl"), pad = $("#pad"), flip = $("#flip"), last = [pad, ctl, flip, $("#screen")].find(el => !el.hidden && el.offsetHeight) || $("#screen");
+      const lr = last.getBoundingClientRect(), floor = innerHeight - (APP && !Full.on ? $("#tabbar").offsetHeight : 0);
+      c.style.width = Math.min(380, hr.width) + "px";
+      const y = floor - lr.bottom - 8 >= c.offsetHeight ? lr.bottom + 8 : (!ctl.hidden ? ctl.getBoundingClientRect().top - 2 : lr.bottom - c.offsetHeight);
+      c.style.bottom = "auto"; c.style.top = (y - pr.top) + "px";
+    } else { c.style.top = "auto"; c.style.bottom = (pr.bottom - hr.bottom) + "px"; }
     c.classList.add("on");
     clearTimeout(this.t); this.t = setTimeout(() => this.hide(), Math.max(3500, text.length*70));
   },
@@ -3821,6 +3987,71 @@ const View = {
   }
 };
 const TITLE = document.title;
+
+/* ---------- app mode: tabs, the More page, and adding the site to the Home Screen ---------- */
+const APP = document.documentElement.classList.contains("app");
+const Tabs = {
+  cur:"play",
+  go(t){
+    if (!APP) return;
+    if (t !== "play" && Match.m && Match.m.peer && !Match.m.done){ toast("Finish the match first"); return; }
+    if (View.cur !== "games") View.leave();
+    if (t !== "play" && session && current && !current.dom && !session.over && !session.paused) session.pause(true);
+    const was = this.cur; this.cur = t; document.documentElement.dataset.tab = t;
+    document.querySelectorAll("#tabbar [data-tab]").forEach(b => { if (b.dataset.tab === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    if (t === "more") this.more();
+    if (t === "scores") Mine.render();
+    if (t === "board") refreshBoard();
+    if (t === "play") requestAnimationFrame(() => Full.fit());
+    if (was !== t){ scrollTo(0, 0); Sound.play("tick"); }
+  },
+  more(){
+    $("[data-m=account]").hidden = !Cloud.configured;
+    $("#mAcctT").textContent = Cloud.signedIn ? "Your account" : "Sign in";
+    $("#mAcctS").textContent = Cloud.signedIn ? "On the boards as " + myName() : "Post scores and challenge players";
+    $("#mTheme").textContent = document.documentElement.hasAttribute("data-dark") ? "Dark is on" : "Light is on";
+    $("#mInstall").hidden = document.documentElement.classList.contains("standalone");
+  }
+};
+$("#tabbar").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) Tabs.go(b.dataset.tab); });
+$("#morePane").addEventListener("click", e => {
+  const b = e.target.closest("[data-m]"); if (!b) return;
+  const m = b.dataset.m;
+  if (m === "ideas") Ideas.open();
+  else if (m === "account"){ if (Cloud.signedIn) Tabs.go("scores"); else SignIn.open(); }
+  else if (m === "install") Install.open();
+  else if (m === "help") Shell.help();
+  else if (m === "tour"){ Tabs.go("play"); setTimeout(() => Tour.start(), 150); }
+  else if (m === "prefs") Shell.prefs();
+  else if (m === "theme"){ $("#themeBtn").click(); Tabs.more(); }
+  else if (m === "sound") $("#soundBtn").click();
+});
+const Install = {
+  evt:null,
+  ios:/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
+  open(){
+    if (this.evt){ const e = this.evt; this.evt = null; e.prompt(); e.userChoice.then(r => { if (r && r.outcome === "accepted") this.hide(); }).catch(() => {}); return; }
+    const share = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Share"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+    const ipad = this.ios && Math.min(screen.width, screen.height) >= 700;
+    $("#insSteps").innerHTML = this.ios
+      ? `<li>In Safari, tap Share ${share} ${ipad ? "at the top right" : "at the bottom of the screen"}.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Off the Clock is now on your Home Screen.</li>`
+      : `<li>Open your browser's menu (<b>⋮</b>).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Confirm, and Off the Clock is on your Home Screen.</li>`;
+    try { $("#install").showModal(); } catch(e){ $("#install").setAttribute("open", ""); }
+    $("#insOk").focus();
+  },
+  hide(){ LS.set("otc-install-x", 1); $("#installCard").hidden = true; },
+  // a gentle offer on the second visit, once
+  card(){
+    const v = LS.get("otc-visits", 0) + 1; LS.set("otc-visits", v);
+    $("#installCard").hidden = !(APP && !document.documentElement.classList.contains("standalone") && v >= 2 && !LS.get("otc-install-x", 0));
+  }
+};
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); Install.evt = e; });
+window.addEventListener("appinstalled", () => Install.hide());
+$("#installGo").addEventListener("click", () => Install.open());
+$("#installX").addEventListener("click", () => { Install.hide(); toast("It's under More if you want it later"); });
+$("#insOk").addEventListener("click", () => $("#install").close());
+Install.card();
 window.addEventListener("popstate", () => View.route());
 document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => { if (b.closest("#signin")) SignIn.back = null; View.leave(); }));
 
