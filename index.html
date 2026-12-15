@@ -91,7 +91,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
 #signin .eyebrow{margin:0}
 .pus{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
 .pus li{display:flex;gap:10px;align-items:flex-start}
-.pu{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font:700 11px var(--body);box-shadow:inset 0 0 0 1.5px #fff}
+.pu{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font:700 11px var(--body);box-shadow:inset 0 0 0 1.5px #fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
 .diffbox{display:flex;flex-direction:column;align-items:center;gap:6px}
 .diffbox[hidden]{display:none}
 .seg[hidden],.hint[hidden]{display:none}
@@ -270,7 +270,7 @@ aside{display:flex;flex-direction:column;gap:14px;min-width:0}
 kbd{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--sunk)}
 .side-extra:empty{display:none}
 .phead{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.linkbtn{appearance:none;border:0;background:none;color:var(--accent);font:600 13px var(--body);cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.linkbtn{min-height:24px;appearance:none;border:0;background:none;color:var(--accent);font:600 13px var(--body);cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
 .overlay .row{justify-content:center}
 #learn .dlg{gap:12px}
 #lnCv{width:100%;height:auto;aspect-ratio:2/1;border-radius:12px;display:block;background:var(--sunk)}
@@ -391,7 +391,7 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
 .coach{left:auto;transform:translateY(4px);font-size:13px;line-height:1.35;box-shadow:0 10px 24px rgba(0,0,0,.22)}.coach.on{transform:none}
 .coach .ci{flex:none;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 12px var(--body);margin-top:1px}
 .coach p{margin:0;flex:1}
-.coach button{appearance:none;border:0;background:none;color:inherit;opacity:.7;font:600 12px var(--body);cursor:pointer;padding:2px 0 2px 6px;white-space:nowrap;text-decoration:underline;text-underline-offset:2px}
+.coach button{min-height:24px;appearance:none;border:0;background:none;color:inherit;opacity:.7;font:600 12px var(--body);cursor:pointer;padding:2px 0 2px 6px;white-space:nowrap;text-decoration:underline;text-underline-offset:2px}
 .coach button:hover{opacity:1}
 .tipchk{font:600 13px var(--body);color:var(--muted);gap:8px}
 .tipchk input{width:16px;height:16px}
@@ -548,7 +548,7 @@ dialog#palette{margin:12vh auto auto;width:min(640px,calc(100vw - 24px));border-
 @media (max-width:600px){.view h1{font-size:36px}.view .card{padding:18px;border-radius:16px}}
 /* ---- what's next: coming soon, ideas to vote on, requests ---- */
 .nextline{display:flex;justify-content:flex-end;margin:-10px 0 -6px}
-.nextbtn{appearance:none;border:0;background:none;color:var(--muted);font:600 13px var(--body);cursor:pointer;padding:4px 2px;display:inline-flex;align-items:center;gap:7px}
+.nextbtn{min-height:24px;appearance:none;border:0;background:none;color:var(--muted);font:600 13px var(--body);cursor:pointer;padding:4px 2px;display:inline-flex;align-items:center;gap:7px}
 .nextbtn:hover{color:var(--ink)}
 .nextbtn .dot{width:7px;height:7px;border-radius:50%;background:var(--c2);box-shadow:0 0 0 3px color-mix(in srgb,var(--c2) 25%,transparent)}
 .nextbtn u{text-underline-offset:3px;text-decoration-thickness:1px}
@@ -561,7 +561,7 @@ dialog#palette{margin:12vh auto auto;width:min(640px,calc(100vw - 24px));border-
 .idea{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface)}
 .idea.flash{box-shadow:0 0 0 3px var(--c2)}
 .idea.mine{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-.idea .ig{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font:400 22px/1 var(--display);color:#fff}
+.idea .ig{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font:400 22px/1 var(--display);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .idea h4{margin:0;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .idea p{margin:2px 0 0;font-size:13px;color:var(--muted);line-height:1.4}
 .idea .vote{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px}
