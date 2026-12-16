@@ -349,6 +349,8 @@ ol.matches .sc small{color:var(--muted);font-size:12px;white-space:nowrap}
 ol.matches .rc{font:600 12px var(--mono);color:var(--muted);text-align:right}
 ol.matches .rc.up{color:var(--accent)}
 .rateline{margin:4px 0 6px;font-size:14px}
+.stats dd small{font:500 12px var(--body);color:var(--muted);margin-left:3px}
+.streakline{color:var(--accent);font-weight:600;margin-top:-4px}
 .tag{font:700 10.5px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid currentColor;border-radius:999px;padding:3px 6px}
 .acct{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .acct .who{margin:0;font-size:14px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
@@ -1366,6 +1368,31 @@ const Runs = {
   merge(list){ const all = this.all(), have = new Set(all.map(r => r.id)); let n = 0; for (const r of list) if (!have.has(r.id)){ all.push({...r, up:true}); n++; } if (n) this.save(all); return n; },
   markSent(ids){ const set = new Set(ids), all = this.all(); all.forEach(r => { if (set.has(r.id)) r.up = true; }); this.save(all); }
 };
+// Daily Flip streak: days in a row with a counted solve. Built from your history (which follows a signed-in
+// account to every device) and the solves remembered on this device. Alive until the end of the day after the last solve.
+const Streak = {
+  days(){
+    const set = new Set(Runs.of("flip").map(r => r.day).filter(Boolean));
+    try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i), m = /^otc-flip-(\d{4}-\d{2}-\d{2})$/.exec(k || ""); if (m) set.add(m[1]); } } catch(e){}
+    return [...set].sort();
+  },
+  num(k){ return Math.round(new Date(k + "T12:00:00").getTime()/864e5); },
+  get(){
+    const nums = [...new Set(this.days().map(k => this.num(k)))].sort((a, b) => a - b), today = this.num(dayKey());
+    let best = 0, run = 0, prev = null;
+    nums.forEach(n => { run = prev !== null && n === prev + 1 ? run + 1 : 1; best = Math.max(best, run); prev = n; });
+    const last = nums.length ? nums[nums.length - 1] : null, alive = last !== null && last >= today - 1;
+    return {cur: alive ? run : 0, best, today: last === today, total: nums.length};
+  },
+  days_(n){ return n + (n === 1 ? " day" : " days"); },
+  // one line for the puzzle and the picker
+  line(){
+    const st = this.get();
+    if (st.today) return st.cur > 1 ? `${this.days_(st.cur)} in a row. Come back tomorrow to make it ${st.cur + 1}.` : "Solved today. Come back tomorrow to start a streak.";
+    if (st.cur) return `${this.days_(st.cur)} in a row. Solve today's puzzle to make it ${st.cur + 1}.`;
+    return st.best > 1 ? `Your best streak is ${this.days_(st.best)}. Solve today's to start a new one.` : "";
+  }
+};
 // keep each game's personal best in step with the history
 const syncBests = () => GAME_IDS.forEach(g => { const b = Runs.best(g, "all"); if (b > LS.get("otc-best-" + g, 0)) LS.set("otc-best-" + g, b); });
 const myName = () => LS.get("otc-nick", "") || "Anonymous";
@@ -2113,7 +2140,8 @@ const DailyFlip = {
     box.innerHTML = `<div class="meta">Puzzle #${num} · par ${par}</div><div class="board" id="fb" role="grid" aria-label="Daily Flip board, 5 by 5"></div>
       <div class="meta" id="fstat" aria-live="off">0 taps · 0:00</div>
       <div class="flipbar"><button type="button" class="btn" id="fundo">Undo</button><button type="button" class="btn" id="freset">Reset</button></div>
-      <p class="note" style="text-align:center">${played ? "You solved today's puzzle with " + fmt(played.score) + " points. This round is practice." : "Your first solve today counts for the leaderboard."}</p>`;
+      <p class="note" style="text-align:center">${played ? "You solved today's puzzle with " + fmt(played.score) + " points. This round is practice." : "Your first solve today counts for the leaderboard."}</p>
+      ${Streak.line() ? `<p class="note streakline" style="text-align:center">${Streak.line()}</p>` : ""}`;
     const fb = $("#fb");
     let html = "";
     for (let r = 0; r < N; r++){ html += '<div role="row" style="display:contents">'; for (let c = 0; c < N; c++){ const i = r*N + c; html += `<button type="button" role="gridcell" class="cell" data-i="${i}" tabindex="${i === focusI ? 0 : -1}"></button>`; } html += "</div>"; }
@@ -2514,7 +2542,10 @@ const glyphs = {
   flip:'<span class="glyph g-flip" aria-hidden="true">' + [1,0,1,0,1,0,1,0,0].map(v => `<i class="${v?"on":""}"></i>`).join("") + '</span>'
 };
 $("#picker").innerHTML = GAMES.map(g => `<button type="button" class="pick" data-id="${g.id}" aria-pressed="false">${glyphs[g.id]}<span class="txt"><b>${g.name}</b><span data-tag>${g.tag}</span></span></button>`).join("");
-function refreshPicks(){ GAMES.forEach(g => { const b = LS.get("otc-best-" + g.id, 0), el = $(`.pick[data-id="${g.id}"] [data-tag]`); el.textContent = b ? "Your best: " + fmt(b) : g.tag; el.title = g.tag; }); }
+function refreshPicks(){ GAMES.forEach(g => {
+  const b = LS.get("otc-best-" + g.id, 0), el = $(`.pick[data-id="${g.id}"] [data-tag]`), st = g.id === "flip" ? Streak.get() : null;
+  el.textContent = st && st.cur > 1 ? `${st.cur}-day streak` + (st.today ? "" : " · play today") : b ? "Your best: " + fmt(b) : g.tag; el.title = g.tag;
+}); }
 refreshPicks();
 $("#picker").addEventListener("click", e => { const b = e.target.closest(".pick"); if (b && (!current || b.dataset.id !== current.id || !session)){ if (GAMES.some(g => g.id === b.dataset.id && g.dom)) autoFull(); select(b.dataset.id, true); } });
 
@@ -3893,6 +3924,7 @@ function finish(g, score, meta){
   $("#ovBest").textContent = g.id === "flip" ? `${meta.moves} taps · par ${meta.par} · ${Math.floor(meta.secs/60)}:${String(meta.secs%60).padStart(2,"0")}` : g.id === "strata" ? `${meta.layers} layer${meta.layers === 1 ? "" : "s"} · best ` + fmt(Math.max(prevBest, score)) : g.id === "roadmap" ? "Sprints " + meta.log.join(" · ") + " · best " + fmt(Math.max(prevBest, score)) : g.id === "merge" && meta.top ? `Top orb ${meta.top} ×${meta.topN} · best ` + fmt(Math.max(prevBest, score)) : "Best " + fmt(Math.max(prevBest, score));
   if (g.id === "merge" && meta.top && counted){ const b = LS.get("otc-mtop", null); if (!b || meta.top > b.s || (meta.top === b.s && meta.topN > b.n)){ LS.set("otc-mtop", {s:meta.top, n:meta.topN}); if (b) $("#ovBest").textContent += " · new top orb!"; } }
   $("#ovIn").hidden = true;
+  if (g.id === "flip" && counted){ const st = Streak.get(); refreshPicks(); if (st.cur > 1) $("#ovBest").textContent += ` · ${st.cur}-day streak` + (st.cur === st.best && st.cur > 2 ? ", your best!" : ""); }
   $("#ovSaved").textContent = !counted ? "Practice round: only your first solve each day counts." : Cloud.configured && score > 0 ? "Saved to your scores. Checking where you stand…" : "Saved to your scores.";
   $("#nick").value = LS.get("otc-nick", "");
   $("#nickErr").textContent = "";
@@ -4070,9 +4102,10 @@ const Mine = {
   render(){
     if (!current) return;
     const g = current.id, runs = Runs.of(g), best = Math.max(Runs.best(g, "all"), LS.get("otc-best-" + g, 0));
-    const cells = [["Best ever", best], ["Today", Runs.best(g, "day")], ["This week", Runs.best(g, "week")], ["Games played", runs.length]];
+    const st = g === "flip" ? Streak.get() : null;
+    const cells = st ? [["Best ever", best], ["Today", Runs.best(g, "day")], ["Streak", st.cur, " day"], ["Best streak", st.best, " day"]] : [["Best ever", best], ["Today", Runs.best(g, "day")], ["This week", Runs.best(g, "week")], ["Games played", runs.length]];
     $("#mineGame").textContent = current.name;
-    $("#stats").innerHTML = cells.map(([k, v], i) => `<div><dt>${k}</dt><dd${i < 3 && !v ? ' class="none"' : ""}>${i < 3 && !v ? "—" : fmt(v)}</dd></div>`).join("");
+    $("#stats").innerHTML = cells.map(([k, v, unit], i) => unit ? `<div><dt>${k}</dt><dd${v ? "" : ' class="none"'}>${v ? fmt(v) + `<small>${unit}${v === 1 ? "" : "s"}</small>` : "—"}</dd></div>` : `<div><dt>${k}</dt><dd${i < 3 && !v ? ' class="none"' : ""}>${i < 3 && !v ? "—" : fmt(v)}</dd></div>`).join("");
     const recent = runs.slice(-5).reverse();
     $("#recent").innerHTML = recent.length ? recent.map(r => `<li><span class="s">${fmt(r.s)}</span>${r.s && r.s === best ? '<span class="tag">best</span>' : ""}${tagsOf(r)}<span class="meta">${ago(r.t)}</span></li>`).join("") : '<li class="none">No games yet. Every finished game is saved here.</li>';
     const sv = Saves.get(g);
@@ -4231,6 +4264,7 @@ const HELP = [
   ["Challenges", "How does the challenge rating work?", "Each game you can challenge in has its own rating. Everyone starts at 1000. Only live matches against other players count, not bots: a win moves you up and a loss moves you down, by up to 32 points, and more when the other player is rated higher than you. Leaving a match counts as a loss. See the top players on the leaderboard's <b>Rated</b> tab.", "rating elo rank rated board wins losses"],
   ["Challenges", "What is my level?", "Your level in each game, from 1 to 6, comes from your best score there. Beat a bot at your level and you're offered one level up.", "level bot rating skill"],
   ["Getting started", "What are live tips?", "Short hints that pop up while you play, the first few times something happens. Turn them on or off with <b>Live tips while you play</b> on a game's start screen.", "tips hints coach guide toggle off"],
+  ["Scores", "How does the Daily Flip streak work?", "Solve the Daily Flip puzzle on days in a row to build a streak. It shows on the puzzle, the game's tile and Your scores, along with your best streak. Miss a day and it starts again. Practice rounds after your first solve don't add to it. Signed in, your streak follows you to every device.", "streak daily flip days in a row puzzle"],
   ["Scores", "Do my scores save?", "Yes. Every finished game is saved on this device straight away. Sign in and your scores also post to the leaderboard and follow you to every device.", "save scores history device"],
   ["Scores", "Can I stop and log my score?", "Yes. Press <b>Pause</b> and then <b>Log score</b>: the run ends and its points count. If you press <b>Restart</b> on a game with points, you're asked whether to log them first.", "pause log score stop end restart quit"],
   ["Scores", "Can I finish a game later?", "Yes. A game in progress saves every few seconds. Come back to it and press <b>Resume</b>; signed in, it waits for you on your other devices too.", "resume continue later save progress"],
