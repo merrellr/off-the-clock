@@ -716,6 +716,8 @@ body.full .toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
 .lb .wl{font-family:var(--mono);font-size:12px;color:var(--muted);margin-right:10px;font-weight:400}
 .corate{margin:0;font-weight:600;font-size:14px}
+.coask{margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));font-weight:600;font-size:14px}
+.coask .btn{margin-left:auto;min-height:36px;padding:6px 14px;font-size:13px}
 </style>
 </head>
 <body>
@@ -1005,6 +1007,7 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
     <p class="note" id="coText" style="margin:0"></p>
     <p class="note" id="coRec" style="margin:0"></p>
     <p class="corate" id="coRate" hidden></p>
+    <p class="coask" id="coAsk" hidden><span id="coAskT" role="timer"></span><button type="button" class="btn" id="coNo">Not now</button></p>
     <div class="row"><button type="button" class="btn primary" id="coAgain">Rematch</button><button type="button" class="btn" id="coChange">Change challenge</button><button type="button" class="btn" id="coClose" style="margin-left:auto">Close</button></div>
   </form>
 </dialog>
@@ -2937,6 +2940,7 @@ const Match = {
     this.m = {g, fmt:c.fmt, up:0, pl:l, bl:opp.lv || 1, name:opp.name || "Player", diff:c.d, round:1, wins:[0, 0], done:false, atk:0,
       peer:{id, uid:opp.uid, live:{}, cache:{}, seen:0, last:Date.now() + 15000, or:RATE0}};
     const p = this.m.peer, me = this.m;
+    Live.last = {uid:opp.uid, g:g.id};
     Rating.get(opp.uid, true).then(d => { p.or = Rating.of(d, g.id).r; });
     Rating.get(Cloud.user.uid);
     p.off = m.onSnapshot(Cloud.ref("gameChallenges", id, "live", opp.uid), snap => {
@@ -3115,7 +3119,8 @@ const Match = {
     $("#coText").textContent = (bo3 && m.wins[0] + m.wins[1] ? (r > 0 ? `You took ${m.wins[0]} rounds to ${m.wins[1]}. ` : r < 0 ? `${m.name} took ${m.wins[1]} rounds to ${m.wins[0]}. ` : "") + "Last round: " + m.why : m.why) + (m.offerUp ? " Ready for one level up?" : "");
     $("#coRec").textContent = this.recText(m.g.id);
     $("#coAgain").textContent = m.offerUp ? "Try one level up" : "Rematch";
-    this.next = null;
+    this.next = null; $("#coAsk").hidden = true;
+    this.overM = m;
     try { $("#chalOver").showModal(); } catch(e){ $("#chalOver").setAttribute("open", ""); }
     $("#coAgain").focus();
     if (r > 0) setTimeout(() => fireworks(0.8), 200);
@@ -3167,7 +3172,7 @@ window.addEventListener("pagehide", () => { const m = Match.m; if (m && m.peer &
    If nobody accepts, you play a bot at the level you asked for. */
 const ASK_SECS = 20, FRESH = 90000;
 const Live = {
-  list:[], uid:null, hbT:0, nT:0, offIn:null, seen:new Set(), inv:null, find:null, lastSt:"",
+  list:[], uid:null, hbT:0, nT:0, offIn:null, seen:new Set(), inv:null, find:null, last:null, lastSt:"",
   ok(){ return LS.get("otc-pvp-ok", true); },
   levels(){ const o = {}; CHAL_GAMES.forEach(g => { o[g] = playerLevel(g).l; }); return o; },
   state(){ if (Match.m && Match.m.peer) return "match"; if (Match.m || this.find || this.inv || (session && !session.paused && !session.over && current && !current.dom)) return "play"; return "idle"; },
@@ -3213,7 +3218,7 @@ const Live = {
   },
   // ask free players one at a time; with `only`, just that player (a rematch)
   async findPlayer(g, fmt, lvl, only){
-    const f = this.find = {g, fmt, lvl, stop:false};
+    const f = this.find = {g, fmt, lvl, only, stop:false};
     this.nudge(); Match.searching(true, only ? `Asking ${only.n}…` : "Looking for players…");
     let list;
     if (only) list = [only];
@@ -3236,7 +3241,11 @@ const Live = {
       const end = r => { if (over) return; over = true; clearInterval(tick); if (off) off(); done(r); };
       const status = () => { if (!f.stop) Match.searching(true, `Asking ${p.n} (level ${lv})… ${left}s`); };
       try { await m.setDoc(ref, {from:Cloud.user.uid, fromN:myName().slice(0, 12), to:p.uid, g:f.g, fmt:f.fmt, d:diffOf(f.g), lv:playerLevel(f.g).l, st:"open", t:m.serverTimestamp()}); }
-      catch(e){ console.warn("Off the Clock: challenge", e.code || e.message); return end("error"); }
+      catch(e){
+        // a resent write can be refused once the first copy has landed: check before giving up
+        let mine = false; try { const x = await m.getDoc(ref); mine = x.exists() && x.data().from === Cloud.user.uid; } catch(e2){}
+        if (!mine){ console.warn("Off the Clock: challenge", e.code || e.message); return end("error"); }
+      }
       f.cur = ref; status();
       const withdraw = async () => {
         try { await m.updateDoc(ref, {st:"cancelled"}); end("cancelled"); }
@@ -3262,12 +3271,27 @@ const Live = {
   incoming(id, c){
     if (this.seen.has(id)) return; this.seen.add(id);
     const age = c.t && c.t.toMillis ? Date.now() - c.t.toMillis() : 0;
-    const busy = Match.m || this.find || this.inv || !this.ok() || age > (ASK_SECS + 5)*1000;
+    // just after a match its result is still open: an invite then is fine, and one from the same player is a rematch
+    const onResult = !!(Match.m && Match.m.done && $("#chalOver").open), f = this.find;
+    const rematch = !!(this.last && this.last.uid === c.from && this.last.g === c.g);
+    // both pressed Rematch at once: one of you takes the other's invite, so the two don't cancel out
+    const mutual = !!((f && f.only && f.only.uid === c.from && f.g === c.g) || (rematch && Match.next === "again"));
+    if (mutual && Cloud.user.uid > c.from) return;   // leave it: they take yours and withdraw this one
+    const busy = (Match.m && !onResult) || (f && !mutual) || this.inv || !this.ok() || age > (ASK_SECS + 5)*1000;
     if (busy){ Cloud.m.updateDoc(Cloud.ref("gameChallenges", id), {st:"declined"}).catch(() => {}); return; }
+    if (mutual){ Match.next = null; this.stopFind(); this.inv = {id, c, left:ASK_SECS}; this.answer(true); return; }
     if (session && !session.over && !session.paused && !current.dom) session.pause(true);
     const g = GAMES.find(x => x.id === c.g);
+    if (onResult && rematch){
+      // on the result already: ask there, so Rematch simply says yes (a second dialog on top would block it)
+      const v = this.inv = {id, c, left:ASK_SECS, inline:true};
+      const tickR = () => { $("#coAskT").textContent = `${c.fromN} wants a rematch · ${v.left}s`; };
+      tickR(); $("#coAsk").hidden = false; $("#coAgain").textContent = "Accept rematch";
+      v.iv = setInterval(() => { if (this.inv !== v) return; v.left--; tickR(); if (v.left <= 0) this.answer(false); }, 1000);
+      Sound.play("whoosh"); say(`${c.fromN} wants a rematch`); this.nudge(); return;
+    }
     this.inv = {id, c, left:ASK_SECS};
-    $("#invTitle").textContent = `${c.fromN} challenges you`;
+    $("#invTitle").textContent = rematch ? `${c.fromN} wants a rematch` : `${c.fromN} challenges you`;
     $("#invText").textContent = `${g.name} · ${FMTS[c.fmt].name} · ${DIFF_NAME[c.d]}. ${c.fromN} is level ${c.lv} in ${g.name}; you're level ${playerLevel(c.g).l}.`;
     Promise.all([Rating.get(c.from, true), Rating.get(Cloud.user.uid)]).then(([d]) => {
       if (!this.inv || this.inv.id !== id) return;
@@ -3282,14 +3306,19 @@ const Live = {
   },
   async answer(yes){
     const v = this.inv; if (!v) return;
-    clearInterval(v.iv); this.inv = null; if ($("#invite").open) $("#invite").close();
+    clearInterval(v.iv); this.inv = null; if (v.inline) this.unask(); else if ($("#invite").open) $("#invite").close();
     const m = Cloud.m, ref = Cloud.ref("gameChallenges", v.id);
     if (!yes){ m.updateDoc(ref, {st:"declined"}).catch(() => {}); this.nudge(); return; }
     try { await m.updateDoc(ref, {st:"accepted", at:m.serverTimestamp()}); }
     catch(e){ toast(`${v.c.fromN} has withdrawn the challenge.`); this.nudge(); return; }
+    // leave the last match's result quietly before the new one starts
+    if (Match.m && Match.m.done){ Match.next = null; Match.abort(); }
+    if ($("#chalOver").open) $("#chalOver").close();
+    if ($("#chal").open) $("#chal").close();
     Match.startPeer(v.id, v.c, {uid:v.c.from, name:v.c.fromN, lv:v.c.lv});
   },
-  gone(){ const v = this.inv; if (!v) return; clearInterval(v.iv); this.inv = null; if ($("#invite").open) $("#invite").close(); toast(`${v.c.fromN} withdrew the challenge.`); this.nudge(); }
+  unask(){ $("#coAsk").hidden = true; const m = Match.overM; $("#coAgain").textContent = m && m.offerUp ? "Try one level up" : "Rematch"; },
+  gone(){ const v = this.inv; if (!v) return; clearInterval(v.iv); this.inv = null; if (v.inline) this.unask(); else if ($("#invite").open) $("#invite").close(); toast(`${v.c.fromN} withdrew the challenge.`); this.nudge(); }
 };
 if (EMU){ window.otcMatch = Match; window.otcLive = Live; }   // for the emulator tests
 $("#invYes").addEventListener("click", () => Live.answer(true));
@@ -3320,11 +3349,16 @@ $("#chGo").addEventListener("click", () => {
   }
   $("#chal").close(); Match.start(f, lvl === "1" ? 1 : 0);
 });
-$("#coAgain").addEventListener("click", () => { Match.next = "again"; $("#chalOver").close(); });
+$("#coAgain").addEventListener("click", () => { if (Live.inv && Live.inv.inline){ Live.answer(true); return; } Match.next = "again"; $("#chalOver").close(); });
+$("#coNo").addEventListener("click", () => { Live.answer(false); $("#coAgain").focus(); });
 $("#coChange").addEventListener("click", () => { Match.next = "change"; $("#chalOver").close(); });
 $("#coClose").addEventListener("click", () => $("#chalOver").close());
 $("#chalOver").addEventListener("close", () => {
-  const m = Match.m, next = Match.next; Match.next = null;
+  // the close event comes a moment later: act only if this result's match is still the current one (a rematch may have taken over)
+  if (Live.inv && Live.inv.inline) Live.answer(false);
+  const m = Match.overM; Match.overM = null;
+  if (!m || Match.m !== m){ Match.next = null; return; }
+  const next = Match.next; Match.next = null;
   if (!m) return;
   // a win at your level offers the next level up
   const up = m.offerUp ? 1 : m.up;
