@@ -22,6 +22,7 @@
 <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<script src="/pa-analytics.js"></script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Off the Clock">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -831,7 +832,7 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
       </div>
     </aside>
   </main>
-  <footer data-pane="learn">Off the Clock &middot; finished games are saved automatically, and only your nickname appears on the boards. <button type="button" class="linkbtn" id="ideasFoot" style="font-size:inherit">Vote for the next game</button> · <button type="button" class="linkbtn" id="helpFoot" style="font-size:inherit">Help</button> · <a href="https://assessment.productadvisory.co/">Back to Product Advisory</a></footer>
+  <footer data-pane="learn">Off the Clock &middot; finished games are saved automatically, and only your nickname appears on the boards. <button type="button" class="linkbtn" id="ideasFoot" style="font-size:inherit">Vote for the next game</button> · <button type="button" class="linkbtn" id="helpFoot" style="font-size:inherit">Help</button> · <button type="button" class="linkbtn" style="font-size:inherit" onclick="window.PAAnalytics&&PAAnalytics.settings()">Cookie settings</button> · <a href="https://assessment.productadvisory.co/">Back to Product Advisory</a></footer>
   <section class="morepane" id="morePane" data-pane="more" aria-labelledby="moreTitle">
     <h2 id="moreTitle">More</h2>
     <div class="mlist">
@@ -1471,7 +1472,7 @@ const Cloud = {
       if (EMU){ m.connectAuthEmulator(this.auth, "http://127.0.0.1:9099", {disableWarnings:true}); m.connectFirestoreEmulator(this.db, "127.0.0.1", 8080); }
       this.user = await new Promise(res => { const off = m.onAuthStateChanged(this.auth, u => { off(); res(u); }); });
       this.ok = true;
-      m.onAuthStateChanged(this.auth, u => { const was = this.user && this.user.uid; this.user = u; Account.render(); Live.auth(); if (u && u.uid !== was) this.syncing = this.joined(); });
+      m.onAuthStateChanged(this.auth, u => { const was = this.user && this.user.uid; this.user = u; try { if (u) PAAnalytics.identify(u.uid); else if (was) PAAnalytics.reset(); } catch(e){} Account.render(); Live.auth(); if (u && u.uid !== was) this.syncing = this.joined(); });
       if (EMU) window.otcCloud = this;   // lets the emulator tests sign in without a pop-up
       Account.render(); Live.auth(); Live.poll();
       if (this.user){ this.syncing = this.joined(); Rating.flush(); }
