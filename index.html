@@ -957,6 +957,7 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
   <form method="dialog" class="dlg">
     <h2 id="sndTitle">Sound</h2>
     <label class="chk"><input type="checkbox" id="fxOn"> Sound effects</label>
+    <label class="chk" id="vibRow" hidden><input type="checkbox" id="vibOn"> Vibration</label>
     <fieldset class="seg-group"><legend>Music</legend>
       <div class="musics" id="musics"></div>
     </fieldset>
@@ -1088,6 +1089,23 @@ const STYLES = {
     mel:seq("72 . . . . . 74 . 76 . . . . . . . | 71 . . . . . 72 . 74 . . . . . . . | 72 . . . 77 . . . 76 . . . 74 . . . | 74 . . . 71 . . . 67 . . . . . . .")}
 };
 let onSound = null;   // the live guide listens for game moments through their sounds
+// A light buzz on phones that can (Android; iPhone browsers don't offer it). It follows the game's sounds, on its own switch.
+const Haptics = {
+  can: typeof navigator.vibrate === "function" && matchMedia("(pointer: coarse)").matches,
+  on: LS.get("otc-vib", true), last:0,
+  // ms, or on/off patterns for the bigger moments; sounds missing here don't buzz (music, steady warnings)
+  P: {tick:6, tock:8, swap:8, pop:8, drop:10, load:6, cut:12, merge:12, cash:12, thud:18, zap:[10, 30, 10],
+      combo:[12, 30, 12], big:[18, 40, 28], target:[14, 30, 14], clear:[18, 40, 28], levelup:[18, 40, 28], life:[12, 30, 12],
+      power:[12, 30, 12], best:[20, 50, 20, 50, 40], miss:[40, 60, 40], over:[60, 80, 60], whoosh:[20, 60, 20], sweep:10},
+  set(v){ this.on = v; LS.set("otc-vib", v); },
+  buzz(name){
+    if (!this.can || !this.on || document.hidden) return;
+    const p = this.P[name]; if (p == null) return;
+    // small taps at most every 70ms, so fast chains stay a light patter; patterns always go through
+    const now = performance.now(); if (!Array.isArray(p) && now - this.last < 70) return; this.last = now;
+    try { navigator.vibrate(p); } catch(e){}
+  }
+};
 const Sound = {
   ctx:null, out:null, fxBus:null, musBus:null, noiseBuf:null,
   fx: LS.get("otc-fx", true), music: LS.get("otc-music", "theme"), game:"merge", vol: LS.get("otc-vol", 0.7),
@@ -1153,6 +1171,7 @@ const Sound = {
   // effects
   play(name, x = 0){
     if (onSound) onSound(name);
+    Haptics.buzz(name);
     if (!this.fx || !this.ctx || this.ctx.state !== "running") return;
     const now = this.ctx.currentTime;
     // the same quick sound at most once every 30ms, so chains don't turn into noise
@@ -1307,11 +1326,12 @@ const soundLabel = () => { const sb = $("#soundBtn"); sb.classList.toggle("muted
 soundLabel();
 $("#soundBtn").addEventListener("click", () => {
   if (session && !current.dom) session.pause(true);
-  $("#fxOn").checked = Sound.fx; $("#volIn").value = Sound.vol;
+  $("#fxOn").checked = Sound.fx; $("#volIn").value = Sound.vol; $("#vibRow").hidden = !Haptics.can; $("#vibOn").checked = Haptics.on;
   document.querySelectorAll('#musics input').forEach(i => i.checked = i.value === Sound.music);
   try { $("#sound").showModal(); } catch(e){ $("#sound").setAttribute("open", ""); }
 });
 $("#fxOn").addEventListener("change", e => { Sound.setFx(e.target.checked); Sound.play("tick"); soundLabel(); Prefs.changed(); });
+$("#vibOn").addEventListener("change", e => { Haptics.set(e.target.checked); if (e.target.checked) Haptics.buzz("big"); });
 $("#musics").addEventListener("change", e => { if (e.target.name === "music"){ Sound.setMusic(e.target.value); soundLabel(); Prefs.changed(); } });
 $("#volIn").addEventListener("input", e => { Sound.setVol(+e.target.value); });
 $("#volIn").addEventListener("change", () => { Sound.play("merge", 2); Prefs.changed(); });
@@ -4312,6 +4332,7 @@ const HELP = [
   ["This site", "Does it work offline?", "Yes. Once you've opened the site, the games are kept on your device, so they open and play with no connection, on a plane or underground. Your scores save on the device and post to the leaderboard when you're back online. Live challenges against players need a connection; bots work offline. Add it to your Home Screen (<b>More</b>, then <b>Add to Home Screen</b>) to open it like an app.", "offline no signal plane wifi internet connection airplane"],
   ["This site", "Can I change how it looks?", "Yes. <b>Make it yours</b> (the sliders button at the top) sets light or dark, the accent colour, text size and motion. Your choice follows you to www.productadvisory.co and the assessment on this browser.", "dark mode light theme text size accent colour color motion"],
   ["This site", "How do I turn the sound off?", "Use the speaker button at the top. It sets sound effects, the music (each game has its own tune) and the volume.", "sound music mute volume quiet audio"],
+  ["This site", "Can my phone buzz as I play?", "On Android, yes: merges, drops, bonuses and the end of a game come with a light buzz. Turn it off with <b>Vibration</b> in the speaker button's settings. iPhone and iPad browsers don't let web pages vibrate, so the switch only shows on phones that can.", "vibration vibrate haptics haptic buzz android phone"],
   ["This site", "Are there keyboard shortcuts?", "<kbd>P</kbd> pauses, <kbd>Ctrl</kbd> <kbd>K</kbd> (or <kbd>/</kbd>) opens search, and each game lists its own keys under <b>How to play</b>.", "keyboard shortcuts keys pause search"]
 ];
 const words = t => String(t).toLowerCase().replace(/<[^>]+>/g, " ").split(/[^a-z0-9]+/).filter(w => w.length > 1);
