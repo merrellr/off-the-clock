@@ -728,7 +728,6 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
   <nav class="pa-links" id="paLinks" aria-label="Main">
     <a href="#" data-go="games" aria-current="page">Games</a>
     <a href="#ideas" data-go="ideas">Coming soon</a>
-    <a href="https://assessment.productadvisory.co/lms-dashboard">Learning</a>
     <button type="button" class="pa-m-only" data-pa="help">Help</button>
     <button type="button" class="pa-m-only" data-pa="tour">Take the tour</button>
     <button type="button" class="pa-m-only" data-pa="prefs">Make it yours</button>
@@ -832,7 +831,7 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
       </div>
     </aside>
   </main>
-  <footer data-pane="learn">Off the Clock &middot; finished games are saved automatically, and only your nickname appears on the boards. <button type="button" class="linkbtn" id="ideasFoot" style="font-size:inherit">Vote for the next game</button> · <button type="button" class="linkbtn" id="helpFoot" style="font-size:inherit">Help</button> · <button type="button" class="linkbtn" style="font-size:inherit" onclick="window.PAAnalytics&&PAAnalytics.settings()">Cookie settings</button> · <a href="https://assessment.productadvisory.co/">Back to Product Advisory</a></footer>
+  <footer data-pane="learn">Off the Clock &middot; finished games are saved automatically, and only your nickname appears on the boards. <button type="button" class="linkbtn" id="ideasFoot" style="font-size:inherit">Vote for the next game</button> · <button type="button" class="linkbtn" id="helpFoot" style="font-size:inherit">Help</button> · <button type="button" class="linkbtn" style="font-size:inherit" onclick="window.PAAnalytics&&PAAnalytics.settings()">Cookie settings</button></footer>
   <section class="morepane" id="morePane" data-pane="more" aria-labelledby="moreTitle">
     <h2 id="moreTitle">More</h2>
     <div class="mlist">
@@ -848,7 +847,6 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
       <button type="button" data-m="sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span><b>Sound</b><small>Effects, music and volume</small></span></button>
     </div>
     <div class="mlist">
-      <a href="https://assessment.productadvisory.co/lms-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2Z"/><path d="M8 7h8"/></svg><span><b>Learning</b><small>Product Advisory courses</small></span></a>
       <a href="https://portfolio.productadvisory.co/contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4Z"/></svg><span><b>Send feedback</b><small>We read every note</small></span></a>
     </div>
     <p class="note mfoot">Off the Clock &middot; a side project by Robert Merrell &middot; Beta</p>
@@ -4406,8 +4404,7 @@ const Shell = {
       {g:"Pages", t:"Coming soon & ideas", s:"Vote for the next game, or suggest one", i:"★", run:() => Ideas.open()},
       {g:"Pages", t:"Your scores", s:"Your best and recent runs", i:"#", run:() => { View.leave(); $("#minePanel").scrollIntoView({block:"start"}); }},
       {g:"Pages", t:"Leaderboard", s:"Today, this week and all time", i:"≡", run:() => { View.leave(); $("#lbPanel").scrollIntoView({block:"start"}); }},
-      Cloud.signedIn ? {g:"Pages", t:"Sign out", i:"→", run:() => Cloud.signOut()} : {g:"Pages", t:"Sign in or create an account", i:"→", run:() => SignIn.open()},
-      {g:"Pages", t:"Learning: courses and the assessment", i:"↗", run:() => { location.href = "https://assessment.productadvisory.co/lms-dashboard"; }}
+      Cloud.signedIn ? {g:"Pages", t:"Sign out", i:"→", run:() => Cloud.signOut()} : {g:"Pages", t:"Sign in or create an account", i:"→", run:() => SignIn.open()}
     ];
     const games = GAMES.map(g => ({g:"Games", t:g.name, s:g.tag, i:g.name[0], run:go(g.id), k:g.how.join(" ")}));
     const ideas = (Ideas.list.length ? Ideas.list : IDEAS).filter(d => d.status !== "released").map(d => ({g:"Coming soon", t:d.title, s:d.blurb, i:d.m || "•", run:() => Ideas.open(false, d.id)}));
