@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Off the Clock — six small, thinky games</title>
+<title>Off the Clock: six small, thinky games</title>
 <meta name="description" content="Six small, thinky games for a break: Merge Jar, Strata, Stackwise, Bloom, Roadmap and the Daily Flip puzzle.">
 <link rel="canonical" href="https://games.productadvisory.co/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://games.productadvisory.co/">
 <meta property="og:site_name" content="Off the Clock">
-<meta property="og:title" content="Off the Clock — six small, thinky games">
-<meta property="og:description" content="Merge Jar, Strata, Stackwise, Bloom, Roadmap and a Daily Flip puzzle. Free, no sign-up, plays on any phone or laptop.">
+<meta property="og:title" content="Off the Clock: six small, thinky games">
+<meta property="og:description" content="Merge Jar, Strata, Stackwise, Bloom, Roadmap and a Daily Flip puzzle. Free, no sign up, plays on any phone or laptop.">
 <meta property="og:image" content="https://games.productadvisory.co/images/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -888,7 +888,7 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
     <label class="fld" data-for="up">Your name <input id="siName" autocomplete="name" maxlength="80"><small>Private. The leaderboard shows only your nickname.</small></label>
     <label class="fld" data-for="in up reset">Email <input id="siEmail" type="email" autocomplete="email" inputmode="email" maxlength="200"></label>
     <label class="fld" data-for="in up">Password <input id="siPw" type="password" autocomplete="current-password" maxlength="200"></label>
-    <label class="fld" data-for="code">6-digit code <input id="siCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></label>
+    <label class="fld" data-for="code">6 digit code <input id="siCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></label>
     <label class="chk small" data-for="up"><input type="checkbox" id="siTerms"> <span>I agree to the <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
     <p class="err" id="siErr" role="alert"></p>
     <p class="ok" id="siMsg" role="status"></p>
@@ -940,7 +940,7 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
 <dialog class="sheet" id="help" aria-labelledby="helpTitle"><div class="dlg">
   <div class="shead"><h2 id="helpTitle">Help</h2><button type="button" class="x" data-close aria-label="Close">&times;</button></div>
   <p class="lead">Search the answers below, take the tour, or tell us what's missing.</p>
-  <button type="button" class="tourcard" id="helpTour"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z"/><path d="M9 4.5v13M15 6.75v13"/></svg></span><span><b>Take the tour of this page</b><small>A click-through guide, about a minute</small></span></button>
+  <button type="button" class="tourcard" id="helpTour"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z"/><path d="M9 4.5v13M15 6.75v13"/></svg></span><span><b>Take the tour of this page</b><small>A click through guide, about a minute</small></span></button>
   <button type="button" class="tourcard" id="helpTut"><span class="ti"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span><b id="helpTutName">Watch the tutorial</b><small>How this game works, step by step</small></span></button>
   <input type="search" class="hq" id="helpQ" placeholder="What do you need help with?" aria-label="Search help" autocomplete="off">
   <div id="helpList"></div>
@@ -982,7 +982,7 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
     <h2 id="chTitle">Challenge a bot</h2>
     <p class="note" style="margin:0">Fill your attack bar with bonus moves to send obstacles at your opponent. They fire back. Challenge games don't go on the leaderboard.</p>
     <div class="chrow" id="chVsRow"><span class="chlbl" id="chVsLbl">Play against</span><div class="seg" id="chVs" role="radiogroup" aria-labelledby="chVsLbl"><button type="button" role="radio" data-v="player">A player</button><button type="button" role="radio" data-v="bot">A bot</button></div><p class="hint" id="chVsNote"></p></div>
-    <div class="chrow"><span class="chlbl" id="chFmtLbl">Format</span><div class="seg" id="chFmt" role="radiogroup" aria-labelledby="chFmtLbl"><button type="button" role="radio" data-v="race">2-minute race</button><button type="button" role="radio" data-v="last">Last one standing</button><button type="button" role="radio" data-v="bo3">Best of 3</button></div><p class="hint" id="chFmtNote"></p></div>
+    <div class="chrow"><span class="chlbl" id="chFmtLbl">Format</span><div class="seg" id="chFmt" role="radiogroup" aria-labelledby="chFmtLbl"><button type="button" role="radio" data-v="race">2 minute race</button><button type="button" role="radio" data-v="last">Last one standing</button><button type="button" role="radio" data-v="bo3">Best of 3</button></div><p class="hint" id="chFmtNote"></p></div>
     <div class="chrow"><span class="chlbl" id="chLvlLbl">Opponent</span><div class="seg" id="chLvl" role="radiogroup" aria-labelledby="chLvlLbl"><button type="button" role="radio" data-v="any">Anyone</button><button type="button" role="radio" data-v="0">Your level</button><button type="button" role="radio" data-v="1">One level up</button></div><p class="hint" id="chLvlNote"></p></div>
     <label class="chk small" id="chOkRow"><input type="checkbox" id="chOk"> Let other players challenge me</label>
     <p class="chstatus" id="chStatus" role="status" hidden></p>
@@ -1001,7 +1001,7 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
 </dialog>
 <dialog id="chalOver" aria-labelledby="coTitle">
   <form class="dlg" method="dialog">
-    <div class="eyebrow" id="coGame">Merge Jar · 2-minute race</div>
+    <div class="eyebrow" id="coGame">Merge Jar · 2 minute race</div>
     <h2 id="coTitle">You win</h2>
     <div class="vsres"><div><small>You</small><b id="coMe">0</b></div><span aria-hidden="true">vs</span><div><small id="coBotName">Bot</small><b id="coBot">0</b></div></div>
     <p class="note" id="coText" style="margin:0"></p>
@@ -1301,7 +1301,7 @@ const Look = {
   migrate(){ const o = LS.get("otc-theme", null); if (o){ if (!this.read().mode) this.set("mode", o); try { localStorage.removeItem("otc-theme"); } catch(e){} } }
 };
 $("#themeBtn").addEventListener("click", () => { Look.set("mode", darkNow() ? "light" : "dark"); Shell.syncPrefs(); });
-/* ---------- sign-in dialog ---------- */
+/* ---------- sign in dialog ---------- */
 $("#ovIn").addEventListener("click", () => {
   const token = pending;
   SignIn.open(async () => {
@@ -1377,7 +1377,7 @@ const Runs = {
   all(){
     const runs = LS.get("otc-runs", null);
     if (runs) return runs;
-    // the old browser-only leaderboard becomes the start of your history
+    // the old browser only leaderboard becomes the start of your history
     const old = LS.get("otc-scores", []).map(r => ({id:newId(), g:r.g, s:Math.round(r.s), t:r.t, day:dayKey(new Date(r.t)), week:weekKey(new Date(r.t))}));
     LS.set("otc-runs", old); return old;
   },
@@ -1390,7 +1390,7 @@ const Runs = {
   merge(list){ const all = this.all(), have = new Set(all.map(r => r.id)); let n = 0; for (const r of list) if (!have.has(r.id)){ all.push({...r, up:true}); n++; } if (n) this.save(all); return n; },
   markSent(ids){ const set = new Set(ids), all = this.all(); all.forEach(r => { if (set.has(r.id)) r.up = true; }); this.save(all); }
 };
-// Daily Flip streak: days in a row with a counted solve. Built from your history (which follows a signed-in
+// Daily Flip streak: days in a row with a counted solve. Built from your history (which follows a signed in
 // account to every device) and the solves remembered on this device. Alive until the end of the day after the last solve.
 const Streak = {
   days(){
@@ -1565,7 +1565,7 @@ const Cloud = {
     toast("Signed out");
   }
 };
-// forget the signed-in player's scores and saves on this device (their account keeps them)
+// forget the signed in player's scores and saves on this device (their account keeps them)
 function clearDevice(){
   ["otc-runs", "otc-scores", "otc-nick", "otc-uid", "otc-mtop", "otc-matches", "otc-sndt", ...GAME_IDS.flatMap(g => ["otc-best-" + g, "otc-save-" + g])].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
   LS.set("otc-runs", []);
@@ -1582,20 +1582,20 @@ const AUTH_ERR = {
   "auth/user-not-found":"That email and password don't match.",
   "auth/user-disabled":"This account is turned off. Contact Product Advisory for help.",
   "auth/too-many-requests":"Too many tries. Wait a few minutes, then try again.",
-  "auth/network-request-failed":"We couldn't reach the sign-in service. Check your connection, then try again.",
-  "auth/popup-blocked":"Your browser blocked the Google window. Allow pop-ups for this site, then try again.",
-  "auth/unauthorized-domain":"Sign-in isn't switched on for this site yet. Please try again later.",
+  "auth/network-request-failed":"We couldn't reach the sign in service. Check your connection, then try again.",
+  "auth/popup-blocked":"Your browser blocked the Google window. Allow pop ups for this site, then try again.",
+  "auth/unauthorized-domain":"Sign in isn't switched on for this site yet. Please try again later.",
   "auth/operation-not-allowed":"That way of signing in isn't available right now.",
   "auth/invalid-verification-code":"That code didn't match. Codes change every 30 seconds, so try the current one.",
   "auth/invalid-totp-code":"That code didn't match. Codes change every 30 seconds, so try the current one.",
-  "auth/missing-code":"Enter the 6-digit code from your authenticator app."
+  "auth/missing-code":"Enter the 6 digit code from your authenticator app."
 };
 const QUIET = new Set(["auth/popup-closed-by-user", "auth/cancelled-popup-request", "auth/user-cancelled"]);
 const SignIn = {
   mode:"in", mfa:null, back:null,
   open(then, mode){
     this.back = then || null;
-    if (!Cloud.ok){ Cloud.init().then(on => on ? this.open(then, mode) : toast("Sign-in can't be reached right now. Please try again in a moment.")); return; }
+    if (!Cloud.ok){ Cloud.init().then(on => on ? this.open(then, mode) : toast("Sign in can't be reached right now. Please try again in a moment.")); return; }
     if (session && !current.dom) session.pause(true);
     if ($("#over").open) $("#over").close();
     this.show(mode === "up" ? "up" : "in");
@@ -1606,7 +1606,7 @@ const SignIn = {
     this.mode = mode; const dlg = $("#signin");
     dlg.dataset.mode = mode;
     $("#siTitle").textContent = {in:"Sign in", up:"Create your account", reset:"Reset your password", code:"Enter your code"}[mode];
-    $("#siLede").textContent = {in:"Use your Product Advisory account, the same one as the assessment. Signing in posts your scores to the leaderboard and keeps your games on every device.", up:"One free account for Off the Clock and the Product Advisory assessment.", reset:"Enter your email and we'll send you a link to choose a new password.", code:"Open your authenticator app and enter the current 6-digit code for Product Advisory."}[mode];
+    $("#siLede").textContent = {in:"Use your Product Advisory account, the same one as the assessment. Signing in posts your scores to the leaderboard and keeps your games on every device.", up:"One free account for Off the Clock and the Product Advisory assessment.", reset:"Enter your email and we'll send you a link to choose a new password.", code:"Open your authenticator app and enter the current 6 digit code for Product Advisory."}[mode];
     $("#siSubmit").textContent = {in:"Sign in", up:"Create account", reset:"Send reset link", code:"Verify"}[mode];
     $("#siPw").autocomplete = mode === "up" ? "new-password" : "current-password";
     $("#tabIn").setAttribute("aria-pressed", mode === "in" ? "true" : "false"); $("#tabUp").setAttribute("aria-pressed", mode === "up" ? "true" : "false");
@@ -1615,7 +1615,7 @@ const SignIn = {
     if (mode === "code") $("#siCode").focus();
   },
   err(t){ $("#siErr").textContent = t; },
-  // leaving the page: forget a half-done second step and the typed password
+  // leaving the page: forget a half done second step and the typed password
   reset(){ if (this.mfa){ this.mfa.reject(Object.assign(new Error("cancelled"), {code:"auth/user-cancelled"})); this.mfa = null; } $("#siPw").value = ""; $("#siCode").value = ""; },
   busy(on){ $("#signin").querySelectorAll("button, input").forEach(b => { if (on) b.dataset.was = b.disabled ? "1" : ""; b.disabled = on ? true : b.dataset.was === "1"; }); },
   // The account may ask for a second step: a code from an authenticator app.
@@ -1680,7 +1680,7 @@ const SignIn = {
       const isNew = !!(m.getAdditionalUserInfo(r) || {}).isNewUser;
       if (isNew) m.setDoc(Cloud.ref("progress", r.user.uid), {agreedToTermsAt:new Date().toISOString()}, {merge:true}).catch(() => {});
       this.done(isNew);
-    } catch(e){ if (!QUIET.has(e.code)) this.err(AUTH_ERR[e.code] || "Google sign-in didn't work. Try again."); }
+    } catch(e){ if (!QUIET.has(e.code)) this.err(AUTH_ERR[e.code] || "Google sign in didn't work. Try again."); }
   }
 };
 
@@ -2158,7 +2158,7 @@ const DailyFlip = {
     // the clock only runs while the page is open
     S.snap = () => solved || !hist.length ? null : {score:0, state:{b:b.slice(), hist:hist.slice(), elapsed:Math.round(elapsed*10)/10}};
     const box = $("#flip"); box.hidden = false; cv.hidden = true;
-    setScore("—", "Score");
+    setScore("None", "Score");
     box.innerHTML = `<div class="meta">Puzzle #${num} · par ${par}</div><div class="board" id="fb" role="grid" aria-label="Daily Flip board, 5 by 5"></div>
       <div class="meta" id="fstat" aria-live="off">0 taps · 0:00</div>
       <div class="flipbar"><button type="button" class="btn" id="fundo">Undo</button><button type="button" class="btn" id="freset">Reset</button></div>
@@ -2207,7 +2207,7 @@ const DailyFlip = {
 /* ======================================================================
    5. BLOOM  (one tap, chain reactions)
    ====================================================================== */
-// Bloom's power-up dots: what each does when it blooms, its color and its mark
+// Bloom's power up dots: what each does when it blooms, its color and its mark
 const BLOOM_PU = {
   big:  {name:"Big bloom", say:"opens a bloom nearly twice as wide.", mark:"◎", col:() => orbColor(6)},
   life: {name:"Extra life", say:"gives you one more life.", mark:"♥", col:() => T.danger},
@@ -2220,9 +2220,9 @@ const ARROWS = {r:[[1, 0], "→"], l:[[-1, 0], "←"], u:[[0, -1], "↑"], d:[[0
 const Bloom = {
   id:"bloom", name:"Bloom", tag:"One tap, big chains", canvas:[360, 540],
   intro:"Dots drift across the field. You get one tap a round: it opens a bloom, and any dot that touches a bloom blooms too. Catch enough dots to clear the round.",
-  how:["Tap or click once to open a bloom. That is your only tap this round.", "A dot that touches a bloom blooms too, so one tap can set off a long chain.", "Catch at least the target number of dots to clear the round.", "Miss the target and you lose a life. You get three, or four on Easy.", "From round 7 (round 10 on Donut) blooms get smaller and close sooner, and after round 20 the target keeps rising.", "Power-up dots (bigger, with a white mark) do something extra when they bloom: see the list below.", "On the Donut map, a hole in the middle blocks blooms and beams and grows each round. Points ×1.2.", "Keys: arrows move the aim, <kbd>Space</kbd> blooms, <kbd>P</kbd> pauses."],
+  how:["Tap or click once to open a bloom. That is your only tap this round.", "A dot that touches a bloom blooms too, so one tap can set off a long chain.", "Catch at least the target number of dots to clear the round.", "Miss the target and you lose a life. You get three, or four on Easy.", "From round 7 (round 10 on Donut) blooms get smaller and close sooner, and after round 20 the target keeps rising.", "Power up dots (bigger, with a white mark) do something extra when they bloom: see the list below.", "On the Donut map, a hole in the middle blocks blooms and beams and grows each round. Points ×1.2.", "Keys: arrows move the aim, <kbd>Space</kbd> blooms, <kbd>P</kbd> pauses."],
   extra(){
-    return '<h3>Power-ups</h3><ul class="pus">' + BLOOM_POWERS.map(k => { const q = BLOOM_PU[k]; return `<li><span class="pu" style="background:${q.col()}" aria-hidden="true">${q.mark}</span><span><b>${q.name}</b> ${q.say}</span></li>`; }).join("") + "</ul>";
+    return '<h3>Power ups</h3><ul class="pus">' + BLOOM_POWERS.map(k => { const q = BLOOM_PU[k]; return `<li><span class="pu" style="background:${q.col()}" aria-hidden="true">${q.mark}</span><span><b>${q.name}</b> ${q.say}</span></li>`; }).join("") + "</ul>";
   },
   start(S, over, sv){
     const W = VW, H = VH, TOP = 58, L = 6, RT = W - 6, B = H - 6, DR = 6, BR = 42;
@@ -2259,7 +2259,7 @@ const Bloom = {
         do { x = L+PR + Math.random()*(RT-L-2*PR); y = TOP+PR + Math.random()*(B-TOP-2*PR); } while (!outside(x, y, PR + 6) && ++tries < 200);
         dots.push({x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, c:i % 10});
       }
-      // a few dots each round are power-ups; more as the rounds go on, and at most one extra life
+      // a few dots each round are power ups; more as the rounds go on, and at most one extra life
       const n = level <= 8 ? Math.min(4, 1 + Math.floor((level - 1)/2)) : Math.max(1, 4 - Math.floor((level - 8)/4)), pool = ["big", "big", "row", "col", "arrow", "row", "col"];
       for (let i = 0; i < n; i++){
         const d = dots[i*7 % dots.length]; if (d.p) continue;
@@ -2298,7 +2298,7 @@ const Bloom = {
       }
       return Math.max(0, r);
     };
-    // a dot blooms: points, the chain grows, and a power-up does its extra thing
+    // a dot blooms: points, the chain grows, and a power up does its extra thing
     function catchDot(d, depth){
       const pts = Math.round(10*depth*mult());
       blooms.push({x:d.x, y:d.y, age:0, d:depth, c:d.c, big:d.p === "big" ? 1 : 0});
@@ -2429,7 +2429,7 @@ const RM_THEMES = [{n:"Growth", c:6}, {n:"Quality", c:4}, {n:"Platform", c:8}];
 const rmCol = th => T.dark ? orbColor(RM_THEMES[th].c) : ["#2b67b8", "#1f7a48", "#8a3fbb"][th];
 const rmInk = th => T.dark ? orbInk(RM_THEMES[th].c) : "#ffffff";
 const RM_NAMES = [
-  ["Referral program", "Pricing page", "Onboarding checklist", "Usage dashboard", "Free trial", "In-app tips", "Team invites"],
+  ["Referral program", "Pricing page", "Onboarding checklist", "Usage dashboard", "Free trial", "In app tips", "Team invites"],
   ["Bug bash", "Perf pass", "Accessibility fixes", "Crash reporting", "Flaky tests", "Clearer errors", "Dark mode"],
   ["SSO", "Audit log", "API rate limits", "Data export", "Billing v2", "Webhooks", "Search index"]
 ];
@@ -2437,7 +2437,7 @@ const RM_SHAPES = [[1,1], [2,1], [2,1], [3,1], [2,2], [4,1], [3,2], [4,2], [1,2]
 const Roadmap = {
   id:"roadmap", name:"Roadmap", tag:"Plan the best quarter", dom:true,
   intro:"Fit the most valuable features into each sprint. Five sprints make a quarter.",
-  how:["Tap a feature in the backlog, then tap the board: its top-left corner goes where you tap.", "Tap a placed feature to pick it back up. <kbd>R</kbd> or Rotate turns the one you're holding.", "The board is one sprint: 8 days by 4 people. Ship it when you're happy.", "Features you don't ship lose 1 point each sprint. Five sprints make a quarter.", "Everyone gets the same backlog each day. Keys: <kbd>1</kbd>–<kbd>8</kbd> pick a feature, arrows move on the board, <kbd>Enter</kbd> places, <kbd>S</kbd> ships."],
+  how:["Tap a feature in the backlog, then tap the board: its top left corner goes where you tap.", "Tap a placed feature to pick it back up. <kbd>R</kbd> or Rotate turns the one you're holding.", "The board is one sprint: 8 days by 4 people. Ship it when you're happy.", "Features you don't ship lose 1 point each sprint. Five sprints make a quarter.", "Everyone gets the same backlog each day. Keys: <kbd>1</kbd> to <kbd>8</kbd> pick a feature, arrows move on the board, <kbd>Enter</kbd> places, <kbd>S</kbd> ships."],
   extra(){ return '<h3>Themes</h3><div class="row">' + RM_THEMES.map((t, i) => `<span class="row" style="gap:5px"><i style="display:block;width:14px;height:14px;border-radius:4px;background:${rmCol(i)}"></i><span class="meta">${t.n}</span></span>`).join("") + "</div>"; },
   start(S, over, sv){
     const COLS = 8, ROWS = 4, HAND = 8, SPRINTS = 5, FULL = 15, BAL = 10, today = dayKey();
@@ -2782,7 +2782,7 @@ const BOT = {
 const BOT_NAMES = ["Pip", "Nova", "Kit", "Juno", "Rex", "Ada", "Max"], BOT_EVERY = [32, 28, 24, 20, 17, 14, 12];
 const SENT = {merge:"junk orbs", strata:"a speed burst", stack:"a garbage row", bloom:"a shrink"};
 const FMTS = {
-  race:{name:"2-minute race", short:"Race", note:"Two minutes on the clock. The higher score wins. Topping out ends your scoring, so stay alive."},
+  race:{name:"2 minute race", short:"Race", note:"Two minutes on the clock. The higher score wins. Topping out ends your scoring, so stay alive."},
   last:{name:"Last one standing", short:"Last one standing", note:"No clock. The first to top out loses. After two minutes the bot's attacks come faster."},
   bo3:{name:"Best of 3", short:"Best of 3", note:"Rounds of up to 75 seconds. Top out and you lose the round; if you both last, the higher score takes it. First to two rounds wins."}
 };
@@ -2797,7 +2797,7 @@ const mmss = t => { t = Math.max(0, Math.ceil(t)); return Math.floor(t/60) + ":"
 const OUT = m => m.g.id === "bloom" ? "ran out of lives" : "topped out";
 const cmp = (a, c) => a > c ? 1 : a < c ? -1 : 0;
 // Challenge rating: one per game, from live matches between players only (bots don't count). Everyone
-// starts at 1000; beating a higher-rated player moves you more. Each player's own device reports its own
+// starts at 1000; beating a higher rated player moves you more. Each player's own device reports its own
 // result; the rules allow one change per finished match they were in, of at most 32 points.
 const RATE0 = 1000, RATE_K = 32;
 const Rating = {
@@ -2885,7 +2885,7 @@ const Matches = {
     if (!list.length){ el.innerHTML = '<li class="none">No matches yet. Press <b>Challenge a player or bot</b> on the start screen.</li>'; return; }
     el.innerHTML = list.map(x => {
       const res = x.r > 0 ? ["w", "Won"] : x.r < 0 ? ["l", "Lost"] : ["d", "Drew"], d = typeof x.rt === "number" ? x.rt - x.rf : null;
-      const k = v => v >= 10000 ? (Math.round(v/100)/10).toLocaleString() + "k" : fmt(v), sc = x.fmt === "bo3" ? `${x.me}–${x.them}` : `${k(x.me)}–${k(x.them)}`;
+      const k = v => v >= 10000 ? (Math.round(v/100)/10).toLocaleString() + "k" : fmt(v), sc = x.fmt === "bo3" ? `${x.me} to ${x.them}` : `${k(x.me)} to ${k(x.them)}`;
       return `<li><span class="res ${res[0]}">${res[1]}</span><span class="who"><span class="nm"></span><small>${FMTS[x.fmt] ? FMTS[x.fmt].name : ""}${x.left === "them" ? " · they left" : x.left ? " · you left" : ""}</small></span><span class="sc"><span class="s">${sc}</span><small>${ago(x.t)}</small></span><span class="rc${d > 0 ? " up" : ""}"${d === null ? "" : ' title="Rating change"'}>${d === null ? "" : (d >= 0 ? "+" : "−") + Math.abs(d)}</span></li>`;
     }).join("");
     [...el.querySelectorAll(".nm")].forEach((n, i) => { const x = list[i]; n.textContent = (x.vs === "player" ? "vs " : "vs bot ") + x.name + (x.vs === "player" ? "" : " · L" + x.lv); });
@@ -2989,13 +2989,13 @@ const Match = {
       s.onBonus = n => { if (!m.over) m.charge += n; };
       s.tick = dt => this.tick(dt);
       this.painted = {}; this.paint(); Full.fit();
-      this.msg(m.fmt === "bo3" ? `<b>Round ${m.round}</b>${m.wins[0]}–${m.wins[1]} · first to two` : `<b>${m.name}, level ${m.bl}</b>${FMTS[m.fmt].name}`, 1.8);
+      this.msg(m.fmt === "bo3" ? `<b>Round ${m.round}</b>${m.wins[0]} to ${m.wins[1]} · first to two` : `<b>${m.name}, level ${m.bl}</b>${FMTS[m.fmt].name}`, 1.8);
       if (m.peer) this.push(true);
     };
     $("#vs").hidden = false; this.painted = {}; this.paint();
     say(`Challenge: ${FMTS[m.fmt].name} against ${m.name}, level ${m.bl}.` + (m.fmt === "bo3" ? " Round " + m.round + "." : ""));
     if (!m.peer) return go();
-    // a short count-in, so both players start together
+    // a short count in, so both players start together
     this.swap = true; try { teardown(); } finally { this.swap = false; }
     $("#intro").hidden = true; if (idleDraw) idleDraw();
     let n = 3; const step = () => { if (this.m !== m) return; if (n === 0) return go(); this.msg(`<b>${n}</b>${m.fmt === "bo3" ? "Round " + m.round + " against " : "Get ready to play "}${m.name}`, 1.2); Sound.play("tick"); n--; this.roundT = setTimeout(step, 1000); };
@@ -3107,7 +3107,7 @@ const Match = {
     m.last = r;
     if (m.wins[0] === 2 || m.wins[1] === 2 || m.round >= 5) return this.finish(cmp(m.wins[0], m.wins[1]));
     Sound.play(r > 0 ? "clear" : r < 0 ? "miss" : "tock");
-    this.msg(`<b>${r > 0 ? "Round to you" : r < 0 ? "Round to " + m.name : "Drawn round"}</b>${why} ${m.wins[0]}–${m.wins[1]}`, 2.6);
+    this.msg(`<b>${r > 0 ? "Round to you" : r < 0 ? "Round to " + m.name : "Drawn round"}</b>${why} ${m.wins[0]} to ${m.wins[1]}`, 2.6);
     say((r > 0 ? "You take round " : r < 0 ? m.name + " takes round " : "Round drawn, round ") + m.round + ". " + m.wins[0] + " to " + m.wins[1] + ".");
     clearTimeout(this.roundT);
     this.roundT = setTimeout(() => { if (this.m !== m) return; m.round++; this.round(); }, 2800);
@@ -3173,7 +3173,7 @@ const Match = {
     set("bh", Math.round(b.h*100), v => $("#vsBotH").style.width = v + "%");
     const clock = m.fmt === "race" ? mmss(RACE - m.t) : m.fmt === "bo3" ? mmss(ROUND - m.t) : mmss(m.t);
     set("clk", clock, v => $("#vsClock").textContent = v);
-    const label = (m.fmt === "bo3" ? `Round ${m.round} · ${m.wins[0]}–${m.wins[1]}` : m.fmt === "last" && m.t > SUDDEN ? "Sudden death" : FMTS[m.fmt].short) + (m.peer ? " · live" : "");
+    const label = (m.fmt === "bo3" ? `Round ${m.round} · ${m.wins[0]} to ${m.wins[1]}` : m.fmt === "last" && m.t > SUDDEN ? "Sudden death" : FMTS[m.fmt].short) + (m.peer ? " · live" : "");
     set("fmt", label, v => $("#vsFmt").textContent = v);
   }
 };
@@ -3186,7 +3186,7 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", () => { const m = Match.m; if (m && m.peer && !m.done){ m.left = true; m.out = true; m.fin = m.round; Match.push(true); } });
 
 /* ---------- live players: who's online, and challenges between them ----------
-   Presence: each signed-in player keeps a small record (nickname, level per game, free or busy) fresh while the page is open.
+   Presence: each signed in player keeps a small record (nickname, level per game, free or busy) fresh while the page is open.
    Finding a player works like a ride request: it goes to one free player at a time, and each has 20 seconds to accept.
    If nobody accepts, you play a bot at the level you asked for. */
 const ASK_SECS = 20, FRESH = 90000;
@@ -3545,7 +3545,7 @@ const LEARN = {
        c.fillStyle = T.line; rr2(c, 40, 118, w-80, 10, 5); c.fill(); c.fillStyle = sc > 800 ? T.c1 : T.c2; rr2(c, 40, 118, (w-80)*sc/1000, 10, 5); c.fill(); }}
   ],
   roadmap:[
-    {t:"Pick a feature, then a spot", d:"Tap a feature in the backlog, then tap the board. Its top-left corner lands where you tap. The board is one sprint: 8 days across, 4 people down.",
+    {t:"Pick a feature, then a spot", d:"Tap a feature in the backlog, then tap the board. Its top left corner lands where you tap. The board is one sprint: 8 days across, 4 people down.",
      demo(c, w, h, t){ dBg(c, w, h); const cs = 22, x0 = 64, y0 = 8; rmGrid(c, x0, y0, cs);
        rmBlk(c, x0, y0, cs, 0, 0, 3, 1, 1, 6); rmBlk(c, x0, y0, cs, 0, 1, 1, 2, 2, 4);
        const p = t % 2.8, e = ease((p - 0.5)/0.8), tx = x0 + 3*(cs+2), ty = y0 + 1*(cs+2), sx = 120, sy = 106;
@@ -3562,7 +3562,7 @@ const LEARN = {
      demo(c, w, h, t){ dBg(c, w, h); const k = Math.floor(t/1.1) % 4, v = 10 - k;
        rmRect(c, 110, 34, 100, 70, 1, v); dText(c, "Sprint " + (k + 1), 160, 128, 14, T.ink, "700");
        if (k) dText(c, "was 10", 160, 146, 12, T.danger, "700"); }},
-    {t:"Score higher", d:"Each feature scores its points. Filling all 32 cells adds 15, and shipping at least one Growth, Quality and Platform feature adds 10. Compare points per cell, keep small features to plug gaps, and ship big-value work early.",
+    {t:"Score higher", d:"Each feature scores its points. Filling all 32 cells adds 15, and shipping at least one Growth, Quality and Platform feature adds 10. Compare points per cell, keep small features to plug gaps, and ship big value work early.",
      demo(c, w, h, t){ dBg(c, w, h); const cs = 22, x0 = 64, y0 = 8; rmGrid(c, x0, y0, cs);
        [[0,0,4,2,2,15],[4,0,2,2,0,9],[6,0,2,1,1,4],[6,1,1,1,1,2],[7,1,1,1,0,3],[0,2,3,2,1,12],[3,2,4,1,0,10],[3,3,2,1,2,5],[5,3,2,1,1,4],[7,2,1,2,2,4]].forEach(a => rmBlk(c, x0, y0, cs, ...a));
        const k = Math.floor(t/1.4) % 2; dText(c, k ? "+10 one of each theme" : "+15 every cell used", w/2, 146, 13, T.accent, "700"); }}
@@ -3572,7 +3572,7 @@ const LEARN = {
      demo(c, w, h, t){ dBg(c, w, h); c.fillStyle = T.surface; rr2(c, 6, 6, w-12, h-12, 10); c.fill(); const p = t % 3;
        DEMO_DOTS.forEach(d => { c.fillStyle = orbColor(d.c); c.beginPath(); c.arc(bounce(d.x + d.vx*t, 14, w-14), bounce(d.y + d.vy*t, 14, h-14), 5, 0, 7); c.fill(); });
        if (p > 1){ const r = 30*ease((p-1)/0.3); c.globalAlpha = 0.28; c.fillStyle = T.accent; c.beginPath(); c.arc(160, 80, r, 0, 7); c.fill(); c.globalAlpha = 1; dRing(c, 160, 80, r, 0.85, T.accent); dTap(c, 160, 80, (p-1)*2); } }},
-    {t:"Blooms set off blooms", d:"Any dot that touches an open bloom blooms too. A well-placed tap can chain right across the field.",
+    {t:"Blooms set off blooms", d:"Any dot that touches an open bloom blooms too. A well placed tap can chain right across the field.",
      demo(c, w, h, t){ dBg(c, w, h); c.fillStyle = T.surface; rr2(c, 6, 6, w-12, h-12, 10); c.fill(); const p = t % 4;
        const chain = [[50,80],[86,62],[122,84],[158,64],[194,90],[230,70],[266,92]];
        chain.forEach(([x, y], i) => { const a = p - 0.45*i; if (a < 0){ c.fillStyle = orbColor(i+2); c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); return; }
@@ -3597,8 +3597,8 @@ const TIPS = {
   strata:["Watch the slab's leading edge, not its middle.", "Tap a beat early: the slab keeps moving while your finger lands.", "A miss of 4 pixels or less still counts as perfect.", "When the tower gets narrow, slow your rhythm and go for perfect streaks to win width back.", "The speed tops out around layer 45, so the rhythm settles after that."],
   stack:["Clearing four rows at once scores 8× a single row.", "Build rows one color at a time for pure lines, which triple a row's score.", "Hold a piece to save its color for the row that needs it.", "Keep the stack flat and leave one column open for the long piece.", "Hard drop when you are sure: it adds 2 points a row."],
   flip:["Order never matters, and tapping a tile twice cancels out.", "Chase the lights: tap below each lit tile, row by row, to push them to the bottom.", "Look for plus shapes in the starting pattern: each is one tap.", "The clock starts on your first tap, so plan first.", "Matching par keeps the full 1,000 before time; going under par earns nothing extra."],
-  roadmap:["Compare points per cell, not just points: a 9-point 2×2 beats a 10-point 4×2.", "Fill all 32 cells for +15: keep a few 1×1 and 2×1 features to plug gaps.", "Ship at least one Growth, Quality and Platform feature each sprint for +10.", "Unshipped features lose 1 point every sprint, so ship high-value work early.", "Rotate with R or the Rotate button: a 4×1 can run down one day instead of across."],
-  bloom:["On Donut, bloom close to the hole's edge: dots bounce off it and bunch up there, but a bloom can't reach around it.", "Power-ups are worth chasing: beams cut straight across the field, so a Row or Column beam can catch dots a bloom never would.", "A dot's points are 10 × its place in the chain × the speed multiplier, so long chains beat big first blooms.", "Tap where dots are about to bunch up, not where they are now.", "Edges and corners trap dots, which makes them good chain starters.", "Every dot past the target adds 20 to the round bonus.", "Rounds get busier and faster, so early rounds are the time to build a cushion."]
+  roadmap:["Compare points per cell, not just points: a 9 point 2×2 beats a 10 point 4×2.", "Fill all 32 cells for +15: keep a few 1×1 and 2×1 features to plug gaps.", "Ship at least one Growth, Quality and Platform feature each sprint for +10.", "Unshipped features lose 1 point every sprint, so ship high value work early.", "Rotate with R or the Rotate button: a 4×1 can run down one day instead of across."],
+  bloom:["On Donut, bloom close to the hole's edge: dots bounce off it and bunch up there, but a bloom can't reach around it.", "Power ups are worth chasing: beams cut straight across the field, so a Row or Column beam can catch dots a bloom never would.", "A dot's points are 10 × its place in the chain × the speed multiplier, so long chains beat big first blooms.", "Tap where dots are about to bunch up, not where they are now.", "Edges and corners trap dots, which makes them good chain starters.", "Every dot past the target adds 20 to the round bonus.", "Rounds get busier and faster, so early rounds are the time to build a cushion."]
 };
 
 const lnCv = $("#lnCv"), lnCtx = lnCv.getContext("2d");
@@ -3706,7 +3706,7 @@ const Guide = {
 onSound = name => { if (session && !session.over && !session.paused) Guide.tip(name); };
 $("#tipsOn").checked = Guide.on;
 $("#tipsOn").addEventListener("change", e => { Guide.set(e.target.checked); Prefs.changed(); toast(e.target.checked ? "Live tips on" : "Live tips off"); });
-// Sound settings and live tips follow a signed-in player to every device: the newest change wins.
+// Sound settings and live tips follow a signed in player to every device: the newest change wins.
 const Prefs = {
   t: LS.get("otc-sndt", 0), h: 0,
   ref(){ return Cloud.ref("gamePlayers", Cloud.user.uid, "prefs", "sound"); },
@@ -3733,7 +3733,7 @@ const Prefs = {
 $("#coachOff").addEventListener("click", () => { Guide.set(false); Prefs.changed(); toast("Live tips off. Turn them back on from the start screen."); });
 
 /* ======================================================================
-   CELEBRATIONS: fireworks for a new best or a top-three place
+   CELEBRATIONS: fireworks for a new best or a top three place
    ====================================================================== */
 function fireworks(power = 1){
   if (reduceMotion) return;
@@ -3794,7 +3794,7 @@ const IDEAS = [
   {id:"steps", title:"Word Steps", kind:"game", status:"backlog", c:3, m:"W", blurb:"Get from one word to another by changing one letter at a time. A new pair every day."},
   {id:"flood", title:"Paint Flood", kind:"game", status:"backlog", c:1, m:"F", blurb:"Fill the whole board with one color, spreading from the corner, in as few moves as you can."},
   {id:"echo", title:"Echo", kind:"game", status:"backlog", c:10, m:"E", blurb:"Watch the lights and listen, then play the pattern back. It gets one step longer every round."},
-  {id:"balance", title:"Balance", kind:"game", status:"backlog", c:0, m:"⚖", blurb:"Stack odd-shaped blocks on a seesaw and keep it level as long as you can."},
+  {id:"balance", title:"Balance", kind:"game", status:"backlog", c:0, m:"⚖", blurb:"Stack odd shaped blocks on a seesaw and keep it level as long as you can."},
   {id:"oneline", title:"One Line", kind:"game", status:"backlog", c:6, m:"L", blurb:"Draw one path through every square on the grid without crossing your own line."},
   {id:"keystorm", title:"Keystorm", kind:"game", status:"backlog", c:4, m:"K", blurb:"Words rain down. Type each one before it lands. Great typing practice."},
   {id:"duel", title:"Dot Duel", kind:"game", status:"backlog", c:9, m:"D", blurb:"Two players, one screen: take turns drawing lines and claim the most boxes."},
@@ -4061,7 +4061,7 @@ $("#copyBtn").addEventListener("click", () => {
   const t = shareText();
   try { navigator.clipboard.writeText(t).then(() => toast("Result copied")).catch(() => fallbackCopy(t)); } catch(e){ fallbackCopy(t); }
 });
-function fallbackCopy(t){ const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch(e){} ta.remove(); toast(ok ? "Result copied" : "Copy is blocked here. Long-press the card to save it."); }
+function fallbackCopy(t){ const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch(e){} ta.remove(); toast(ok ? "Result copied" : "Copy is blocked here. Long press the card to save it."); }
 $("#saveBtn").addEventListener("click", () => {
   if (!pending) return;
   const name = `off-the-clock-${pending.g.id}-${Math.round(pending.score)}.png`;
@@ -4129,7 +4129,7 @@ async function refreshBoard(){
 async function ratedBoard(){
   const g = current.id, n = ++boardSeq, list = $("#lb"), me = $("#lbme"), note = $("#lbnote");
   const empty = msg => `<li class="none"><p class="empty">${msg}</p></li>`;
-  note.textContent = "Ratings move only in live matches between players. Everyone starts at 1000, and beating a higher-rated player moves you more. Each player's device reports its own results.";
+  note.textContent = "Ratings move only in live matches between players. Everyone starts at 1000, and beating a higher rated player moves you more. Each player's device reports its own results.";
   if (!Cloud.configured){ list.innerHTML = empty("Ratings need a connection."); me.textContent = ""; return; }
   if (!Cloud.ok){ list.innerHTML = empty("Loading the ratings…"); me.textContent = ""; }
   const on = await Cloud.init();
@@ -4139,7 +4139,7 @@ async function ratedBoard(){
     const [rows, st] = await Promise.all([Rating.top(g), Rating.standing(g).catch(() => null)]);
     if (n !== boardSeq) return;
     const uid = Cloud.user ? Cloud.user.uid : "";
-    list.innerHTML = rows.length ? rows.map((r, i) => `<li class="${r.uid === uid ? "me" : ""}"><span class="r">${i+1}</span><span class="n"></span><span class="s"><span class="wl">${r.w}–${r.l}${r.d ? "–" + r.d : ""}</span>${r.r}</span></li>`).join("") : empty(`No rated matches in ${current.name} yet. Challenge a player to be the first.`);
+    list.innerHTML = rows.length ? rows.map((r, i) => `<li class="${r.uid === uid ? "me" : ""}"><span class="r">${i+1}</span><span class="n"></span><span class="s"><span class="wl">${r.w}W ${r.l}L${r.d ? " " + r.d + "D" : ""}</span>${r.r}</span></li>`).join("") : empty(`No rated matches in ${current.name} yet. Challenge a player to be the first.`);
     [...list.querySelectorAll(".n")].forEach((el, i) => el.textContent = rows[i].n + (rows[i].uid === uid ? " (you)" : ""));
     const players = x => fmt(x) + (x === 1 ? " rated player" : " rated players");
     me.textContent = !Cloud.signedIn ? "Sign in and challenge a player to get a rating." : st && st.rank ? `You're #${st.rank} of ${players(st.total)}, rated ${Rating.text(st.mine)}.` : "You start at 1000. Win a live match against a player to climb.";
@@ -4158,7 +4158,7 @@ const Mine = {
     const st = g === "flip" ? Streak.get() : null;
     const cells = st ? [["Best ever", best], ["Today", Runs.best(g, "day")], ["Streak", st.cur, " day"], ["Best streak", st.best, " day"]] : [["Best ever", best], ["Today", Runs.best(g, "day")], ["This week", Runs.best(g, "week")], ["Games played", runs.length]];
     $("#mineGame").textContent = current.name;
-    $("#stats").innerHTML = cells.map(([k, v, unit], i) => unit ? `<div><dt>${k}</dt><dd${v ? "" : ' class="none"'}>${v ? fmt(v) + `<small>${unit}${v === 1 ? "" : "s"}</small>` : "—"}</dd></div>` : `<div><dt>${k}</dt><dd${i < 3 && !v ? ' class="none"' : ""}>${i < 3 && !v ? "—" : fmt(v)}</dd></div>`).join("");
+    $("#stats").innerHTML = cells.map(([k, v, unit], i) => unit ? `<div><dt>${k}</dt><dd${v ? "" : ' class="none"'}>${v ? fmt(v) + `<small>${unit}${v === 1 ? "" : "s"}</small>` : "None"}</dd></div>` : `<div><dt>${k}</dt><dd${i < 3 && !v ? ' class="none"' : ""}>${i < 3 && !v ? "None" : fmt(v)}</dd></div>`).join("");
     const recent = runs.slice(-5).reverse();
     $("#recent").innerHTML = recent.length ? recent.map(r => `<li><span class="s">${fmt(r.s)}</span>${r.s && r.s === best ? '<span class="tag">best</span>' : ""}${tagsOf(r)}<span class="meta">${ago(r.t)}</span></li>`).join("") : '<li class="none">No games yet. Every finished game is saved here.</li>';
     const sv = Saves.get(g);
@@ -4204,7 +4204,7 @@ const Account = {
 /* ======================================================================
    THE PRODUCT ADVISORY HEADER: full pages, Make it yours, Help, Search and the tour
    ====================================================================== */
-// Coming soon & ideas and Sign in are pages of their own (#ideas, #signin), not pop-ups. The browser's Back button leaves them.
+// Coming soon & ideas and Sign in are pages of their own (#ideas, #signin), not pop ups. The browser's Back button leaves them.
 const View = {
   cur:"games", y:0,
   go(v){
@@ -4312,7 +4312,7 @@ document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click"
 const HELP = [
   ["Getting started", "What is Off the Clock?", "Six small games to play on a break: Merge Jar, Strata, Stackwise, Bloom, Roadmap and Daily Flip. Each takes a few minutes, and the leaderboard shows how you stack up today, this week and all time.", "about games what"],
   ["Getting started", "How do I play?", "Pick a game from the tiles at the top and press <b>Start</b>. <b>How to play</b>, beside the game, has the rules, and <b>Watch the tutorial</b> shows them step by step. The first time you play a game, the tutorial opens by itself.", "start play rules how tutorial learn"],
-  ["Challenges", "How do bot challenges work?", "In Merge Jar, Strata, Stackwise and Bloom, press <b>Challenge a player or bot</b> on the start screen. Signed in, you can take on someone online: anyone, someone at your level, or one level up. They have 20 seconds to accept, and if nobody does you play a bot instead. Pick a <b>2-minute race</b> (higher score wins), <b>Last one standing</b> (first to top out loses) or <b>Best of 3</b> rounds, and a bot at your level or one level up. Bonus moves, like combos, perfect drops and line clears, fill your attack bar; when it's full you send the bot an obstacle. It sends some back. Challenge games aren't saved and don't go on the leaderboard.", "challenge bot versus vs opponent race attack obstacle best of 3 last one standing player online live"],
+  ["Challenges", "How do bot challenges work?", "In Merge Jar, Strata, Stackwise and Bloom, press <b>Challenge a player or bot</b> on the start screen. Signed in, you can take on someone online: anyone, someone at your level, or one level up. They have 20 seconds to accept, and if nobody does you play a bot instead. Pick a <b>2 minute race</b> (higher score wins), <b>Last one standing</b> (first to top out loses) or <b>Best of 3</b> rounds, and a bot at your level or one level up. Bonus moves, like combos, perfect drops and line clears, fill your attack bar; when it's full you send the bot an obstacle. It sends some back. Challenge games aren't saved and don't go on the leaderboard.", "challenge bot versus vs opponent race attack obstacle best of 3 last one standing player online live"],
   ["Challenges", "Can I stop other players challenging me?", "Yes. Untick <b>Let other players challenge me</b> in the challenge box. You're also never sent a challenge while you're playing, and you can always say <b>Not now</b>.", "decline stop challenges busy online invite"],
   ["Challenges", "How does the challenge rating work?", "Each game you can challenge in has its own rating. Everyone starts at 1000. Only live matches against other players count, not bots: a win moves you up and a loss moves you down, by up to 32 points, and more when the other player is rated higher than you. Leaving a match counts as a loss. See the top players on the leaderboard's <b>Rated</b> tab.", "rating elo rank rated board wins losses"],
   ["Challenges", "What is my level?", "Your level in each game, from 1 to 6, comes from your best score there. Beat a bot at your level and you're offered one level up.", "level bot rating skill"],
@@ -4322,10 +4322,10 @@ const HELP = [
   ["Scores", "Can I stop and log my score?", "Yes. Press <b>Pause</b> and then <b>Log score</b>: the run ends and its points count. If you press <b>Restart</b> on a game with points, you're asked whether to log them first.", "pause log score stop end restart quit"],
   ["Scores", "Can I finish a game later?", "Yes. A game in progress saves every few seconds. Come back to it and press <b>Resume</b>; signed in, it waits for you on your other devices too.", "resume continue later save progress"],
   ["Scores", "How does the leaderboard work?", "Each game has a board for today, this week and all time. It keeps your best score for each, and shows only your nickname. Change the nickname under <b>Your scores</b>.", "leaderboard board rank place nickname today week all time"],
-  ["Scores", "Why isn't my score on the leaderboard?", "Only signed-in players post to the leaderboard. Sign in and the scores you played on this device go up too. Offline, a score waits and posts when you're back online.", "missing leaderboard not showing post sign in offline"],
+  ["Scores", "Why isn't my score on the leaderboard?", "Only signed in players post to the leaderboard. Sign in and the scores you played on this device go up too. Offline, a score waits and posts when you're back online.", "missing leaderboard not showing post sign in offline"],
   ["Your account", "Do I need an account?", "No. You can play without one, and your scores stay on this device. A free account posts them to the leaderboard and lets you vote for the next game.", "account need free sign up"],
-  ["Your account", "Which account do I use?", "Your Product Advisory account, the same one as the assessment and Learning. If you don't have one, choose <b>Create an account</b> on the sign-in page.", "account product advisory assessment learning same login"],
-  ["Your account", "I forgot my password", "On the sign-in page, choose <b>Forgot your password?</b> and we'll email you a link to set a new one. If you signed up with Google, use <b>Continue with Google</b>.", "password reset forgot"],
+  ["Your account", "Which account do I use?", "Your Product Advisory account, the same one as the assessment and Learning. If you don't have one, choose <b>Create an account</b> on the sign in page.", "account product advisory assessment learning same login"],
+  ["Your account", "I forgot my password", "On the sign in page, choose <b>Forgot your password?</b> and we'll email you a link to set a new one. If you signed up with Google, use <b>Continue with Google</b>.", "password reset forgot"],
   ["Coming soon", "How do I vote for the next game?", "Open <b>Coming soon</b> in the header. You get three votes and can move them any time. Voting needs a free account with a verified email.", "vote ideas next game coming soon roadmap"],
   ["Coming soon", "Can I suggest a game?", "Yes. At the bottom of <b>Coming soon</b>, describe the game you'd love to play and press <b>Send idea</b>. We read every one.", "suggest request idea new game"],
   ["This site", "Does it work offline?", "Yes. Once you've opened the site, the games are kept on your device, so they open and play with no connection, on a plane or underground. Your scores save on the device and post to the leaderboard when you're back online. Live challenges against players need a connection; bots work offline. Add it to your Home Screen (<b>More</b>, then <b>Add to Home Screen</b>) to open it like an app.", "offline no signal plane wifi internet connection airplane"],
@@ -4471,13 +4471,13 @@ document.addEventListener("keydown", e => {
   else if (e.key === "/" && !typing(e) && !document.querySelector("dialog[open]") && !Tour.on){ e.preventDefault(); Shell.search(); }
 });
 
-/* ---- the tour: a click-through guide to this page ---- */
+/* ---- the tour: a click through guide to this page ---- */
 const Tour = {
   on:false, i:0, steps:[], els:null,
   STEPS:[
     {s:"#picker", t:"Pick a game", p:"Six short games. Tap one to switch; each remembers your best and any game in progress."},
     {s:"#stage", t:"Play here", p:"Press Start. Pause any time, and from Pause you can log your score and start fresh."},
-    {s:"#tutBtn", alt:"#how", t:"How to play", p:"The rules for this game, and a step-by-step tutorial."},
+    {s:"#tutBtn", alt:"#how", t:"How to play", p:"The rules for this game, and a step by step tutorial."},
     {s:"#minePanel", t:"Your scores", p:"Your best and your recent runs, saved as you go. Change your name on the boards here."},
     {s:"#lbPanel", t:"The leaderboard", p:"Today, this week and all time. Signed in, your best posts here with your nickname."},
     {s:"#ideasBtn", t:"Vote for the next game", p:"See what's coming soon, vote for up to three ideas, or suggest your own."},
@@ -4562,7 +4562,7 @@ if (fromHash === "ideas" || fromHash === "vote" || fromHash === "signin"){ histo
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { readTokens(); if (pending) drawCard(); });
 
 /* ---------- offline: the games keep working, and say so ---------- */
-// sw.js keeps the page, fonts and sign-in code on the device; scores made offline post when the connection comes back
+// sw.js keeps the page, fonts and sign in code on the device; scores made offline post when the connection comes back
 if ("serviceWorker" in navigator && !EMU && !/[?&]nosw\b/.test(location.search) && (location.protocol === "https:" || location.hostname === "localhost"))
   addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(e => console.warn("Off the Clock: offline", e.message)));
 const Net = {
