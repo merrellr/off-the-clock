@@ -80,7 +80,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-top:max(16px,env(safe-area-inset-top,0px));padding-bottom:max(48px,env(safe-area-inset-bottom,0px))}
 .skip{position:absolute;left:-9999px;top:8px;background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:999px;font-weight:600;z-index:30}
-.skip:focus{left:16px}
+.skip:focus{left:16px;position:fixed;z-index:1000}   /* above the top bar, where it can be seen */
 .wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
 .topbtns{display:flex;gap:8px}
 .or{display:flex;align-items:center;gap:10px;color:var(--muted);font:600 12px var(--body)}
@@ -437,6 +437,7 @@ dl.stats dd.none{color:var(--muted);font-weight:500}
 .coach{position:absolute;left:50%;transform:translate(-50%,-6px);z-index:5;width:min(360px,calc(100% - 32px));background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px 10px 14px;
   display:flex;gap:10px;align-items:flex-start;font:600 14px/1.35 var(--body);box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .2s, transform .2s}
 .coach.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.coach:not(.on){visibility:hidden;transition:opacity .2s, transform .2s, visibility 0s linear .2s}
 .coach{left:auto;transform:translateY(4px);font-size:13px;line-height:1.35;box-shadow:0 10px 24px rgba(0,0,0,.22)}.coach.on{transform:none}
 .coach .ci{flex:none;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 12px var(--body);margin-top:1px}
 .coach p{margin:0;flex:1}
@@ -4398,7 +4399,7 @@ const Shell = {
     this.menu(false);
     const d = $("#" + id); if (!d.open){ try { d.showModal(); } catch(e){ d.setAttribute("open", ""); } }
   },
-  menu(v){ const nav = $("#paNav"), on = v === undefined ? !nav.classList.contains("open") : v; nav.classList.toggle("open", on); $("#menuBtn").setAttribute("aria-expanded", on ? "true" : "false"); },
+  menu(v){ const nav = $("#paNav"), on = v === undefined ? !nav.classList.contains("open") : v; nav.classList.toggle("open", on); $("#menuBtn").setAttribute("aria-expanded", on ? "true" : "false"); if (on && v === undefined){ const a = $("#paLinks a"); if (a) a.focus(); } },
   /* ---- Make it yours ---- */
   ACCENTS:[["cyan", "#35c2e8"], ["green", "#0b7a64"], ["blue", "#2457d6"], ["plum", "#8a3ab9"], ["coral", "#e0612b"], ["gold", "#c9971c"]],
   seg(key, label, opts){ return `<div class="pref"><h3 id="pf-${key}">${label}</h3><div class="seg" role="radiogroup" aria-labelledby="pf-${key}" data-key="${key}">` + opts.map(o => `<button type="button" role="radio" data-v="${o[0]}">${o[1]}</button>`).join("") + "</div></div>"; },
@@ -4506,6 +4507,9 @@ $("#paNav").addEventListener("click", e => {
 $("#homeLink").addEventListener("click", e => { e.preventDefault(); View.leave(); scrollTo({top:0, behavior: reduceMotion ? "auto" : "smooth"}); });
 $("#menuBtn").addEventListener("click", () => Shell.menu());
 document.addEventListener("click", e => { if ($("#paNav").classList.contains("open") && !e.target.closest("#paNav")) Shell.menu(false); });
+// keyboard: Escape closes the open menu and returns to the Menu button; tabbing out of it closes it too
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#paNav").classList.contains("open")){ Shell.menu(false); $("#menuBtn").focus(); } });
+$("#paNav").addEventListener("focusout", e => { if (e.relatedTarget && !$("#paNav").contains(e.relatedTarget)) Shell.menu(false); });
 document.querySelectorAll("dialog [data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
 ["prefs", "help", "palette"].forEach(id => $("#" + id).addEventListener("click", e => { if (e.target === $("#" + id)) $("#" + id).close(); }));
 $("#prefReset").addEventListener("click", () => { Look.reset(); Shell.syncPrefs(); toast("Back to the defaults"); });
