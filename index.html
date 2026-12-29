@@ -3693,6 +3693,7 @@ const Guide = {
   show(text){
     // docked to the score bar and growing upward, over the page above the game, so it never covers the playfield
     const c = $("#coach"), hud = $(".hud"), sc = $(".hud .hscore");
+    if (!c.offsetParent || !hud || !sc) return;   // the game is out of sight (another page is open): no tip
     $("#coachText").textContent = text;
     const pr = c.offsetParent.getBoundingClientRect(), hr = hud.getBoundingClientRect(), sr = sc.getBoundingClientRect();
     c.style.left = (hr.left - pr.left) + "px"; c.style.width = Math.max(200, Math.min(380, sr.left - hr.left - 12)) + "px";

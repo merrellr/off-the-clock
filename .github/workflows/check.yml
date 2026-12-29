@@ -21,3 +21,10 @@ jobs:
       - run: node tests/indexability.test.mjs
       # chess rules: standard move counts, endings, move names and the computer opponent
       - run: node tests/chess.test.mjs
+      - name: Install Playwright, Chromium and axe-core
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1 axe-core@4.10.2
+          npx playwright install --with-deps chromium
+      # the home page, each game and chess at phone and desktop width: no sideways scroll, no page errors,
+      # axe WCAG 2.2 AA with 24px tap targets
+      - run: node tests/phone-a11y.mjs
