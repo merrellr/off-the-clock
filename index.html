@@ -4254,7 +4254,7 @@ const TITLE = document.title;
 const Chess = {
   mod:null, loading:null,
   load(){
-    return this.loading || (this.loading = import("./chess.js?v=1").then(m => {
+    return this.loading || (this.loading = import("./chess.js?v=2").then(m => {
       m.mount({root:$("#chessRoot"), Cloud, myName, toast, say, Sound, signIn:after => SignIn.open(after),
         setHash:h => { if (View.cur === "chess") history.replaceState({otcView:"chess"}, "", "#" + h); }});
       return this.mod = m;

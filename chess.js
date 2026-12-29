@@ -312,7 +312,7 @@ function renderBoard() {
     const p = s.b[sq], light = ((sq & 7) + (sq >> 3)) % 2 === 1, col = p ? (p === p.toUpperCase() ? "w" : "b") : "";
     const cls = ["ch-sq", light ? "lt" : "dk", sq === G.sel ? "sel" : "", targets.includes(sq) ? (p ? "cap" : "dot") : "", last && (sq === last.from || sq === last.to) ? "last" : "", sq === kingInCheck ? "chk" : ""].filter(Boolean).join(" ");
     const label = C.sqName(sq) + ", " + (p ? (col === "w" ? "white " : "black ") + NAME[p.toLowerCase()] : "empty") + (targets.includes(sq) ? ", you can move here" : "") + (sq === G.sel ? ", selected" : "");
-    return `<button type="button" role="gridcell" class="${cls}" data-sq="${sq}" tabindex="${sq === G.focus ? 0 : -1}" aria-label="${label}">${p ? `<span class="ch-pc ${col}" aria-hidden="true">${GLYPH[p.toLowerCase()]}&#xFE0E;</span>` : ""}</button>`;
+    return `<button type="button" role="gridcell" class="${cls}" data-sq="${sq}" tabindex="${sq === G.focus ? 0 : -1}" aria-label="${label}">${p ? `<span class="ch-pc ${col}" data-g="${GLYPH[p.toLowerCase()]}&#xFE0E;" aria-hidden="true"></span>` : ""}</button>`;
   }).join("");
   const rows = []; for (let i = 0; i < 8; i++) rows.push(`<div role="row" class="ch-r">${cells.split("</button>").slice(i * 8, i * 8 + 8).map((c) => c + "</button>").join("")}</div>`);
   const files = (G.flip ? "hgfedcba" : "abcdefgh").split("").map((f) => `<span>${f}</span>`).join("");
@@ -328,7 +328,7 @@ function renderBoard() {
       ${bar(bottom)}
       <p class="ch-status" id="chStatus" role="status">${esc(statusText())}</p>
       ${G.broken ? `<p class="note ch-warn">One move in this game couldn't be read, so the board stops before it.</p>` : ""}
-      ${G.promo != null ? `<div class="ch-promo" role="group" aria-label="Choose a piece for your pawn">${"qrbn".split("").map((k) => `<button type="button" class="btn" data-ch="promo" data-k="${k}"><span class="ch-pc ${s.turn}" aria-hidden="true">${GLYPH[k]}&#xFE0E;</span> ${NAME[k]}</button>`).join("")}</div>` : ""}
+      ${G.promo != null ? `<div class="ch-promo" role="group" aria-label="Choose a piece for your pawn">${"qrbn".split("").map((k) => `<button type="button" class="btn" data-ch="promo" data-k="${k}"><span class="ch-pc ${s.turn}" data-g="${GLYPH[k]}&#xFE0E;" aria-hidden="true"></span> ${NAME[k]}</button>`).join("")}</div>` : ""}
       ${drawOffered ? `<div class="ch-offer"><span>${esc(oppName(G.doc))} offers a draw.</span><button type="button" class="btn primary ch-sm" data-ch="drawyes">Accept</button><span class="note">or just make a move to keep playing</span></div>` : ""}
       <div class="ch-ctl">
         ${!o && (G.mode !== "online" || canAct) ? `<button type="button" class="btn ch-sm" data-ch="resign">Resign</button>` : ""}
@@ -512,6 +512,7 @@ const CSS = `
 #chess .ch-sq.dot::after{content:"";width:28%;height:28%;border-radius:50%;background:rgba(20,40,30,.38)}
 #chess .ch-sq.cap::after{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:inset 0 0 0 4px rgba(20,40,30,.4)}
 #chess .ch-sq:focus-visible{outline:3px solid #1a5cff;outline-offset:-3px;z-index:1}
+#chess .ch-pc::before{content:attr(data-g)}
 #chess .ch-pc{font-size:min(9.4vw, 52px);line-height:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans","Apple Symbols",sans-serif;font-variant-emoji:text;pointer-events:none;user-select:none}
 #chess .ch-pc.w{color:#fff;-webkit-text-stroke:1.4px #2a2a2a;paint-order:stroke fill;text-shadow:0 1px 1px rgba(0,0,0,.35)}
 #chess .ch-pc.b{color:#1d1d1d;-webkit-text-stroke:.6px #000;text-shadow:0 1px 0 rgba(255,255,255,.25)}
