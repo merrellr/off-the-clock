@@ -20,6 +20,8 @@ const GAMES = ['merge', 'strata', 'stack', 'bloom', 'roadmap', 'flip'];
 const GROUPS = [{ root: '.', wait: 900, pages: [{ u: '/', name: 'home' }].concat(GAMES.map((g) => ({ u: '/#' + g, name: g })), [
   { u: '/#chess', name: 'chess' },
   { u: '/#chess', name: 'chess board', pre: "document.querySelector('[data-ch=local]').click()" },
+  { u: '/#chess', name: 'chess lesson', pre: "document.querySelector('[data-ch=lesson]').click()" },
+  { u: '/#chess', name: 'chess coach', pre: "localStorage.removeItem('otc-chess-local'); document.querySelector('[data-ch=bot]').click()" },
 ]) }];
 const EXCLUDE = [];
 

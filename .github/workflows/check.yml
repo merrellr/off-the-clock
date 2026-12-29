@@ -28,3 +28,5 @@ jobs:
       # the home page, each game and chess at phone and desktop width: no sideways scroll, no page errors,
       # axe WCAG 2.2 AA with 24px tap targets
       - run: node tests/phone-a11y.mjs
+      # the chess tile, every lesson, learning mode's warning and hint
+      - run: node tests/chess-lessons.mjs

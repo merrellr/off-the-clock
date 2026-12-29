@@ -1,6 +1,6 @@
 # Off the Clock
 
-**Beta, in development, early access.** Six small, thinky browser games, served at **https://games.productadvisory.co** with GitHub Pages.
+**Beta, in development, early access.** Six small, thinky browser games and chess, served at **https://games.productadvisory.co** with GitHub Pages.
 
 | Game | What it is | Link |
 | --- | --- | --- |
@@ -28,8 +28,12 @@ beyond Google Fonts. `/merge`, `/bloom` and so on also work: `404.html` forwards
 
 ## Chess
 
-`/#chess` (its own page, loaded the first time it opens) has three ways to play: two people on one screen, a friendly
-computer at three levels, and online with a friend. Online games are for signed in players: each gets an easy tag the
+Chess is a tile with the other games (`/#chess`; its board opens under the tiles, and the code loads the first time
+it opens). 13 hands-on lessons teach it on a real board: each piece (collect the stars), capturing, check, getting out
+of check, checkmate and castling, with **Show me** for a hint; progress is kept on the device. Learning mode (on by
+default, for games against the computer or on one screen) marks risky squares, warns before a move that loses a piece,
+says what is threatened, and gives a **Hint** with its reason. There are three ways to play: two people on one screen,
+a friendly computer at three levels, and online with a friend. Online games are for signed in players: each gets an easy tag the
 site makes up (BRAVE-OWL-42), and invites a friend by their tag or by a link. The only messages are a fixed list of
 friendly phrases, so nothing typed is ever sent; there is no public lobby, and a player can turn tag invites off.
 There is no clock: a game waits until the other player moves.
