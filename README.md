@@ -26,10 +26,18 @@ beyond Google Fonts. `/merge`, `/bloom` and so on also work: `404.html` forwards
 - **Sharing:** a share card image, Copy result, and Save image, which opens the share sheet on phones.
 - **Comfort:** pause, restart, auto-pause when the tab is hidden, light and dark looks, keyboard play for every game, screen reader announcements, reduced motion.
 
+## Lobby
+
+The home page (`/`, no game in the address) is a lobby. It shows the date and a greeting, then the best streak and
+games this week. Today has the Daily Flip puzzle, a game to pick up (the newest save) or one to try, and chess lesson
+progress. All games is a card per game with its colour, best score and its own streak (days in a row with a finished
+game), filtered by Quick, Thinky, New each day or Play a friend. A card opens that game's play screen (`/#merge` and so on).
+There, **All games** or Back returns to the lobby, and on wide screens How to play, Your scores and the Leaderboard are
+tabs beside the board.
+
 ## Chess
 
-Chess is a tile with the other games (`/#chess`; its board opens under the tiles, and the code loads the first time
-it opens). 13 hands-on lessons teach it on a real board: each piece (collect the stars), capturing, check, getting out
+Chess is a card in the lobby with the other games (`/#chess`; the code loads the first time it opens). 13 hands-on lessons teach it on a real board: each piece (collect the stars), capturing, check, getting out
 of check, checkmate and castling, with **Show me** for a hint; progress is kept on the device. Learning mode (on by
 default, for games against the computer or on one screen) marks risky squares, warns before a move that loses a piece,
 says what is threatened, and gives a **Hint** with its reason. There are three ways to play: two people on one screen,

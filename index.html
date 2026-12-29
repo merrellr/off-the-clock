@@ -729,6 +729,86 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
 .corate{margin:0;font-weight:600;font-size:14px}
 .coask{margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));font-weight:600;font-size:14px}
 .coask .btn{margin-left:auto;min-height:36px;padding:6px 14px;font-size:13px}
+/* ===== Lobby: Today, then every game. Picking one opens a play screen with the board first ===== */
+#picker{display:none!important}
+html:not(.app) #about{display:none}
+.lobby{display:none;padding:4px 0 8px}
+.lobby:focus{outline:none}
+html[data-lobby] .lobby{display:block}
+html[data-lobby] .playbar,html:not(.app)[data-lobby] .wrap>main,html.app[data-lobby][data-tab="play"] .wrap>main{display:none!important}
+.lobby .nextline{margin:0 0 4px}
+.lby-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;margin:8px 0 18px}
+.lby-eye{margin:0 0 6px;font:600 12px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.lby-h{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(34px,5vw,60px);line-height:1.02;outline:none}
+.lby-h em{color:var(--accent)}
+.lby-stats{display:flex;gap:10px;flex-wrap:wrap}
+.lby-stat{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.lby-stat b{display:block;font:700 18px var(--mono)}
+.lby-stat small{display:block;font-size:12px;color:var(--muted)}
+.lby-stat .fl{width:22px;height:22px;color:#c4561f}
+.lby-sec{margin:26px 0 12px;font:600 12px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.lby-today{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px}
+.lby-card{display:flex;flex-direction:column;gap:6px;min-height:200px;box-sizing:border-box;padding:22px;border-radius:22px;background:var(--surface);border:1px solid var(--line)}
+.lby-card .k{font:600 11.5px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.lby-card h3{margin:6px 0 2px;font-size:18px;font-weight:700}
+.lby-card p{margin:0;font-size:14px;line-height:1.45;color:var(--muted)}
+.lby-card .btn{margin-top:auto;align-self:flex-start}
+.lby-card .btn:not(.primary){margin-top:auto}
+.lby-daily{flex-direction:row;align-items:stretch;gap:20px;background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+.lby-daily .tx{flex:1;display:flex;flex-direction:column;gap:6px}
+.lby-daily .k,.lby-daily p{color:inherit;opacity:.92}
+.lby-daily h3{font-family:var(--display);font-weight:400;font-size:36px;line-height:1.05}
+.lby-daily .btn{margin-top:auto;align-self:flex-start;background:var(--accent-ink);border-color:var(--accent-ink);color:var(--accent);margin-top:auto}
+.lby-daily .art{align-self:center;display:grid;place-items:center}
+.lby-daily .art .glyph{zoom:2.6;background:color-mix(in srgb,var(--accent-ink) 14%,transparent)}
+.lby-bar{display:flex;gap:4px;margin-top:8px}
+.lby-bar i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.lby-bar i.on{background:var(--accent)}
+.lby-gh{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin:34px 0 12px}
+.lby-gh .lby-sec{margin:0}
+.lby-filters{display:flex;gap:6px;flex-wrap:wrap}
+.lby-filters button{appearance:none;min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 13px var(--body);cursor:pointer}
+.lby-filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.lby-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.gcard{appearance:none;display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:20px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.gcard[hidden]{display:none}
+.gcard:hover{border-color:var(--muted);transform:translateY(-2px);box-shadow:0 10px 24px color-mix(in srgb,var(--ink) 8%,transparent)}
+.gcard:active{transform:scale(.98)}
+.gcard .art{height:124px;display:grid;place-items:center;background:color-mix(in srgb,var(--gc) 17%,var(--surface))}
+.gcard .art .glyph{zoom:2;background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.gcard .art .plus{font:300 54px/1 var(--body);color:var(--muted)}
+.gcard .gb{flex:1;display:flex;flex-direction:column;gap:3px;padding:14px 16px 16px}
+.gcard .gt{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.gcard b{font-size:17px}
+.gcard .best{font:500 12px var(--mono);color:var(--muted);white-space:nowrap}
+.gcard .gtag{font-size:13.5px;color:var(--muted)}
+.gcard .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:9px}
+.gcard .chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:var(--sunk);color:var(--muted);font-size:12px;font-weight:600}
+.chip.hot{background:#f7e3d3;color:#7f3410}
+html[data-dark] .chip.hot{background:#3d2a1f;color:#f3c4a3}
+.chip .fl,.pb-streak .fl{width:13px;height:13px}
+.playbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 14px}
+.backbtn{appearance:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px 8px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px var(--body);cursor:pointer}
+.backbtn:hover{border-color:var(--muted)}
+.backbtn svg{width:18px;height:18px}
+.pb-streak{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;background:#f7e3d3;color:#7f3410}
+html[data-dark] .pb-streak{background:#3d2a1f;color:#f3c4a3}
+.atabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:4px;margin-bottom:12px;border-radius:14px;background:var(--sunk)}
+.atabs button{appearance:none;min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:600 13.5px var(--body);cursor:pointer}
+.atabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 14%,transparent)}
+html.app .atabs{display:none}
+html:not(.app) aside[data-at="learn"]>.panel:not([data-pane="learn"]),html:not(.app) aside[data-at="scores"]>.panel:not([data-pane="scores"]),html:not(.app) aside[data-at="board"]>.panel:not([data-pane="board"]){display:none}
+@media (max-width:1000px){.lby-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lby-today{grid-template-columns:1fr 1fr}.lby-daily{grid-column:1/-1}}
+@media (max-width:600px){
+  .lby-head{margin:2px 0 12px}.lby-stat{padding:8px 12px}
+  .lby-today{grid-template-columns:1fr;gap:10px}.lby-card{min-height:0;padding:16px}.lby-card .btn{margin-top:10px}
+  .lby-daily h3{font-size:27px}.lby-daily .art .glyph{zoom:1.35}
+  .lby-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .gcard{border-radius:16px}.gcard .art{height:66px}.gcard .art .glyph{zoom:1.1}.gcard .art .plus{font-size:34px}
+  .gcard .gb{padding:10px 12px 12px}.gcard b{font-size:15px}.gcard .best,.gcard .gtag{display:none}.gcard .chips{padding-top:6px}.gcard .chip{padding:3px 8px;font-size:11.5px}
+  .lby-gh{margin-top:24px}.playbar{margin:0 0 8px}.backbtn{min-height:40px}
+}
+@media (prefers-reduced-motion: reduce){.gcard{transition:none}.gcard:hover,.gcard:active{transform:none}}
 </style>
 </head>
 <body>
@@ -763,9 +843,19 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
     <p class="lede">Six small, thinky games, and chess to learn and play with a friend. Play as yourself or stay anonymous, and see how you stack up today, this week, and all time.</p>
   </header>
 
+  <section class="lobby" id="lobby" data-pane="play" aria-labelledby="lbyTitle" tabindex="-1">
+    <div id="lbyHead"></div>
+    <div class="nextline" data-pane="play"><span class="tourwrap" id="tourWrap" hidden><button type="button" class="tourbtn" id="tourBtn"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z"/><path d="M9 4.5v13M15 6.75v13"/></svg></span><span class="nl-pre">New here? </span>Take the tour</button><button type="button" class="tourx" id="tourX" aria-label="Hide the tour button. It stays in Help.">&times;</button></span><button type="button" class="nextbtn" id="ideasBtn"><span class="dot" aria-hidden="true"></span><span><span class="nl-pre">Coming soon · </span><u>vote for the next game</u></span></button></div>
+    <h2 class="lby-sec">Today</h2>
+    <div class="lby-today" id="lbyToday"></div>
+    <div class="lby-gh"><h2 class="lby-sec">All games</h2>
+      <div class="lby-filters" id="lbyFilters" role="group" aria-label="Show games"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="quick" aria-pressed="false">Quick</button><button type="button" data-f="thinky" aria-pressed="false">Thinky</button><button type="button" data-f="daily" aria-pressed="false">New each day</button><button type="button" data-f="friend" aria-pressed="false">Play a friend</button></div>
+    </div>
+    <div class="lby-grid" id="lbyGrid"></div>
+  </section>
   <nav class="picker" id="picker" aria-label="Choose a game" data-pane="play"></nav>
+  <div class="playbar" data-pane="play"><button type="button" class="backbtn" id="backBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>All games</button><span class="pb-streak" id="pbStreak" hidden></span></div>
   <div class="installcard" id="installCard" data-pane="play" hidden><span class="ic" aria-hidden="true"><img src="images/icons/icon-192.png" alt="" width="36" height="36"></span><span><b>Play it like an app</b><small>Add it to your Home Screen: full screen, one tap away.</small></span><button type="button" class="btn" id="installGo">How</button><button type="button" class="installx" id="installX" aria-label="Hide this">&times;</button></div>
-  <div class="nextline" data-pane="play"><span class="tourwrap" id="tourWrap" hidden><button type="button" class="tourbtn" id="tourBtn"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5 3.75 6.75v13L9 17.5l6 2.25 5.25-2.25v-13L15 6.75Z"/><path d="M9 4.5v13M15 6.75v13"/></svg></span><span class="nl-pre">New here? </span>Take the tour</button><button type="button" class="tourx" id="tourX" aria-label="Hide the tour button. It stays in Help.">&times;</button></span><button type="button" class="nextbtn" id="ideasBtn"><span class="dot" aria-hidden="true"></span><span><span class="nl-pre">Coming soon · </span><u>vote for the next game</u></span></button></div>
 
   <main>
     <section class="chesszone" id="chess" data-pane="play" hidden aria-labelledby="chTitle" tabindex="-1">
@@ -808,7 +898,8 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
       <div class="coach" id="coach" role="status" aria-live="polite"><span class="ci" aria-hidden="true">i</span><p id="coachText"></p><button type="button" id="coachOff">Hide tips</button></div>
     </section>
 
-    <aside>
+    <aside data-at="learn">
+      <div class="atabs" role="tablist" aria-label="About this game"><button type="button" role="tab" data-at="learn" aria-selected="true">How to play</button><button type="button" role="tab" data-at="scores" aria-selected="false" tabindex="-1">Your scores</button><button type="button" role="tab" data-at="board" aria-selected="false" tabindex="-1">Leaderboard</button></div>
       <div class="panel" data-pane="learn">
         <div class="phead"><h2>How to play</h2><button type="button" class="linkbtn" id="tutBtn">Watch the tutorial</button></div>
         <ul class="how" id="how"></ul>
@@ -2578,11 +2669,13 @@ const glyphs = {
 };
 $("#picker").innerHTML = GAMES.map(g => `<button type="button" class="pick" data-id="${g.id}" aria-pressed="false">${glyphs[g.id]}<span class="txt"><b>${g.name}</b><span data-tag>${g.tag}</span></span></button>`).join("")
   + `<button type="button" class="pick" data-id="chess" aria-pressed="false"><span class="glyph g-chess" aria-hidden="true"></span><span class="txt"><b>Chess</b><span>Learn, then play a friend</span></span></button>`;
-function refreshPicks(){ GAMES.forEach(g => {
+var Lobby;   // set below; the games call into it once it exists
+var refreshPicks = function(){ GAMES.forEach(g => {
   const b = LS.get("otc-best-" + g.id, 0), el = $(`.pick[data-id="${g.id}"] [data-tag]`), st = g.id === "flip" ? Streak.get() : null;
   el.textContent = st && st.cur > 1 ? `${st.cur}-day streak` + (st.today ? "" : " · play today") : b ? "Your best: " + fmt(b) : g.tag; el.title = g.tag;
 }); }
 refreshPicks();
+const _refreshPicks = refreshPicks; refreshPicks = function(){ _refreshPicks(); if (Lobby && Lobby.on) Lobby.render(); };
 $("#picker").addEventListener("click", e => { const b = e.target.closest(".pick"); if (b && b.dataset.id === "chess"){ Chess.open("", true); return; } if (b && Chess.on){ Chess.close(); select(b.dataset.id, true); return; } if (b && (!current || b.dataset.id !== current.id || !session)){ if (GAMES.some(g => g.id === b.dataset.id && g.dom)) autoFull(); select(b.dataset.id, true); } });
 
 function renderSideExtra(){ if (!current) return; if (session && current.refresh) current.refresh(); else $("#extra").innerHTML = current.extra(); }
@@ -2614,7 +2707,7 @@ function select(id, user){
   $("#newBtn").hidden = !sv; $("#introTut").hidden = !!sv; $("#chalBtn").hidden = !CHAL_GAMES.includes(current.id); Live.show(); Live.nudge();
   renderDiff();
   Mine.render();
-  if (current.dom){ $("#intro").hidden = true; idleDraw = null; play(sv); if (!LS.get("otc-learned-" + current.id, 0)) Learn.open(current); }
+  if (current.dom){ $("#intro").hidden = true; idleDraw = null; play(sv); if (!LS.get("otc-learned-" + current.id, 0) && !(Lobby && Lobby.on)) Learn.open(current); }
   else {
     $("#intro").hidden = false;
     sizeCanvas(...current.canvas);
@@ -2622,6 +2715,7 @@ function select(id, user){
     idleDraw();
   }
   refreshBoard();
+  Lobby && Lobby.bar();
   Full.fit();
   if (APP){ const pk = $('#picker .pick[aria-pressed="true"]'), pr = $("#picker"); if (pk && pr.scrollWidth > pr.clientWidth) pr.scrollTo({left:Math.max(0, pk.offsetLeft - (pr.clientWidth - pk.offsetWidth)/2), behavior: user ? "smooth" : "auto"}); }
 }
@@ -3409,7 +3503,7 @@ window.addEventListener("keydown", e => {
   if (typing(e) || modal() || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === "Escape" && Full.on && !Full.api){ Full.toggle(false); }
   if ((e.key === "p" || e.key === "P" || e.key === "Escape") && session && !current.dom){ e.preventDefault(); session.pause(e.key === "Escape" ? true : !session.paused); }
-  else if ((e.key === "Enter" || e.key === " ") && !Chess.on && !$("#intro").hidden && document.activeElement === document.body){ e.preventDefault(); autoFull(); resumeOrStart(); }
+  else if ((e.key === "Enter" || e.key === " ") && !Chess.on && !Lobby.on && !$("#intro").hidden && document.activeElement === document.body){ e.preventDefault(); autoFull(); resumeOrStart(); }
 });
 // Pause when the player looks away: another tab, another window, or the phone locks.
 document.addEventListener("visibilitychange", () => { if (!document.hidden || !session) return; if (current.dom) saveNow(true); else session.pause(true); });
@@ -4232,7 +4326,7 @@ const View = {
   },
   leave(){
     if (this.cur === "games") return;
-    history.replaceState(null, "", current ? "#" + current.id : location.pathname);
+    history.replaceState(null, "", Lobby.on ? location.pathname + location.search : current ? "#" + current.id : location.pathname);
     this.show("games");
   },
   show(v){
@@ -4244,16 +4338,17 @@ const View = {
     document.querySelectorAll("#paLinks [data-go]").forEach(a => { if (a.dataset.go === (v === "signin" ? "" : v)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     Shell.menu(false);
     document.title = v === "ideas" ? "Coming soon & ideas · Off the Clock" : v === "signin" ? "Sign in · Off the Clock" : Chess.on ? "Chess · Off the Clock" : TITLE;
-    if (v === "games"){ scrollTo(0, this.y); if (was !== "games") ($("#picker .pick[aria-pressed=true]") || $("#homeLink")).focus({preventScroll:true}); }
+    if (v === "games"){ scrollTo(0, this.y); if (was !== "games") (Lobby.on ? $("#lbyTitle") : $("#backBtn")).focus({preventScroll:true}); }
     else { scrollTo(0, 0); if (v === "ideas") $("#" + v).focus({preventScroll:true}); }
   },
   // the address changed under us (Back, Forward, a link)
   route(){
     const h = location.hash.slice(1);
-    if (h === "chess" || h.startsWith("chess/")){ if (this.cur !== "games") this.show("games"); if (!Chess.on || h.length > 5) Chess.open(h.slice(6)); }
+    if (h === "chess" || h.startsWith("chess/")){ if (this.cur !== "games") this.show("games"); Lobby.hide(); if (!Chess.on || h.length > 5) Chess.open(h.slice(6)); }
     else if (h === "ideas" || h === "vote"){ if (this.cur !== "ideas"){ this.cur === "games" && (this.y = scrollY); Ideas.open(true); } }
     else if (h === "signin"){ if (Cloud.signedIn) return this.leave(); if (this.cur !== "signin"){ this.cur === "games" && (this.y = scrollY); SignIn.show("in"); this.show("signin"); } }
-    else { this.show("games"); if (GAMES.some(g => g.id === h) && (!current || current.id !== h || Chess.on)) select(h, true); }
+    else if (!GAMES.some(g => g.id === h)){ this.show("games"); Lobby.show(true); }
+    else { this.show("games"); Lobby.hide(); if (!current || current.id !== h || Chess.on) select(h, true); }
   }
 };
 const TITLE = document.title;
@@ -4271,6 +4366,7 @@ const Chess = {
   async open(sub, user){
     if (Match.m && Match.m.peer && !Match.m.done){ toast("Finish the match first"); return; }
     if (View.cur !== "games") View.show("games");
+    Lobby.hide();
     if (!this.on){ teardown(); this.on = true; document.documentElement.dataset.game = "chess"; $("#chess").hidden = false; }
     document.querySelectorAll(".pick").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === "chess" ? "true" : "false"));
     history.replaceState(null, "", "#chess" + (sub ? "/" + sub : "")); document.title = "Chess · Off the Clock";
@@ -4291,6 +4387,121 @@ const Chess = {
   }
 };
 
+
+/* ---------- the lobby: today's puzzle, a game to pick up, chess lessons, then every game ---------- */
+// days in a row with a finished game, for each game (Daily Flip also counts solves remembered on this device)
+const gameStreak = id => {
+  const set = new Set(Runs.of(id).map(r => r.day).filter(Boolean));
+  if (id === "flip") Streak.days().forEach(d => set.add(d));
+  const nums = [...set].map(k => Streak.num(k)).sort((a, b) => a - b), today = Streak.num(dayKey());
+  let run = 0, prev = null; nums.forEach(n => { run = prev !== null && n === prev + 1 ? run + 1 : 1; prev = n; });
+  const last = nums.length ? nums[nums.length - 1] : null;
+  return {cur: last !== null && last >= today - 1 ? run : 0, today: last === today};
+};
+const LOOK = {merge:{c:"#e8822a", k:"quick friend", m:"Quick"}, strata:{c:"#a8473a", k:"quick friend", m:"Quick"}, stack:{c:"#3b5b8f", k:"thinky friend", m:"Thinky"},
+  bloom:{c:"#2e9e5b", k:"quick friend", m:"Quick"}, roadmap:{c:"#7a4bc2", k:"thinky daily", m:"New each day"}, flip:{c:"#c9933a", k:"thinky daily", m:"New each day"}};
+const FLAME = '<svg class="fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg>';
+const bigGlyph = id => (id === "chess" ? '<span class="glyph g-chess"></span>' : glyphs[id] || "").replace('class="glyph', 'class="glyph big');
+Lobby = {
+  on:false, f:"all",
+  show(focus){
+    if (Match.m && Match.m.peer && !Match.m.done){ toast("Finish the match first"); return false; }
+    if (session && current && !current.dom && !session.over && !session.paused) session.pause(true);
+    if (Full.on) Full.toggle(false, false);
+    Chess.close();
+    this.on = true; document.documentElement.dataset.lobby = "";
+    if (location.hash && View.cur === "games") history.replaceState(null, "", location.pathname + location.search);
+    document.title = TITLE; const sk = $(".skip"); sk.href = "#lbyGrid"; sk.textContent = "Skip to the games";
+    this.render();
+    if (APP && Tabs.cur !== "play") Tabs.go("play");
+    if (focus){ scrollTo(0, 0); $("#lbyTitle").focus({preventScroll:true}); }
+    return true;
+  },
+  hide(){
+    if (!this.on) return;
+    this.on = false; delete document.documentElement.dataset.lobby;
+    const sk = $(".skip"); sk.href = "#stage"; sk.textContent = "Skip to the game";
+  },
+  // open a game from the lobby; Back comes back here
+  enter(id){
+    if (this.on && !location.hash) history.pushState(null, "", "#" + id);
+    this.hide();
+    if (id === "chess") return Chess.open("", true);
+    const g = GAMES.find(x => x.id === id); if (!g) return;
+    if (g.dom) autoFull();
+    if (!current || current.id !== id || Chess.on || !session) select(id, true);
+    else { history.replaceState(null, "", "#" + id); if (g.dom && !LS.get("otc-learned-" + id, 0)) Learn.open(g); }
+    scrollTo(0, 0); $("#backBtn").focus({preventScroll:true});
+  },
+  // the play screen's streak line, for the game that's open
+  bar(){
+    const el = $("#pbStreak"), st = current ? gameStreak(current.id) : {cur:0};
+    el.hidden = st.cur < 2;
+    if (st.cur >= 2) el.innerHTML = FLAME + escH(`${st.cur} day ${current.name} streak` + (st.today ? "" : ". Play today to keep it"));
+  },
+  render(){
+    const now = new Date(), h = now.getHours(), day = now.toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric"});
+    const greet = h < 5 ? "Up late?" : h < 12 ? "Good morning." : h < 18 ? "Good afternoon." : "Good evening.";
+    const wk = weekKey(), week = Runs.all().filter(r => r.week === wk).length;
+    const streaks = GAMES.map(g => ({g, s:gameStreak(g.id)})), top = streaks.reduce((m, x) => x.s.cur > (m ? m.s.cur : 1) ? x : m, null);
+    $("#lbyHead").innerHTML = `<div class="lby-head"><div><p class="lby-eye">${escH(day)}</p><h1 class="lby-h" id="lbyTitle" tabindex="-1">${greet} <em>Ready for a break?</em></h1></div>
+      <div class="lby-stats">${top ? `<div class="lby-stat">${FLAME}<div><b>${top.s.cur} days</b><small>best streak: ${escH(top.g.name)}</small></div></div>` : ""}
+      ${week ? `<div class="lby-stat"><div><b>${week}</b><small>${week === 1 ? "game" : "games"} this week</small></div></div>` : ""}</div></div>`;
+    // Today: the daily puzzle, then a game to pick up (or one to try), then chess lessons
+    const fs = Streak.get(), solved = fs.today;
+    const daily = `<div class="lby-card lby-daily"><div class="tx"><span class="k">Daily Flip · ${escH(now.toLocaleDateString("en-US", {month:"short", day:"numeric"}))}</span>
+      <h3>${solved ? "Solved today. Nice work." : "Today's puzzle is ready"}</h3><p>${escH(Streak.line() || "The same puzzle for everyone today. A new one comes at midnight.")}</p>
+      <button type="button" class="btn" data-l="flip">${solved ? "See today's board" : "Play today's puzzle"}</button></div><span class="art" aria-hidden="true">${bigGlyph("flip")}</span></div>`;
+    const saves = GAMES.filter(g => g.id !== "flip").map(g => ({g, sv:Saves.get(g.id)})).filter(x => x.sv).sort((a, b) => b.sv.t - a.sv.t);
+    const chessLocal = LS.get("otc-chess-local", null);
+    let cont;
+    if (saves.length){ const {g, sv} = saves[0]; cont = `<div class="lby-card"><span class="k">Continue</span><h3>${escH(g.name)}</h3><p>${fmt(sv.score)} points, saved ${escH(ago(sv.t))}.</p><button type="button" class="btn primary" data-l="${g.id}">Resume ${escH(g.name)}</button></div>`; }
+    else if (chessLocal){ cont = `<div class="lby-card"><span class="k">Continue</span><h3>Your chess game</h3><p>${chessLocal.mode === "local" ? "Two players on this device." : "Against the computer."} It waits until you're ready.</p><button type="button" class="btn primary" data-l="chess">Back to the board</button></div>`; }
+    else { const fresh = GAMES.find(g => g.id !== "flip" && !Runs.of(g.id).length) || GAMES.find(g => g.id === "bloom");
+      cont = `<div class="lby-card"><span class="k">${Runs.of(fresh.id).length ? "A quick one" : "Try something new"}</span><h3>${escH(fresh.name)}</h3><p>${escH(fresh.tag)}.</p><button type="button" class="btn primary" data-l="${fresh.id}">Play ${escH(fresh.name)}</button></div>`; }
+    const done = LS.get("otc-chess-lessons", []).length, N = 13;
+    const chess = `<div class="lby-card"><span class="k">Learn chess</span><h3>${done >= N ? "Every lesson done" : done ? `Lesson ${done + 1} of ${N}` : "New to chess?"}</h3>
+      <p>${done >= N ? "Play the computer with learning mode on, or invite a friend." : "Short lessons on a real board, one piece at a time."}</p>
+      <span class="lby-bar" role="img" aria-label="${done} of ${N} lessons done">${Array.from({length:N}, (_, i) => `<i class="${i < done ? "on" : ""}"></i>`).join("")}</span>
+      <button type="button" class="btn" data-l="${done >= N ? "chess" : "chesslearn"}">${done >= N ? "Play chess" : done ? "Carry on" : "Start the first lesson"}</button></div>`;
+    $("#lbyToday").innerHTML = daily + cont + chess;
+    // every game
+    const card = (id, name, tag, keys, color, best, chips) => `<button type="button" class="gcard" data-l="${id}" data-k="${keys}" style="--gc:${color}"><span class="art" aria-hidden="true">${id === "ideas" ? '<span class="plus">+</span>' : bigGlyph(id)}</span>
+      <span class="gb"><span class="gt"><b>${escH(name)}</b><span class="best">${best}</span></span><span class="gtag">${escH(tag)}</span><span class="chips">${chips}</span></span></button>`;
+    const chip = (t, hot) => `<span class="chip${hot ? " hot" : ""}">${hot ? FLAME : ""}${escH(t)}</span>`;
+    $("#lbyGrid").innerHTML = streaks.map(({g, s}) => { const L = LOOK[g.id], b = LS.get("otc-best-" + g.id, 0);
+      return card(g.id, g.name, g.tag, L.k, L.c, b ? "best " + fmt(b) : "", chip(L.m) + (CHAL_GAMES.includes(g.id) ? chip("Race a friend") : "") + (Saves.get(g.id) && g.id !== "flip" ? chip("In progress") : "") + (s.cur >= 2 ? chip(s.cur + " day streak", true) : "")); }).join("")
+      + card("chess", "Chess", "Learn, then play a friend", "thinky friend", "#8a7a62", done ? `${done} of ${N} lessons` : "", chip("Lessons") + chip("Play a friend") + (chessLocal ? chip("In progress") : ""))
+      + card("ideas", "What should be next?", "Vote for the next game", "", "#8a8276", "", chip("Coming soon"));
+    this.filter(this.f);
+  },
+  filter(f){
+    this.f = f;
+    document.querySelectorAll("#lbyFilters [data-f]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === f ? "true" : "false"));
+    document.querySelectorAll("#lbyGrid .gcard").forEach(c => { c.hidden = f !== "all" && !c.dataset.k.split(" ").includes(f); });
+  }
+};
+$("#lobby").addEventListener("click", e => {
+  const fb = e.target.closest("[data-f]"); if (fb){ Lobby.filter(fb.dataset.f); return; }
+  const b = e.target.closest("[data-l]"); if (!b) return;
+  const id = b.dataset.l;
+  if (id === "ideas") Ideas.open();
+  else if (id === "chesslearn"){ Lobby.enter("chess"); Chess.load().then(() => setTimeout(() => { const s = $(".ch-learn .btn.primary"); if (s) s.click(); }, 60)).catch(() => {}); }
+  else Lobby.enter(id);
+});
+$("#backBtn").addEventListener("click", () => Lobby.show(true));
+// side panel tabs on wide screens: How to play, Your scores, Leaderboard
+const asideTab = t => {
+  const a = $("main aside"); a.dataset.at = t;
+  a.querySelectorAll(".atabs [role=tab]").forEach(b => { const on = b.dataset.at === t; b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
+  if (t === "scores") Mine.render(); if (t === "board") refreshBoard();
+};
+$("main aside .atabs").addEventListener("click", e => { const b = e.target.closest("[data-at]"); if (b) asideTab(b.dataset.at); });
+$("main aside .atabs").addEventListener("keydown", e => {
+  const order = ["learn", "scores", "board"], i = order.indexOf($("main aside").dataset.at);
+  const j = e.key === "ArrowRight" ? (i + 1) % 3 : e.key === "ArrowLeft" ? (i + 2) % 3 : e.key === "Home" ? 0 : e.key === "End" ? 2 : -1;
+  if (j < 0) return; e.preventDefault(); asideTab(order[j]); $(`main aside .atabs [data-at="${order[j]}"]`).focus();
+});
 
 /* ---------- app mode: tabs, the More page, and adding the site to the Home Screen ---------- */
 const APP = document.documentElement.classList.contains("app");
@@ -4362,8 +4573,8 @@ document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click"
 // Short answers about the games, searchable as you type: [group, question, answer (HTML), extra search words]
 const HELP = [
   ["Getting started", "What is Off the Clock?", "Six small games to play on a break: Merge Jar, Strata, Stackwise, Bloom, Roadmap and Daily Flip. Each takes a few minutes, and the leaderboard shows how you stack up today, this week and all time.", "about games what"],
-  ["Getting started", "How do I play?", "Pick a game from the tiles at the top and press <b>Start</b>. <b>How to play</b>, beside the game, has the rules, and <b>Watch the tutorial</b> shows them step by step. The first time you play a game, the tutorial opens by itself.", "start play rules how tutorial learn"],
-  ["Chess", "How do I play chess with a friend?", "Press the <b>Chess</b> tile with the other games. Signed in, press <b>Make an invite link</b> and send it, or type your friend's tag (like QUICK-FOX-07) and press <b>Invite</b>. Your own tag is shown there too. You can also play someone next to you on one screen, or practise with the computer.", "chess friend invite tag link play online"],
+  ["Getting started", "How do I play?", "Pick a game in the lobby and press <b>Start</b>. <b>How to play</b>, beside the game, has the rules, and <b>Watch the tutorial</b> shows them step by step. The first time you play a game, the tutorial opens by itself.", "start play rules how tutorial learn"],
+  ["Chess", "How do I play chess with a friend?", "Press <b>Chess</b> in the lobby, with the other games. Signed in, press <b>Make an invite link</b> and send it, or type your friend's tag (like QUICK-FOX-07) and press <b>Invite</b>. Your own tag is shown there too. You can also play someone next to you on one screen, or practise with the computer.", "chess friend invite tag link play online"],
   ["Chess", "How do I learn to play chess?", "Press the <b>Chess</b> tile and start the lessons: 13 short ones on a real board, from how each piece moves to checkmate and castling. <b>Show me</b> helps when you're stuck. Then play the computer with <b>Learning mode</b> on: it shows which squares are risky, warns you before a move that loses a piece, says what the computer is threatening, and <b>Hint</b> suggests a move and why.", "chess learn lessons tutorial beginner teach kids how to play coach hint strategy learning mode"],
   ["Chess", "Can people send my child messages in chess?", "Only friendly preset ones, like <b>Good luck!</b> and <b>Nice move!</b>. Nothing typed is ever sent, there's no public lobby, and only someone who has your tag or your invite link can ask you to play. Untick <b>Friends can invite me with my tag</b> to turn tag invites off.", "chess kids child safety messages chat strangers parents"],
   ["Chess", "What if my friend doesn't answer?", "There's no clock, so a game waits as long as you like. Your games are listed when you open Chess, and you get a note when it's your move. You can resign or offer a draw any time.", "chess turn wait clock resign draw"],
@@ -4497,14 +4708,14 @@ const Shell = {
 $("#kbdMod").textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘" : "Ctrl";
 $("#paNav").addEventListener("click", e => {
   const a = e.target.closest("[data-go]");
-  if (a){ e.preventDefault(); if (a.dataset.go === "ideas") Ideas.open(); else if (a.dataset.go === "chess") Chess.open(); else View.leave(); return; }
+  if (a){ e.preventDefault(); if (a.dataset.go === "ideas") Ideas.open(); else if (a.dataset.go === "chess") Chess.open(); else { View.leave(); Lobby.show(true); } return; }
   const b = e.target.closest("[data-pa]"); if (!b) return;
   const act = b.dataset.pa;
   if (act === "help") Shell.help(); else if (act === "search") Shell.search(); else if (act === "prefs") Shell.prefs();
   else if (act === "tour"){ Shell.menu(false); Tour.start(); }
   else if (act === "theme" && b.closest("#paLinks")) $("#themeBtn").click();
 });
-$("#homeLink").addEventListener("click", e => { e.preventDefault(); View.leave(); scrollTo({top:0, behavior: reduceMotion ? "auto" : "smooth"}); });
+$("#homeLink").addEventListener("click", e => { e.preventDefault(); View.leave(); Lobby.show(true); });
 $("#menuBtn").addEventListener("click", () => Shell.menu());
 document.addEventListener("click", e => { if ($("#paNav").classList.contains("open") && !e.target.closest("#paNav")) Shell.menu(false); });
 // keyboard: Escape closes the open menu and returns to the Menu button; tabbing out of it closes it too
@@ -4533,7 +4744,7 @@ document.addEventListener("keydown", e => {
 const Tour = {
   on:false, i:0, steps:[], els:null,
   STEPS:[
-    {s:"#picker", t:"Pick a game", p:"Six short games. Tap one to switch; each remembers your best and any game in progress."},
+    {s:"#backBtn", t:"All games", p:"Back to the lobby: today's puzzle, a game to pick up, chess lessons and every game. Each remembers your best and any game in progress."},
     {s:"#stage", t:"Play here", p:"Press Start. Pause any time, and from Pause you can log your score and start fresh."},
     {s:"#tutBtn", alt:"#how", t:"How to play", p:"The rules for this game, and a step by step tutorial."},
     {s:"#minePanel", t:"Your scores", p:"Your best and your recent runs, saved as you go. Change your name on the boards here."},
@@ -4547,6 +4758,8 @@ const Tour = {
   start(){
     if (this.on) return;
     View.leave(); document.querySelectorAll("dialog[open]").forEach(d => d.close());
+    if (Lobby.on) Lobby.enter(current ? current.id : "merge");
+    $("main aside").dataset.at = "all";
     if (session && current && !current.dom && !session.over) session.pause(true);
     this.steps = this.STEPS.filter(st => this.target(st));
     if (!this.steps.length) return;
@@ -4597,7 +4810,7 @@ const Tour = {
     if (!this.on) return; this.on = false;
     Object.values(this.els).forEach(n => n.remove());
     document.removeEventListener("keydown", this.key, true); removeEventListener("resize", this.fit); removeEventListener("scroll", this.fit);
-    LS.set("otc-tour", 1); $("#tourWrap").hidden = true;
+    LS.set("otc-tour", 1); $("#tourWrap").hidden = true; asideTab("learn");
     if (done) toast("That's the tour. It's under Help any time.");
     (this.before && this.before.isConnected && this.before !== document.body ? this.before : $("#helpBtn")).focus?.({preventScroll:true});
   }
@@ -4614,8 +4827,11 @@ syncBests();
 Account.render();
 Cloud.init();
 const fromHash = location.hash.slice(1);
+const atLobby = !(GAMES.some(g => g.id === fromHash) || fromHash === "chess" || fromHash.startsWith("chess/") || ["ideas", "vote", "signin"].includes(fromHash));
+if (atLobby){ Lobby.on = true; document.documentElement.dataset.lobby = ""; }
 select(GAMES.some(g => g.id === fromHash) ? fromHash : LS.get("otc-last", "merge"));
 if (fromHash === "chess" || fromHash.startsWith("chess/")) Chess.open(fromHash.slice(6));
+if (atLobby) Lobby.show();
 if (fromHash === "ideas" || fromHash === "vote" || fromHash === "signin"){ history.replaceState(null, "", "#" + current.id); history.pushState({otcView:fromHash}, "", "#" + fromHash); View.route(); }
 // fonts arrive after first paint: redraw anything that used them
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { readTokens(); if (pending) drawCard(); });

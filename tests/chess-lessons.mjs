@@ -1,4 +1,4 @@
-// The chess tile, the lessons and learning mode, in a real browser (no network): chess opens from its tile under the
+// The lobby, the chess card, the lessons and learning mode, in a real browser (no network): chess opens from its tile under the
 // others, every lesson can be finished with Show me, a wrong checkmate resets, learning mode warns before a move that
 // loses the queen, Hint gives a reason, and another tile brings the game back.
 //   npm install --no-save playwright@1 && npx playwright install chromium && node tests/chess-lessons.mjs
@@ -14,9 +14,9 @@ await ctx.route((u) => !u.href.startsWith(base), (r) => r.abort());
 const errs = []; p.on('pageerror', (e) => errs.push(e.message));
 const sq = (n) => 'abcdefgh'.indexOf(n[0]) + (Number(n[1]) - 1) * 8;
 await p.goto(base + '/'); await p.waitForTimeout(600);
-await p.click('.pick[data-id=chess]'); await p.waitForSelector('.ch-learn');
-check('chess opens from its tile, under the others', await p.evaluate(() => location.hash === '#chess' && getComputedStyle(document.querySelector('#stage')).display === 'none' && !document.querySelector('#chess').hidden), await p.evaluate(() => location.hash));
-check('the tile is pressed', await p.getAttribute('.pick[data-id=chess]', 'aria-pressed') === 'true', 'not pressed');
+check('the lobby comes first', await p.evaluate(() => 'lobby' in document.documentElement.dataset && !location.hash), 'no lobby');
+await p.click('.gcard[data-l=chess]'); await p.waitForSelector('.ch-learn');
+check('chess opens from its card', await p.evaluate(() => location.hash === '#chess' && getComputedStyle(document.querySelector('#stage')).display === 'none' && !document.querySelector('#chess').hidden), await p.evaluate(() => location.hash));
 const count = await p.$$eval('.ch-lessons li', (l) => l.length);
 await p.click('.ch-learn .btn.primary');
 for (let L = 0; L < count; L++) {
@@ -56,8 +56,10 @@ await p.click('[data-ch=coach]');
 check('learning mode can be turned off', !(await p.$('.ch-coach')) && await p.getAttribute('[data-ch=coach]', 'aria-pressed') === 'false', 'still on');
 await p.click('[data-ch=coach]');
 // another tile brings its game back
-await p.click('.pick[data-id=strata]'); await p.waitForTimeout(300);
-check('another tile closes chess', await p.evaluate(() => location.hash === '#strata' && document.querySelector('#chess').hidden && getComputedStyle(document.querySelector('#stage')).display !== 'none'), await p.evaluate(() => location.hash));
+await p.click('#backBtn'); await p.waitForTimeout(300);
+check('All games goes back to the lobby', await p.evaluate(() => 'lobby' in document.documentElement.dataset && document.querySelector('#chess').hidden), 'not back');
+await p.click('.gcard[data-l=strata]'); await p.waitForTimeout(300);
+check('another game opens from the lobby', await p.evaluate(() => location.hash === '#strata' && document.querySelector('#chess').hidden && getComputedStyle(document.querySelector('#stage')).display !== 'none'), await p.evaluate(() => location.hash));
 check('no page errors', !errs.length, errs);
 await b.close(); srv.close();
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
