@@ -19,3 +19,5 @@ jobs:
         with:
           node-version: 22
       - run: node tests/indexability.test.mjs
+      # chess rules: standard move counts, endings, move names and the computer opponent
+      - run: node tests/chess.test.mjs

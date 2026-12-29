@@ -728,6 +728,7 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
   <a class="pa-brand" href="./" id="homeLink" aria-label="Games, home"><svg class="gm-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="10" width="56" height="44" rx="11" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="25" cy="38" r="10" fill="#f28c28"/><circle cx="42.5" cy="40" r="7" fill="#2e9b5e"/><circle cx="36" cy="22" r="6" fill="#3b7dd8"/></svg><span class="gm-word">Games</span></a><span class="offnote" id="offNote" role="status" hidden>Offline</span>
   <nav class="pa-links" id="paLinks" aria-label="Main">
     <a href="#" data-go="games" aria-current="page">Games</a>
+    <a href="#chess" data-go="chess">Chess</a>
     <a href="#ideas" data-go="ideas">Coming soon</a>
     <button type="button" class="pa-m-only" data-pa="help">Help</button>
     <button type="button" class="pa-m-only" data-pa="tour">Take the tour</button>
@@ -751,7 +752,7 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
       <h1>Off the <em>Clock</em><span class="beta">Beta</span></h1>
       <p class="betanote">In development &middot; early access. Things may change, and feedback is welcome. <a href="https://portfolio.productadvisory.co/contact">Send feedback</a></p>
     </div>
-    <p class="lede">Six small, thinky games. Play as yourself or stay anonymous, and see how you stack up today, this week, and all time.</p>
+    <p class="lede">Six small, thinky games, and now chess to play with a friend. Play as yourself or stay anonymous, and see how you stack up today, this week, and all time.</p>
   </header>
 
   <nav class="picker" id="picker" aria-label="Choose a game" data-pane="play"></nav>
@@ -836,6 +837,7 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
   <section class="morepane" id="morePane" data-pane="more" aria-labelledby="moreTitle">
     <h2 id="moreTitle">More</h2>
     <div class="mlist">
+      <button type="button" data-m="chess"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6M12 2v4M8 10c0-2 1.8-3.5 4-3.5s4 1.5 4 3.5c0 1.5-1 2.5-2 3l1 4H9l1-4c-1-.5-2-1.5-2-3zM6 21h12M7 17h10l1 4H6z"/></svg><span><b>Chess</b><small>Play a friend or the computer</small></span></button>
       <button type="button" data-m="ideas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span><b>Coming soon &amp; ideas</b><small>Vote for the next game</small></span></button>
       <button type="button" data-m="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span><b id="mAcctT">Sign in</b><small id="mAcctS">Post scores and challenge players</small></span></button>
       <button type="button" data-m="install" id="mInstall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11l3 3 3-3"/></svg><span><b>Add to Home Screen</b><small>Play it like an app</small></span></button>
@@ -876,6 +878,10 @@ html.app.standalone .pa-nav{padding-top:max(env(safe-area-inset-top,0px),0px)}
     </form>
     <div class="owner" id="idOwner" hidden></div>
   </div>
+</section>
+<section class="view" id="chess" hidden aria-labelledby="chTitle" tabindex="-1">
+  <button type="button" class="backbtn" data-back>&larr; Back to the games</button>
+  <div id="chessRoot"><div class="card"><h1 id="chTitle">Chess</h1><p class="note">Setting up the board…</p></div></div>
 </section>
 <section class="view" id="signin" hidden aria-labelledby="siTitle" tabindex="-1">
   <button type="button" class="backbtn" data-back>&larr; Back to the games</button>
@@ -1471,9 +1477,9 @@ const Cloud = {
       if (EMU){ m.connectAuthEmulator(this.auth, "http://127.0.0.1:9099", {disableWarnings:true}); m.connectFirestoreEmulator(this.db, "127.0.0.1", 8080); }
       this.user = await new Promise(res => { const off = m.onAuthStateChanged(this.auth, u => { off(); res(u); }); });
       this.ok = true;
-      m.onAuthStateChanged(this.auth, u => { const was = this.user && this.user.uid; this.user = u; try { if (u) PAAnalytics.identify(u.uid); else if (was) PAAnalytics.reset(); } catch(e){} Account.render(); Live.auth(); if (u && u.uid !== was) this.syncing = this.joined(); });
+      m.onAuthStateChanged(this.auth, u => { const was = this.user && this.user.uid; this.user = u; try { if (u) PAAnalytics.identify(u.uid); else if (was) PAAnalytics.reset(); } catch(e){} Account.render(); Live.auth(); Chess.auth(); if (u && u.uid !== was) this.syncing = this.joined(); });
       if (EMU) window.otcCloud = this;   // lets the emulator tests sign in without a pop-up
-      Account.render(); Live.auth(); Live.poll();
+      Account.render(); Live.auth(); Chess.auth(); Live.poll();
       if (this.user){ this.syncing = this.joined(); Rating.flush(); }
       return true;
     })().catch(e => { console.warn("Off the Clock: online scores are off.", e && (e.code || e.message)); this.ok = false; Account.render(); return false; });
@@ -4225,22 +4231,47 @@ const View = {
     if (v !== "games"){ if (session && current && !current.dom && !session.over) session.pause(true); if (Full.on) Full.toggle(false, false); }
     if (was === "signin" && v !== "signin") SignIn.reset();
     if (v === "games") delete document.documentElement.dataset.view; else document.documentElement.dataset.view = v;
-    $("#ideas").hidden = v !== "ideas"; $("#signin").hidden = v !== "signin";
+    $("#ideas").hidden = v !== "ideas"; $("#signin").hidden = v !== "signin"; $("#chess").hidden = v !== "chess";
     document.querySelectorAll("#paLinks [data-go]").forEach(a => { if (a.dataset.go === (v === "signin" ? "" : v)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     Shell.menu(false);
-    document.title = v === "ideas" ? "Coming soon & ideas · Off the Clock" : v === "signin" ? "Sign in · Off the Clock" : TITLE;
+    document.title = v === "ideas" ? "Coming soon & ideas · Off the Clock" : v === "signin" ? "Sign in · Off the Clock" : v === "chess" ? "Chess · Off the Clock" : TITLE;
     if (v === "games"){ scrollTo(0, this.y); if (was !== "games") ($("#picker .pick[aria-pressed=true]") || $("#homeLink")).focus({preventScroll:true}); }
-    else { scrollTo(0, 0); if (v === "ideas") $("#ideas").focus({preventScroll:true}); }
+    else { scrollTo(0, 0); if (v === "ideas" || v === "chess") $("#" + v).focus({preventScroll:true}); }
   },
   // the address changed under us (Back, Forward, a link)
   route(){
     const h = location.hash.slice(1);
-    if (h === "ideas" || h === "vote"){ if (this.cur !== "ideas"){ this.cur === "games" && (this.y = scrollY); Ideas.open(true); } }
+    if (h === "chess" || h.startsWith("chess/")){ if (this.cur === "games") this.y = scrollY; Chess.open(true, h.slice(6)); }
+    else if (h === "ideas" || h === "vote"){ if (this.cur !== "ideas"){ this.cur === "games" && (this.y = scrollY); Ideas.open(true); } }
     else if (h === "signin"){ if (Cloud.signedIn) return this.leave(); if (this.cur !== "signin"){ this.cur === "games" && (this.y = scrollY); SignIn.show("in"); this.show("signin"); } }
     else { this.show("games"); if (GAMES.some(g => g.id === h) && (!current || current.id !== h)) select(h, true); }
   }
 };
 const TITLE = document.title;
+
+/* ---------- chess: its own page (#chess), loaded the first time it opens (chess.js, rules in chess-core.js) ---------- */
+const Chess = {
+  mod:null, loading:null,
+  load(){
+    return this.loading || (this.loading = import("./chess.js?v=1").then(m => {
+      m.mount({root:$("#chessRoot"), Cloud, myName, toast, say, Sound, signIn:after => SignIn.open(after),
+        setHash:h => { if (View.cur === "chess") history.replaceState({otcView:"chess"}, "", "#" + h); }});
+      return this.mod = m;
+    }).catch(e => { this.loading = null; throw e; }));
+  },
+  async open(routed, sub){
+    if (session && current && !current.dom && !session.over) session.pause(true);
+    if (routed === true) View.show("chess"); else View.go("chess");
+    try { (await this.load()).show(sub || ""); }
+    catch(e){ console.warn("Off the Clock: chess", e && e.message); $("#chessRoot").innerHTML = '<div class="card"><h1 id="chTitle">Chess</h1><p class="note">Chess didn\'t load. Check your connection and try again.</p></div>'; }
+  },
+  // signed in: listen for invites and moves (a toast says so) a moment after the page settles
+  auth(){
+    if (this.mod && View.cur === "chess" && location.hash === "#chess") this.mod.show("");   // signed in or out on the chess page
+    if (!Cloud.signedIn){ if (this.mod) this.mod.stopWatch(); return; }
+    setTimeout(() => { if (Cloud.signedIn) this.load().then(m => m.watch()).catch(() => {}); }, 2500);
+  }
+};
 
 /* ---------- app mode: tabs, the More page, and adding the site to the Home Screen ---------- */
 const APP = document.documentElement.classList.contains("app");
@@ -4272,6 +4303,7 @@ $("#morePane").addEventListener("click", e => {
   const b = e.target.closest("[data-m]"); if (!b) return;
   const m = b.dataset.m;
   if (m === "ideas") Ideas.open();
+  else if (m === "chess") Chess.open();
   else if (m === "account"){ if (Cloud.signedIn) Tabs.go("scores"); else SignIn.open(); }
   else if (m === "install") Install.open();
   else if (m === "help") Shell.help();
@@ -4313,6 +4345,9 @@ document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click"
 const HELP = [
   ["Getting started", "What is Off the Clock?", "Six small games to play on a break: Merge Jar, Strata, Stackwise, Bloom, Roadmap and Daily Flip. Each takes a few minutes, and the leaderboard shows how you stack up today, this week and all time.", "about games what"],
   ["Getting started", "How do I play?", "Pick a game from the tiles at the top and press <b>Start</b>. <b>How to play</b>, beside the game, has the rules, and <b>Watch the tutorial</b> shows them step by step. The first time you play a game, the tutorial opens by itself.", "start play rules how tutorial learn"],
+  ["Chess", "How do I play chess with a friend?", "Open <b>Chess</b> at the top. Signed in, press <b>Make an invite link</b> and send it, or type your friend's tag (like QUICK-FOX-07) and press <b>Invite</b>. Your own tag is shown there too. You can also play someone next to you on one screen, or practise with the computer.", "chess friend invite tag link play online"],
+  ["Chess", "Can people send my child messages in chess?", "Only friendly preset ones, like <b>Good luck!</b> and <b>Nice move!</b>. Nothing typed is ever sent, there's no public lobby, and only someone who has your tag or your invite link can ask you to play. Untick <b>Friends can invite me with my tag</b> to turn tag invites off.", "chess kids child safety messages chat strangers parents"],
+  ["Chess", "What if my friend doesn't answer?", "There's no clock, so a game waits as long as you like. Your games are listed on the Chess page, and you get a note when it's your move. You can resign or offer a draw any time.", "chess turn wait clock resign draw"],
   ["Challenges", "How do bot challenges work?", "In Merge Jar, Strata, Stackwise and Bloom, press <b>Challenge a player or bot</b> on the start screen. Signed in, you can take on someone online: anyone, someone at your level, or one level up. They have 20 seconds to accept, and if nobody does you play a bot instead. Pick a <b>2 minute race</b> (higher score wins), <b>Last one standing</b> (first to top out loses) or <b>Best of 3</b> rounds, and a bot at your level or one level up. Bonus moves, like combos, perfect drops and line clears, fill your attack bar; when it's full you send the bot an obstacle. It sends some back. Challenge games aren't saved and don't go on the leaderboard.", "challenge bot versus vs opponent race attack obstacle best of 3 last one standing player online live"],
   ["Challenges", "Can I stop other players challenging me?", "Yes. Untick <b>Let other players challenge me</b> in the challenge box. You're also never sent a challenge while you're playing, and you can always say <b>Not now</b>.", "decline stop challenges busy online invite"],
   ["Challenges", "How does the challenge rating work?", "Each game you can challenge in has its own rating. Everyone starts at 1000. Only live matches against other players count, not bots: a win moves you up and a loss moves you down, by up to 32 points, and more when the other player is rated higher than you. Leaving a match counts as a loss. See the top players on the leaderboard's <b>Rated</b> tab.", "rating elo rank rated board wins losses"],
@@ -4443,7 +4478,7 @@ const Shell = {
 $("#kbdMod").textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘" : "Ctrl";
 $("#paNav").addEventListener("click", e => {
   const a = e.target.closest("[data-go]");
-  if (a){ e.preventDefault(); if (a.dataset.go === "ideas") Ideas.open(); else View.leave(); return; }
+  if (a){ e.preventDefault(); if (a.dataset.go === "ideas") Ideas.open(); else if (a.dataset.go === "chess") Chess.open(); else View.leave(); return; }
   const b = e.target.closest("[data-pa]"); if (!b) return;
   const act = b.dataset.pa;
   if (act === "help") Shell.help(); else if (act === "search") Shell.search(); else if (act === "prefs") Shell.prefs();
@@ -4558,7 +4593,7 @@ Account.render();
 Cloud.init();
 const fromHash = location.hash.slice(1);
 select(GAMES.some(g => g.id === fromHash) ? fromHash : LS.get("otc-last", "merge"));
-if (fromHash === "ideas" || fromHash === "vote" || fromHash === "signin"){ history.replaceState(null, "", "#" + current.id); history.pushState({otcView:fromHash}, "", "#" + fromHash); View.route(); }
+if (fromHash === "ideas" || fromHash === "vote" || fromHash === "signin" || fromHash === "chess" || fromHash.startsWith("chess/")){ history.replaceState(null, "", "#" + current.id); history.pushState({otcView:fromHash}, "", "#" + fromHash); View.route(); }
 // fonts arrive after first paint: redraw anything that used them
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { readTokens(); if (pending) drawCard(); });
 

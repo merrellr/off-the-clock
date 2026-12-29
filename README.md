@@ -26,6 +26,21 @@ beyond Google Fonts. `/merge`, `/bloom` and so on also work: `404.html` forwards
 - **Sharing:** a share card image, Copy result, and Save image, which opens the share sheet on phones.
 - **Comfort:** pause, restart, auto-pause when the tab is hidden, light and dark looks, keyboard play for every game, screen reader announcements, reduced motion.
 
+## Chess
+
+`/#chess` (its own page, loaded the first time it opens) has three ways to play: two people on one screen, a friendly
+computer at three levels, and online with a friend. Online games are for signed in players: each gets an easy tag the
+site makes up (BRAVE-OWL-42), and invites a friend by their tag or by a link. The only messages are a fixed list of
+friendly phrases, so nothing typed is ever sent; there is no public lobby, and a player can turn tag invites off.
+There is no clock: a game waits until the other player moves.
+
+- `chess-core.js`: the rules (legal moves, castling, en passant, promotion, check, checkmate, stalemate, the draws), move
+  names and the computer opponent. Tested by `tests/chess.test.mjs` against standard move counts.
+- `chess.js`: the page. Online games live in Firestore under `chessTags` and `chessGames`; the Chess section of
+  PAAssessment's `firestore.rules` decides who can read and write them (only the two players; one move at a time, on
+  your turn; messages only from the fixed list). When either file changes, raise its `?v=` number where it is loaded
+  (`index.html` loads `chess.js?v=…`, which loads `chess-core.js?v=…`), so phones fetch the new copy.
+
 ## Setup (once)
 
 1. **GitHub Pages:** Settings → Pages → Source: *Deploy from a branch*, branch `main`, folder `/ (root)`. The custom domain comes from `CNAME`. Tick **Enforce HTTPS** once it is offered.

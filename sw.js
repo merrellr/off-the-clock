@@ -72,4 +72,6 @@ self.addEventListener("fetch", e => {
   if (req.mode === "navigate" && url.origin === location.origin) return e.respondWith(page(req));
   if (url.href.startsWith(FB) || url.hostname === "fonts.gstatic.com" || url.href.startsWith("https://fonts.googleapis.com/css2")) return e.respondWith(kept(req));
   if (url.origin === location.origin && /\.(png|svg|webmanifest|ico)$/.test(url.pathname)) return e.respondWith(fresh(req));
+  // versioned scripts (chess.js?v=1): a new version has a new address, so the kept copy is always right
+  if (url.origin === location.origin && /\.js$/.test(url.pathname) && url.search) return e.respondWith(kept(req));
 });
