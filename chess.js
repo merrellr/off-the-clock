@@ -71,6 +71,7 @@ let mine = { tag: null, list: [], offs: [], watching: false, seen: new Set() };
 
 const $ = (s, el = X.root) => el.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const tagText = (id) => String(id || "").replace(/-/g, " ");   // tags are stored as BRAVE-OWL-42 and shown as BRAVE OWL 42
 const cleanName = () => (X.myName() || "Player").replace(/[<>&"\x00-\x1f]/g, "").trim().slice(0, 12) || "Player";
 const online = () => X.Cloud.signedIn;
 const me = () => X.Cloud.user && X.Cloud.user.uid;
@@ -182,7 +183,7 @@ function render() {
           <h2 id="chOn">Play a friend online</h2>
           ${signed ? `
             <p class="note">Send an invite link, or type your friend's tag. Your tag is how friends find you. Friends see your nickname, <b>${esc(cleanName())}</b>, so use a made up one rather than your real name.</p>
-            <div class="ch-tag"><span class="note">Your tag</span> <b class="ch-tagid">${t ? esc(t.id) : "…"}</b>
+            <div class="ch-tag"><span class="note">Your tag</span> <b class="ch-tagid">${t ? esc(tagText(t.id)) : "…"}</b>
               ${t ? `<button type="button" class="btn ch-sm" data-ch="copytag">Copy</button>` : ""}</div>
             ${t ? `<label class="chk ch-ok"><input type="checkbox" id="chTagOk" ${t.ok ? "checked" : ""} aria-describedby="chTagLock"> Friends can invite me with my tag</label><p class="note" id="chTagLock" hidden>Your parent chooses this.</p>` : ""}
             <fieldset class="ch-colors"><legend>You play</legend>
@@ -191,7 +192,7 @@ function render() {
             <button type="button" class="btn primary" data-ch="link">Make an invite link</button>
             <form class="ch-byTag" data-ch-form="tag" novalidate>
               <label class="fld" for="chTagIn">Or invite by tag</label>
-              <div class="ch-row"><input id="chTagIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="QUICK-FOX-07" maxlength="20" aria-describedby="chTagMsg">
+              <div class="ch-row"><input id="chTagIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="QUICK FOX 07" maxlength="20" aria-describedby="chTagMsg">
                 <button type="submit" class="btn">Invite</button></div>
               <p class="saved" id="chTagMsg" role="status"></p>
             </form>` : `
@@ -356,7 +357,7 @@ async function createOnline(tagId) {
   if (tagId) {
     const id = tagId.trim().toUpperCase().replace(/\s+/g, "-");
     const msg = (t) => { const e = $("#chTagMsg"); if (e) e.textContent = t; };
-    if (!/^[A-Z]{3,8}-[A-Z]{3,8}-[0-9]{2}$/.test(id)) return msg("A tag looks like QUICK-FOX-07: two words and a number.");
+    if (!/^[A-Z]{3,8}-[A-Z]{3,8}-[0-9]{2}$/.test(id)) return msg("A tag looks like QUICK FOX 07: two words and a number.");
     if (mine.tag && id === mine.tag.id) return msg("That's your own tag. Ask your friend for theirs.");
     let d; try { d = await m.getDoc(m.doc(X.Cloud.db, "chessTags", id)); } catch (e) { return msg("Couldn't look that up. Check your connection and try again."); }
     if (!d.exists()) return msg("No player has that tag. Check the spelling with your friend.");
@@ -855,7 +856,7 @@ function paintParent() {
       <h2 id="chKid-${kid}">${esc(d.kn)}</h2>
       <p class="note">Linked. ${esc(d.kn)} sees you as <b>${esc(d.ps[me()])}</b>${others.length ? ", and also " + esc(others.join(", ")) : ""}.</p>
       <fieldset class="ch-set"><legend>Settings</legend>
-        ${d.tg ? `<label class="chk"><input type="checkbox" data-kset="ktag" data-kid="${kid}" ${st.tag && st.tag.ok ? "checked" : ""} ${st.tag ? "" : "disabled"}> Friends can invite ${esc(d.kn)} by tag (${esc(d.tg)})</label>` : ""}
+        ${d.tg ? `<label class="chk"><input type="checkbox" data-kset="ktag" data-kid="${kid}" ${st.tag && st.tag.ok ? "checked" : ""} ${st.tag ? "" : "disabled"}> Friends can invite ${esc(d.kn)} by tag (${esc(tagText(d.tg))})</label>` : ""}
         <label class="chk"><input type="checkbox" data-kset="kap" data-kid="${kid}" ${d.ap ? "checked" : ""}> New opponents need my OK before a game starts</label>
         <label class="chk"><input type="checkbox" data-kset="kms" data-kid="${kid}" ${d.ms ? "checked" : ""}> Preset messages in games (like "Good luck!")</label>
       </fieldset>
@@ -965,7 +966,7 @@ async function onClick(e) {
   else if (a === "bot") startLocal("bot", b.dataset.lv);
   else if (a === "resume") { const l = LS.get("otc-chess-local", null); if (l) startLocal(l.mode, l.level, l); }
   else if (a === "link") createOnline("");
-  else if (a === "copytag") { try { await navigator.clipboard.writeText(mine.tag.id); X.toast("Tag copied: " + mine.tag.id); } catch (err) { X.toast("Your tag is " + mine.tag.id); } }
+  else if (a === "copytag") { try { await navigator.clipboard.writeText(tagText(mine.tag.id)); X.toast("Tag copied: " + tagText(mine.tag.id)); } catch (err) { X.toast("Your tag is " + tagText(mine.tag.id)); } }
   else if (a === "share") share(id);
   else if (a === "open") follow(id);
   else if (a === "accept") { if (await updateRef(id, { st: "play" })) follow(id); }

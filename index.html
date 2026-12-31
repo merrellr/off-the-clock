@@ -1171,7 +1171,7 @@ const STYLES = {
     kick:"x...x...x...x...", snare:"....x.......x...", hat:"..x...x...x...x.", bass:"..x...x...x...xx", stab:"...x..x....x..x.", lead:".......x......x."},
   light:{name:"Light and musical", bpm:108, chords:[[60,64,67],[57,60,64],[53,57,60],[55,59,62]],
     kick:"x.......x.......", shaker:"..x...x...x...x.", bass:"x.....x.x.......", mar:"x.x.xx.x.x.xx.x.", arp:[0,2,1,2,0,2,1,3]},
-  lofi:{name:"Chill lo-fi", soft:1, swing:1, bpm:78, chords:[[62,65,69,72],[55,59,62,65],[60,64,67,71],[57,60,64,67]],
+  lofi:{name:"Chill lofi", soft:1, swing:1, bpm:78, chords:[[62,65,69,72],[55,59,62,65],[60,64,67,71],[57,60,64,67]],
     kick:"x.....x...x.....", snare:"....x.......x...", hat:"x.x.x.x.x.x.x.x.", bass:"x.......x.....x.", keys:"x.......x......."},
   // each game's own theme: original tunes, one per game. mel is 4 bars of 16th steps ("." is a rest)
   merge:{name:"Merge Jar theme", theme:1, bpm:112, pad:1, chords:[[60,64,67],[53,57,60],[57,60,64],[55,59,62]],
@@ -4089,7 +4089,7 @@ function finish(g, score, meta){
   $("#ovBest").textContent = g.id === "flip" ? `${meta.moves} taps · par ${meta.par} · ${Math.floor(meta.secs/60)}:${String(meta.secs%60).padStart(2,"0")}` : g.id === "strata" ? `${meta.layers} layer${meta.layers === 1 ? "" : "s"} · best ` + fmt(Math.max(prevBest, score)) : g.id === "roadmap" ? "Sprints " + meta.log.join(" · ") + " · best " + fmt(Math.max(prevBest, score)) : g.id === "merge" && meta.top ? `Top orb ${meta.top} ×${meta.topN} · best ` + fmt(Math.max(prevBest, score)) : "Best " + fmt(Math.max(prevBest, score));
   if (g.id === "merge" && meta.top && counted){ const b = LS.get("otc-mtop", null); if (!b || meta.top > b.s || (meta.top === b.s && meta.topN > b.n)){ LS.set("otc-mtop", {s:meta.top, n:meta.topN}); if (b) $("#ovBest").textContent += " · new top orb!"; } }
   $("#ovIn").hidden = true;
-  if (g.id === "flip" && counted){ const st = Streak.get(); refreshPicks(); if (st.cur > 1) $("#ovBest").textContent += ` · ${st.cur}-day streak` + (st.cur === st.best && st.cur > 2 ? ", your best!" : ""); }
+  if (g.id === "flip" && counted){ const st = Streak.get(); refreshPicks(); if (st.cur > 1) $("#ovBest").textContent += ` · ${st.cur} day streak` + (st.cur === st.best && st.cur > 2 ? ", your best!" : ""); }
   $("#ovSaved").textContent = !counted ? "Practice round: only your first solve each day counts." : Cloud.configured && score > 0 ? "Saved to your scores. Checking where you stand…" : "Saved to your scores.";
   $("#nick").value = LS.get("otc-nick", "");
   $("#nickErr").textContent = "";
@@ -4576,7 +4576,7 @@ document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click"
 const HELP = [
   ["Getting started", "What is Off the Clock?", "Six small games to play on a break: Merge Jar, Strata, Stackwise, Bloom, Roadmap and Daily Flip. Each takes a few minutes, and the leaderboard shows how you stack up today, this week and all time.", "about games what"],
   ["Getting started", "How do I play?", "Pick a game in the lobby and press <b>Start</b>. <b>How to play</b>, beside the game, has the rules, and <b>Watch the tutorial</b> shows them step by step. The first time you play a game, the tutorial opens by itself.", "start play rules how tutorial learn"],
-  ["Chess", "How do I play chess with a friend?", "Press <b>Chess</b> in the lobby, with the other games. Signed in, press <b>Make an invite link</b> and send it, or type your friend's tag (like QUICK-FOX-07) and press <b>Invite</b>. Your own tag is shown there too. You can also play someone next to you on one screen, or practise with the computer.", "chess friend invite tag link play online"],
+  ["Chess", "How do I play chess with a friend?", "Press <b>Chess</b> in the lobby, with the other games. Signed in, press <b>Make an invite link</b> and send it, or type your friend's tag (like QUICK FOX 07) and press <b>Invite</b>. Your own tag is shown there too. You can also play someone next to you on one screen, or practise with the computer.", "chess friend invite tag link play online"],
   ["Chess", "How do I learn to play chess?", "Press the <b>Chess</b> tile and start the lessons: 13 short ones on a real board, from how each piece moves to checkmate and castling. <b>Show me</b> helps when you're stuck. Then play the computer with <b>Learning mode</b> on: it shows which squares are risky, warns you before a move that loses a piece, says what the computer is threatening, and <b>Hint</b> suggests a move and why.", "chess learn lessons tutorial beginner teach kids how to play coach hint strategy learning mode"],
   ["Chess", "Can people send my child messages in chess?", "Only friendly preset ones, like <b>Good luck!</b> and <b>Nice move!</b>. Nothing typed is ever sent, there's no public lobby, and only someone who has your tag or your invite link can ask you to play. Untick <b>Friends can invite me with my tag</b> to turn tag invites off.", "chess kids child safety messages chat strangers parents"],
   ["Chess", "What if my friend doesn't answer?", "There's no clock, so a game waits as long as you like. Your games are listed when you open Chess, and you get a note when it's your move. You can resign or offer a draw any time.", "chess turn wait clock resign draw"],

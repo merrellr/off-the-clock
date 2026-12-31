@@ -21,6 +21,8 @@ jobs:
       - run: node tests/indexability.test.mjs
       # chess rules: standard move counts, endings, move names and the computer opponent
       - run: node tests/chess.test.mjs
+      # visible text has no hyphens, en dashes or em dashes (file:line for each one)
+      - run: node scripts/check_zero_dashes.mjs
       - name: Install Playwright, Chromium and axe-core
         run: |
           npm install --no-save --no-audit --no-fund playwright@1 axe-core@4.10.2

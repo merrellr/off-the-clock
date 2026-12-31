@@ -23,7 +23,7 @@ async function player(nick, email, hash = '#chess') {
   await p.route(/googleapis\.com\/css|fonts\.gstatic|posthog|google-analytics|googletagmanager/, r => r.abort());
   await p.goto(base + hash); await p.waitForFunction(() => window.otcCloud && window.otcCloud.ok, null, { timeout: 20000 });
   await p.evaluate(async (e) => { const c = window.otcCloud; await c.m.createUserWithEmailAndPassword(c.auth, e, 'fake-pass-123'); }, email);
-  await p.waitForSelector('.ch-tagid', { timeout: 30000 }); await p.waitForFunction(() => /^[A-Z]+-[A-Z]+-\d\d$/.test(document.querySelector('.ch-tagid')?.textContent || ''), null, { timeout: 30000 });
+  await p.waitForSelector('.ch-tagid', { timeout: 30000 }); await p.waitForFunction(() => /^[A-Z]+ [A-Z]+ \d\d$/.test(document.querySelector('.ch-tagid')?.textContent || ''), null, { timeout: 30000 });
   return p;
 }
 // run a Firestore call straight from the page, to see what the rules allow
@@ -81,7 +81,7 @@ await mum.uncheck('[data-kset=ktag]'); await mum.waitForTimeout(1200);
 const rook = await player('Rook', 'rook@example.test');
 await rook.fill('#chTagIn', kidTag); await rook.click('.ch-byTag button[type=submit]'); await rook.waitForTimeout(1500);
 check('the parent turns invites by tag off', /isn't taking invites/.test(await rook.textContent('#chTagMsg')), await rook.textContent('#chTagMsg'));
-check('rules: the kid cannot turn their tag back on themselves', 'permission-denied' === await tryFs(kid, (m, db, a) => m.updateDoc(m.doc(db, 'chessTags', a), { ok: true, t: m.serverTimestamp() }), kidTag));
+check('rules: the kid cannot turn their tag back on themselves', 'permission-denied' === await tryFs(kid, (m, db, a) => m.updateDoc(m.doc(db, 'chessTags', a.replace(/ /g, '-')), { ok: true, t: m.serverTimestamp() }), kidTag));
 await home(kid); await kid.waitForFunction(() => /Invites by tag: off/.test(document.querySelector('#chFam').textContent), null, { timeout: 30000 });
 check('the kid sees invites by tag are off', !(await kid.isChecked('#chTagOk')));
 await kid.click('[data-ch=open]');  await kid.waitForSelector('.ch-board');

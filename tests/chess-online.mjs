@@ -22,12 +22,12 @@ async function player(nick, email) {
   await p.route(/googleapis\.com\/css|fonts\.gstatic|posthog|google-analytics|googletagmanager/, r => r.abort());
   await p.goto(base + '#chess'); await p.waitForFunction(() => window.otcCloud && window.otcCloud.ok, null, { timeout: 20000 });
   await p.evaluate(async (e) => { const c = window.otcCloud; await c.m.createUserWithEmailAndPassword(c.auth, e, 'fake-pass-123'); }, email);
-  await p.waitForSelector('.ch-tagid', { timeout: 15000 }); await p.waitForFunction(() => /^[A-Z]+-[A-Z]+-\d\d$/.test(document.querySelector('.ch-tagid')?.textContent || ''), null, { timeout: 15000 });
+  await p.waitForSelector('.ch-tagid', { timeout: 15000 }); await p.waitForFunction(() => /^[A-Z]+ [A-Z]+ \d\d$/.test(document.querySelector('.ch-tagid')?.textContent || ''), null, { timeout: 15000 });
   return p;
 }
 const kid = await player('Knight', 'kid@example.test'), pal = await player('Pal', 'pal@example.test');
 const kidTag = await kid.textContent('.ch-tagid');
-check('each player gets an easy tag', /^[A-Z]+-[A-Z]+-\d\d$/.test(kidTag), kidTag);
+check('each player gets an easy tag, shown without dashes', /^[A-Z]+ [A-Z]+ \d\d$/.test(kidTag), kidTag);
 
 // Pal invites Knight by tag, playing white
 await pal.check('input[name=chCol][value=w]'); await pal.fill('#chTagIn', kidTag.toLowerCase()); await pal.click('.ch-byTag button[type=submit]');
