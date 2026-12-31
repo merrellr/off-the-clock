@@ -517,6 +517,7 @@ body.full .pa-nav{display:none}
 }
 @media (max-width:350px){.pa-tools .pa-search-btn{display:none}}
 /* Make it yours, Help: a sheet from the right */
+html:has(dialog.sheet[open]){overflow:hidden}   /* one scrollbar while Help or Your look is open: the sheet's */
 dialog.sheet{margin:0 0 0 auto;width:min(440px,100vw);height:100dvh;max-height:100dvh;border:0;border-left:1px solid var(--line);border-radius:0;background:var(--bg);box-shadow:-20px 0 50px rgba(0,0,0,.2)}
 dialog.sheet>.dlg{padding:22px 24px 32px;gap:0}
 .sheet h2{font:400 30px/1.1 var(--display);margin:0}
