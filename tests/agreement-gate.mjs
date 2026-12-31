@@ -33,8 +33,8 @@ for (const w of [390, 768, 820, 1280]) {
       over: de.scrollWidth > innerWidth + 1, locked: getComputedStyle(de).overflowY === 'hidden', bars, inner: body.scrollHeight > body.clientHeight ? 'scrolls' : 'fits',
       focus: document.activeElement && document.activeElement.dataset.agr, dash: /[\u2010-\u2015-]/.test(d.innerText) };
   });
-  check(`@${w} an older version is asked again, with the version and date`, r.title === 'We have updated our Agreement' && r.date === 'Version 4, effective December 31, 2026', JSON.stringify(r));
-  check(`@${w} it lists what changed and links to the Agreement and Subprocessors`, r.items === 5 && r.links.join() === 'https://www.productadvisory.co/agreement,https://www.productadvisory.co/subprocessors');
+  check(`@${w} an older version is asked again, with the version and date`, r.title === 'We have updated our Agreement' && r.date === 'Version 5, effective December 31, 2026', JSON.stringify(r));
+  check(`@${w} it lists what changed and links to the Agreement and Subprocessors`, r.items === 6 && r.links.join() === 'https://www.productadvisory.co/agreement,https://www.productadvisory.co/subprocessors');
   check(`@${w} it fits, with no sideways scroll, the page locked and one scrollbar at most`, r.fits && !r.over && r.locked && r.bars <= 1, JSON.stringify(r));
   check(`@${w} Accept and continue has the focus, and the text has no dashes`, r.focus === 'yes' && !r.dash);
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
@@ -47,7 +47,7 @@ for (const w of [390, 768, 820, 1280]) {
   } else {
     await p.click('[data-agr="yes"]'); await p.waitForFunction(() => !document.querySelector('#agreeDlg').open, null, { timeout: 10000 });
     const saved = await p.evaluate(async () => { const c = window.otcCloud, x = await c.m.getDoc(c.ref('progress', c.user.uid)); return x.data(); });
-    check(`@${w} Accept and continue saves the version and time, keeping the rest`, saved.acceptedAgreementVersion === 'Version 4' && !!Date.parse(saved.acceptedAgreementAt) && saved.courses && typeof saved.courses === 'object', JSON.stringify(saved));
+    check(`@${w} Accept and continue saves the version and time, keeping the rest`, saved.acceptedAgreementVersion === 'Version 5' && !!Date.parse(saved.acceptedAgreementAt) && saved.courses && typeof saved.courses === 'object', JSON.stringify(saved));
     const again = await p.evaluate(async () => { const c = window.otcCloud, x = await c.m.getDoc(c.ref('progress', c.user.uid)); return window.otcAgreement.needed(x.data(), { metadata: { creationTime: new Date(Date.now() - 864e5).toUTCString() } }, Date.now()); });
     check(`@${w} and is not asked again`, again === false);
   }
