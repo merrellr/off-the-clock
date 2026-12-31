@@ -46,11 +46,23 @@ site makes up (BRAVE-OWL-42), and invites a friend by their tag or by a link. Th
 friendly phrases, so nothing typed is ever sent; there is no public lobby, and a player can turn tag invites off.
 There is no clock: a game waits until the other player moves.
 
+**Parents.** A kid chooses **Get a code for my parent** (8 letters and numbers, good for 30 minutes) and a parent enters
+it on the parent page (`/#chess/parent`), signed in as themselves. Up to two parents can link. A parent sees who their
+child played and who won, and chooses: invites by tag on or off, whether new opponents need their OK first (on when
+they link; moves wait until they say yes), and whether preset messages show. The rules enforce all of it, and the kid
+can't change these or unlink.
+
+**Family and clubs.** Anyone signed in makes a group (family or club) and shares its join code or join link
+(`/#chess/join/CODE`). Members see the member list, challenge each other with one tap, and see games and wins this
+month. The maker can close joining, make a new code and remove members, who can't join again.
+
 - `chess-core.js`: the rules (legal moves, castling, en passant, promotion, check, checkmate, stalemate, the draws), move
   names and the computer opponent. Tested by `tests/chess.test.mjs` against standard move counts.
-- `chess.js`: the page. Online games live in Firestore under `chessTags` and `chessGames`; the Chess section of
-  PAAssessment's `firestore.rules` decides who can read and write them (only the two players; one move at a time, on
-  your turn; messages only from the fixed list). When either file changes, raise its `?v=` number where it is loaded
+- `chess.js`: the page. Online games live in Firestore under `chessTags` and `chessGames`, parents under `chessLinks`
+  and `chessKids`, groups under `chessGroups` and `chessJoin`, and each player's own list under `chessMine`; the Chess section of
+  PAAssessment's `firestore.rules` decides who can read and write them (only the two players, their parents and group members; one move at
+  a time, on your turn; messages only from the fixed list). `tests/chess-online.mjs` and `tests/chess-family.mjs` run
+  against the Firebase emulators with those rules. When either file changes, raise its `?v=` number where it is loaded
   (`index.html` loads `chess.js?v=…`, which loads `chess-core.js?v=…`), so phones fetch the new copy.
 
 ## Setup (once)

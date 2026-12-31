@@ -88,6 +88,18 @@ export function mount(ctx) {
 
 // open the chess page: "" for the start, or a game id from an invite link
 export async function show(sub) {
+  if (sub === "parent") {
+    if (G && G.off) G.off(); G = null; screen = "parent"; render();
+    if (await X.Cloud.init() && online()) { await ensureTag(); watch(); syncKids(); }
+    render(); return;
+  }
+  if (sub && sub.startsWith("join/")) {
+    const code = sub.slice(5); screen = "home"; G = null; render();
+    if (!(await X.Cloud.init())) return;
+    const go = async () => { await ensureTag(); watch(); render(); X.setHash("chess"); joinGroup(code); };
+    if (online()) go(); else X.signIn(go);
+    return;
+  }
   if (sub && sub !== "new") { await openOnline(sub); return; }
   if (G && G.mode !== "online" && screen === "board") { render(); return; }
   screen = "home"; G = null; render();
@@ -97,7 +109,7 @@ export async function show(sub) {
 // signed in: keep an eye on invites and your games, even while you play something else
 export async function watch() {
   if (!online() || mine.watching === me()) return;
-  stopWatch(); mine.watching = me();
+  stopWatch(); mine.watching = me(); watchFam();
   const m = X.Cloud.m, col = m.collection(X.Cloud.db, "chessGames"), uid = me(), parts = { w: [], b: [] };
   const merge = () => {
     const byId = new Map(); [...parts.w, ...parts.b].forEach((g) => byId.set(g.id, g));
@@ -121,7 +133,7 @@ export async function watch() {
 }
 // the player picked another game: stop following an online game (the list of games keeps watching)
 export function leave() { if (G && G.off) { G.off(); G = null; screen = "home"; } }
-export function stopWatch() { mine.offs.forEach((f) => f()); mine.offs = []; mine.watching = false; mine.ready = false; }
+export function stopWatch() { mine.offs.forEach((f) => f()); mine.offs = []; mine.watching = false; mine.ready = false; stopFam(); }
 
 const turnUid = (g) => (movesOf(g.mv).length % 2 ? g.b : g.w);
 const myColor = (g) => (g.w === me() ? "w" : "b");
@@ -151,6 +163,7 @@ async function ensureTag() {
 /* ---------------------------------------------------------------- the start page */
 function render() {
   if (screen === "board") return renderBoard();
+  if (screen === "parent") return renderParent();
   const signed = online(), t = mine.tag, local = LS.get("otc-chess-local", null);
   X.root.innerHTML = `
     <div class="card ch-home">
@@ -171,7 +184,7 @@ function render() {
             <p class="note">Send an invite link, or type your friend's tag. Your tag is how friends find you. Friends see your nickname, <b>${esc(cleanName())}</b>, so use a made up one rather than your real name.</p>
             <div class="ch-tag"><span class="note">Your tag</span> <b class="ch-tagid">${t ? esc(t.id) : "…"}</b>
               ${t ? `<button type="button" class="btn ch-sm" data-ch="copytag">Copy</button>` : ""}</div>
-            ${t ? `<label class="chk ch-ok"><input type="checkbox" id="chTagOk" ${t.ok ? "checked" : ""}> Friends can invite me with my tag</label>` : ""}
+            ${t ? `<label class="chk ch-ok"><input type="checkbox" id="chTagOk" ${t.ok ? "checked" : ""} aria-describedby="chTagLock"> Friends can invite me with my tag</label><p class="note" id="chTagLock" hidden>Your parent chooses this.</p>` : ""}
             <fieldset class="ch-colors"><legend>You play</legend>
               ${[["w", "White"], ["b", "Black"], ["r", "Either"]].map(([v, l], i) => `<label><input type="radio" name="chCol" value="${v}" ${i === 2 ? "checked" : ""}> ${l}</label>`).join("")}
             </fieldset>
@@ -198,19 +211,20 @@ function render() {
         </section>
       </div>
       <div id="chGames"></div>
+      <div id="chFam" class="ch-fam"></div>
     </div>`;
-  renderGames();
+  renderGames(); renderFam();
 }
 
 function renderGames() {
   const el = $("#chGames"); if (!el) return;
   if (!online() || !mine.list.length) { el.innerHTML = ""; return; }
-  const uid = me(), rows = mine.list.filter((g) => g.st !== "cancelled" && g.st !== "declined").slice(0, 20);
+  const uid = me(), rows = mine.list.filter((g) => g.st !== "cancelled" && g.st !== "declined" && !(g.st === "open" && g.by !== uid && saidNo(g))).slice(0, 20);
   const line = (g) => {
     const opp = oppName(g), n = movesOf(g.mv).length;
     if (g.st === "open" && g.by !== uid) return `<li><span><b>${esc(opp)}</b> invited you to play</span><span class="ch-row"><button type="button" class="btn primary ch-sm" data-ch="accept" data-id="${g.id}">Play</button><button type="button" class="btn ch-sm" data-ch="decline" data-id="${g.id}">Not now</button></span></li>`;
     if (g.st === "open") return `<li><span>Waiting for <b>${esc(g.tg || g.pv ? opp : "whoever opens your link")}</b></span><span class="ch-row">${!g.tg && !g.pv ? `<button type="button" class="btn ch-sm" data-ch="share" data-id="${g.id}">Share link</button>` : ""}<button type="button" class="btn ch-sm" data-ch="cancel" data-id="${g.id}">Cancel</button></span></li>`;
-    const turn = g.st === "play" ? (turnUid(g) === uid ? "<b>your move</b>" : "their move") : g.res === "d" ? "a draw" : g.res === myColor(g) ? "you won" : "they won";
+    const turn = g.st === "play" && needsOk(g) ? (saidNo(g) ? "your parent said no" : "waiting for your parent's OK") : g.st === "play" ? (turnUid(g) === uid ? "<b>your move</b>" : "their move") : g.res === "d" ? "a draw" : g.res === myColor(g) ? "you won" : "they won";
     return `<li><span>vs <b>${esc(opp)}</b> &middot; ${turn} &middot; ${n} move${n === 1 ? "" : "s"}</span><button type="button" class="btn ch-sm${g.st === "play" && turnUid(g) === uid ? " primary" : ""}" data-ch="open" data-id="${g.id}">${g.st === "play" ? "Open" : "Look back"}</button></li>`;
   };
   el.innerHTML = `<h2 class="ch-h">Your games</h2><ul class="ch-list">${rows.map(line).join("")}</ul>`;
@@ -424,7 +438,7 @@ function myTurn() {
   if (!G || !G.r || G.r.over) return false;
   if (G.mode === "local") return true;
   if (G.mode === "bot") return G.r.state.turn === G.me && !G.thinking;
-  return !!G.doc && G.doc.st === "play" && G.r.state.turn === G.me;
+  return !!G.doc && G.doc.st === "play" && G.r.state.turn === G.me && !needsOk(G.doc);
 }
 function over() {
   if (G.mode === "lesson") return null;
@@ -450,6 +464,7 @@ function statusText() {
     if (G.mode === "local") return colorWord(o.res === "w" ? "b" : "w") + " resigned. " + winner + " wins.";
     return o.res === G.me ? oppName(G.doc) + " resigned. You win!" : "You resigned. " + winner + " wins.";
   }
+  if (G.mode === "online" && G.doc && G.doc.st === "play" && needsOk(G.doc)) return saidNo(G.doc) ? "Your parent said no to games with " + oppName(G.doc) + ". You can resign to close this game." : "Waiting for your parent to say OK to playing " + oppName(G.doc) + ". The game starts once they do.";
   const who = G.mode === "local" ? colorWord(s.turn) + " to move" : s.turn === G.me ? "Your move" : G.mode === "bot" ? "The computer is thinking…" : oppName(G.doc) + "'s move";
   return who + (G.r.check ? ": check!" : ".");
 }
@@ -519,7 +534,7 @@ function renderBoard() {
         ${o ? (G.mode === "online" ? `<button type="button" class="btn primary ch-sm" data-ch="rematch">Rematch</button>` : `<button type="button" class="btn primary ch-sm" data-ch="again">Play again</button>`) : ""}
         ${live && G.doc && G.doc.st === "open" && G.doc.by === me() && !G.doc.tg && !G.doc.pv ? `<button type="button" class="btn primary ch-sm" data-ch="share" data-id="${G.id}">Share the invite link</button>` : ""}
       </div>
-      ${live && G.doc && (G.doc.st === "play" || G.doc.st === "done") ? `<div class="ch-say" role="group" aria-label="Send a message"><span class="note">Say</span>${SAYINGS.map((t, i) => `<button type="button" class="ch-chip" data-ch="say" data-k="${i}">${esc(t)}</button>`).join("")}</div>` : ""}
+      ${live && G.doc && (G.doc.st === "play" || G.doc.st === "done") && !msgsOff() ? `<div class="ch-say" role="group" aria-label="Send a message"><span class="note">Say</span>${SAYINGS.map((t, i) => `<button type="button" class="ch-chip" data-ch="say" data-k="${i}">${esc(t)}</button>`).join("")}</div>` : ""}
       <details class="ch-moves"${sans.length ? "" : " hidden"}><summary>Moves (${sans.length})</summary><ol>${pairs.join("")}</ol></details>
     </div>`;
 }
@@ -558,7 +573,7 @@ async function doMove(m) {
     const end = r.over ? { st: "done", res: r.winner || "d", why: r.over } : { st: "play", res: "", why: "" };
     G.moves = next; refresh(); render(); focusBoard();
     try { await mm.updateDoc(G.ref, { mv, dr: "", ...end, lt: mm.serverTimestamp() }); }
-    catch (e) { console.warn("Off the Clock: chess move", e.code || e.message); X.toast("That move didn't go through. Try again."); G.moves = movesOf(G.doc.mv); refresh(); render(); return; }
+    catch (e) { console.warn("Off the Clock: chess move", e.code || e.message); X.toast(e.code === "permission-denied" ? "That move didn't go through. If a parent approves new opponents for one of you, the game starts once they say OK." : "That move didn't go through. Try again."); G.moves = movesOf(G.doc.mv); refresh(); render(); return; }
   } else { G.moves = next; refresh(); render(); focusBoard(); }
   play(captured ? "pop" : "tock"); X.say(announce());
   if (G.mode === "bot" && !G.r.over) botTurn();
@@ -590,6 +605,345 @@ async function rematch() {
     st: "open", mv: {}, res: "", why: "", dr: "", mw: { k: -1, n: 0 }, mb: { k: -1, n: 0 }, t: m.serverTimestamp(), lt: m.serverTimestamp() };
   try { await m.setDoc(ref, g); X.toast("Rematch sent to " + oppN); follow(ref.id); }
   catch (e) { console.warn("Off the Clock: rematch", e.code || e.message); X.toast("Couldn't start a rematch. Try again."); }
+}
+
+/* ---------------------------------------------------------------- parents, and family and club groups */
+// Codes for parents and groups: 8 letters and digits with no look-alikes (no I, O, 0 or 1), so they are hard to guess.
+// What each side can do is set by the Chess section of firestore.rules: chessLinks, chessKids, chessMine, chessGroups, chessJoin.
+const ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const makeCode = () => { const a = new Uint32Array(8); crypto.getRandomValues(a); return [...a].map((n) => ABC[n % 32]).join(""); };
+const showCode = (c) => c.slice(0, 4) + " " + c.slice(4);
+const readCode = (t) => String(t || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const LINK_MIN = 30;
+const millis = (t) => (t && t.toMillis ? t.toMillis() : Date.now());
+let fam = { kid: null, mine: { k: {}, g: {} }, groups: new Map(), kids: new Map(), code: null, offs: [], gOffs: new Map(), kOffs: new Map() };
+
+function watchFam() {
+  const m = X.Cloud.m, uid = me();
+  fam.offs.push(m.onSnapshot(m.doc(X.Cloud.db, "chessKids", uid), (s) => {
+    const was = fam.kid; fam.kid = s.exists() ? s.data() : null;
+    if (fam.kid && fam.code) { m.deleteDoc(m.doc(X.Cloud.db, "chessLinks", fam.code.c)).catch(() => {}); fam.code = null; }
+    if (fam.kid && (!was || Object.keys(fam.kid.ps).length > Object.keys(was.ps).length) && mine.ready) X.toast("Linked to " + Object.values(fam.kid.ps).join(" and "));
+    redraw();
+  }, (e) => console.warn("Off the Clock: chess parent", e.code || e.message)));
+  // the tag's invite switch, live: a parent can change it from their own device
+  const offs = fam.offs;
+  (mine.tag ? Promise.resolve(mine.tag) : ensureTag()).then((t) => {
+    if (!t || fam.offs !== offs) return;   // signed out meanwhile
+    offs.push(m.onSnapshot(m.doc(X.Cloud.db, "chessTags", t.id), (s) => { if (s.exists() && mine.tag) { mine.tag.ok = s.data().ok; redraw(); } }, () => {}));
+  });
+  fam.offs.push(m.onSnapshot(m.doc(X.Cloud.db, "chessMine", uid), (s) => {
+    const d = s.exists() ? s.data() : {}; fam.mine = { k: d.k || {}, g: d.g || {} };
+    syncGroups(); if (screen === "parent") syncKids(); redraw();
+  }, (e) => console.warn("Off the Clock: chess mine", e.code || e.message)));
+}
+function stopFam() {
+  fam.offs.forEach((f) => f()); fam.gOffs.forEach((f) => f()); fam.kOffs.forEach((f) => f());
+  fam = { kid: null, mine: { k: {}, g: {} }, groups: new Map(), kids: new Map(), code: null, offs: [], gOffs: new Map(), kOffs: new Map() };
+}
+const redraw = () => { if (screen === "home") renderFam(); else if (screen === "parent") render(); else if (screen === "board" && G && G.mode === "online" && G.r) render(); };
+async function saveMine(change) {
+  const m = X.Cloud.m, next = { k: { ...fam.mine.k }, g: { ...fam.mine.g } }; change(next);
+  try { await m.setDoc(m.doc(X.Cloud.db, "chessMine", me()), { ...next, t: m.serverTimestamp() }); fam.mine = next; return true; }
+  catch (e) { console.warn("Off the Clock: chess mine", e.code || e.message); return false; }
+}
+
+// a kid's own view: is this game waiting on my parent?
+function needsOk(g) {
+  const k = fam.kid; if (!k || !g || !g.w || !g.b) return false;
+  const opp = g.w === me() ? g.b : g.w;
+  return !!k.bk[opp] || (k.ap && !k.ok[opp]);
+}
+const saidNo = (g) => { const k = fam.kid; if (!k || !g) return false; const opp = g.w === me() ? g.b : g.w; return !!k.bk[opp]; };
+const msgsOff = () => !!fam.kid && !fam.kid.ms;
+
+/* groups */
+function syncGroups() {
+  const m = X.Cloud.m, want = new Set(Object.keys(fam.mine.g));
+  for (const [gid, off] of fam.gOffs) if (!want.has(gid)) { off(); fam.gOffs.delete(gid); fam.groups.delete(gid); }
+  for (const gid of want) {
+    if (fam.gOffs.has(gid)) continue;
+    const offs = [];
+    offs.push(m.onSnapshot(m.doc(X.Cloud.db, "chessGroups", gid), (s) => {
+      if (!s.exists()) { dropGroup(gid, "That group was closed."); return; }
+      const cur = fam.groups.get(gid) || { games: [] }; fam.groups.set(gid, { ...cur, id: gid, ...s.data() }); redraw();
+    }, () => dropGroup(gid, "")));
+    offs.push(m.onSnapshot(m.query(m.collection(X.Cloud.db, "chessGames"), m.where("gp", "==", gid), m.limit(500)), (s) => {
+      const cur = fam.groups.get(gid); if (!cur) return;
+      cur.games = s.docs.map((d) => ({ id: d.id, ...d.data(), lt: millis(d.data().lt) })); redraw();
+    }, (e) => console.warn("Off the Clock: group games", e.code || e.message)));
+    fam.gOffs.set(gid, () => offs.forEach((f) => f()));
+  }
+}
+function dropGroup(gid, why) {
+  const off = fam.gOffs.get(gid); if (off) off(); fam.gOffs.delete(gid); fam.groups.delete(gid);
+  if (fam.mine.g[gid]) { X.toast(why || "You're no longer in " + fam.mine.g[gid] + "."); saveMine((n) => { delete n.g[gid]; }); }
+  redraw();
+}
+// this month's table: games and wins among members, from finished games inside the group
+function table(grp) {
+  const start = new Date(); start.setDate(1); start.setHours(0, 0, 0, 0);
+  const rows = Object.entries(grp.m).map(([u, n]) => ({ u, n, games: 0, wins: 0 }));
+  const by = new Map(rows.map((r) => [r.u, r]));
+  for (const g of grp.games || []) {
+    if (g.st !== "done" || g.lt < start.getTime()) continue;
+    for (const c of ["w", "b"]) { const r = by.get(g[c]); if (!r) continue; r.games++; if (g.res === c) r.wins++; }
+  }
+  return rows.sort((a, b) => b.wins - a.wins || b.games - a.games || a.n.localeCompare(b.n));
+}
+async function makeGroup(name, kind) {
+  const m = X.Cloud.m, ref = m.doc(m.collection(X.Cloud.db, "chessGroups")), jc = makeCode();
+  try {
+    await m.setDoc(ref, { n: name, k: kind, o: me(), m: { [me()]: cleanName() }, bn: {}, op: true, jc, t: m.serverTimestamp() });
+    await m.setDoc(m.doc(X.Cloud.db, "chessJoin", jc), { g: ref.id, n: name, k: kind, t: m.serverTimestamp() });
+    await saveMine((n) => { n.g[ref.id] = name; });
+    X.toast(name + " is ready. Share its join code."); play("pop"); return true;
+  } catch (e) { console.warn("Off the Clock: new group", e.code || e.message); X.toast("Couldn't make that group. Try again."); return false; }
+}
+async function joinGroup(text) {
+  const code = readCode(text), msg = (t) => { const e = $("#chJoinMsg"); if (e) e.textContent = t; else X.toast(t); };
+  if (code.length !== 8) return msg("A join code has 8 letters and numbers, like K7QM 3XPD.");
+  const m = X.Cloud.m; let j;
+  try { j = await (m.getDocFromServer || m.getDoc)(m.doc(X.Cloud.db, "chessJoin", code)); } catch (e) { return msg("Couldn't look that up. Check your connection and try again."); }
+  if (!j.exists()) return msg("No group has that code. Check it with whoever made the group.");
+  const { g, n, k } = j.data();
+  if (fam.mine.g[g] && fam.groups.has(g)) return msg("You're already in " + n + ".");
+  if (!window.confirm("Join " + n + " (" + (k === "family" ? "family" : "club") + ")? Members see your nickname, " + cleanName() + ", and can challenge you to a game.")) return;
+  try { await m.updateDoc(m.doc(X.Cloud.db, "chessGroups", g), { ["m." + me()]: cleanName() }); }
+  catch (e) { return msg("You can't join " + n + " right now. Ask whoever made it."); }
+  await saveMine((x) => { x.g[g] = n; }); const e = $("#chJoinIn"); if (e) e.value = "";
+  X.toast("You joined " + n); play("pop");
+}
+async function groupAct(a, gid, uid) {
+  const m = X.Cloud.m, grp = fam.groups.get(gid); if (!grp) return;
+  const ref = m.doc(X.Cloud.db, "chessGroups", gid);
+  try {
+    if (a === "gplay") return challenge(grp, uid);
+    if (a === "gcopy") {
+      const url = location.origin + location.pathname + "#chess/join/" + grp.jc, text = "Join " + grp.n + " on Off the Clock chess";
+      if (navigator.share) { try { await navigator.share({ title: "Chess", text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+      try { await navigator.clipboard.writeText(url); X.toast("Join link copied. Code: " + showCode(grp.jc)); } catch (e) { window.prompt("Copy this link:", url); }
+    } else if (a === "gopen") { await m.updateDoc(ref, { op: !grp.op }); X.toast(grp.op ? "Joining is closed. Members stay." : "Joining is open again."); }
+    else if (a === "gcode") {
+      const jc = makeCode();
+      await m.updateDoc(ref, { jc }); await m.setDoc(m.doc(X.Cloud.db, "chessJoin", jc), { g: gid, n: grp.n, k: grp.k, t: m.serverTimestamp() });
+      m.deleteDoc(m.doc(X.Cloud.db, "chessJoin", grp.jc)).catch(() => {}); X.toast("New code: " + showCode(jc) + ". The old one stops working.");
+    } else if (a === "gkick") {
+      if (!window.confirm("Remove " + grp.m[uid] + " from " + grp.n + "? They can't join again.")) return;
+      await m.updateDoc(ref, { ["m." + uid]: m.deleteField(), ["bn." + uid]: grp.m[uid] }); X.toast(grp.m[uid] + " was removed.");
+    } else if (a === "gleave") {
+      if (!window.confirm("Leave " + grp.n + "?")) return;
+      await m.updateDoc(ref, { ["m." + me()]: m.deleteField() }); await saveMine((n) => { delete n.g[gid]; }); X.toast("You left " + grp.n);
+    } else if (a === "gdel") {
+      if (!window.confirm("Delete " + grp.n + " for everyone? Games already played stay in each player's list.")) return;
+      await m.deleteDoc(m.doc(X.Cloud.db, "chessJoin", grp.jc)).catch(() => {}); await m.deleteDoc(ref); await saveMine((n) => { delete n.g[gid]; }); X.toast(grp.n + " was deleted.");
+    }
+  } catch (e) { console.warn("Off the Clock: group", e.code || e.message); X.toast("That didn't go through. Try again."); }
+}
+async function challenge(grp, opp) {
+  const m = X.Cloud.m, uid = me(), name = cleanName(), color = Math.random() < 0.5 ? "w" : "b", oppN = grp.m[opp];
+  const ref = m.doc(m.collection(X.Cloud.db, "chessGames"));
+  const g = { w: color === "w" ? uid : opp, wn: color === "w" ? name : oppN, b: color === "b" ? uid : opp, bn: color === "b" ? name : oppN, by: uid, tg: "", pv: "", gp: grp.id,
+    st: "open", mv: {}, res: "", why: "", dr: "", mw: { k: -1, n: 0 }, mb: { k: -1, n: 0 }, t: m.serverTimestamp(), lt: m.serverTimestamp() };
+  try { await m.setDoc(ref, g); X.toast("Challenge sent to " + oppN + ". You play " + (color === "w" ? "white" : "black") + "."); play("pop"); }
+  catch (e) { console.warn("Off the Clock: challenge", e.code || e.message); X.toast("Couldn't send that challenge. Try again."); }
+}
+
+/* a kid gets a code for their parent */
+async function makeLink() {
+  const m = X.Cloud.m;
+  for (let i = 0; i < 3; i++) {
+    const c = makeCode();
+    try { await m.setDoc(m.doc(X.Cloud.db, "chessLinks", c), { u: me(), n: cleanName(), tg: mine.tag ? mine.tag.id : "", t: m.serverTimestamp() }); fam.code = { c, until: Date.now() + LINK_MIN * 60000 }; renderFam(); return; }
+    catch (e) { /* that code was just taken: try another */ }
+  }
+  X.toast("Couldn't make a code. Try again in a moment.");
+}
+
+// live updates redraw these sections: keep what was being typed, the radio picks and the keyboard focus
+function keepUi(el, paint) {
+  if (!el) return paint();
+  const a = document.activeElement, inside = a && el.contains(a) && a !== el;
+  const key = !inside ? "" : a.id ? "#" + a.id : ["ch", "kset", "kid", "u", "g"].map((k) => (a.dataset[k] ? `[data-${k}="${a.dataset[k]}"]` : "")).join("");
+  const vals = [...el.querySelectorAll("input[id]:not([type=checkbox]):not([type=radio])")].map((i) => [i.id, i.value]);
+  const picks = [...el.querySelectorAll("input[type=radio]:checked")].map((i) => [i.name, i.value]);
+  paint();
+  vals.forEach(([id, v]) => { const i = el.querySelector("#" + id); if (i && v) i.value = v; });
+  picks.forEach(([n, v]) => { const i = el.querySelector(`input[name="${n}"][value="${v}"]`); if (i) i.checked = true; });
+  if (key) { let n = null; try { n = el.querySelector(key); } catch (e) {} if (n) n.focus({ preventScroll: true }); }
+}
+
+/* the parent page */
+function syncKids() {
+  const m = X.Cloud.m, want = new Set(Object.keys(fam.mine.k));
+  for (const [k, off] of fam.kOffs) if (!want.has(k)) { off(); fam.kOffs.delete(k); fam.kids.delete(k); }
+  for (const kid of want) {
+    if (fam.kOffs.has(kid)) continue;
+    const st = { kid, doc: null, w: [], b: [], tag: null }, offs = [];
+    fam.kids.set(kid, st);
+    offs.push(m.onSnapshot(m.doc(X.Cloud.db, "chessKids", kid), (s) => {
+      if (!s.exists() || !(me() in (s.data().ps || {}))) { st.doc = null; st.gone = true; render(); return; }
+      st.doc = s.data(); st.gone = false;
+      if (st.doc.tg && !st.tagOn) { st.tagOn = true; offs.push(m.onSnapshot(m.doc(X.Cloud.db, "chessTags", st.doc.tg), (t) => { st.tag = t.exists() ? t.data() : null; render(); }, () => {})); }
+      render();
+    }, () => { st.gone = true; render(); }));
+    for (const side of ["w", "b"]) offs.push(m.onSnapshot(m.query(m.collection(X.Cloud.db, "chessGames"), m.where(side, "==", kid), m.limit(200)), (s) => {
+      st[side] = s.docs.map((d) => ({ id: d.id, ...d.data(), lt: millis(d.data().lt) })); render();
+    }, (e) => console.warn("Off the Clock: kid games", e.code || e.message)));
+    fam.kOffs.set(kid, () => offs.forEach((f) => f()));
+  }
+}
+async function linkKid(text, callMe) {
+  const code = readCode(text), msg = (t) => { const e = $("#chLinkMsg"); if (e) e.textContent = t; };
+  const pn = String(callMe || "").replace(/[<>&"\x00-\x1f]/g, "").trim().slice(0, 12) || "Parent";
+  if (code.length !== 8) return msg("The code has 8 letters and numbers. Your child finds it under Parent or guardian on their chess page.");
+  const m = X.Cloud.m; let l;
+  try { l = await (m.getDocFromServer || m.getDoc)(m.doc(X.Cloud.db, "chessLinks", code)); } catch (e) { return msg("Couldn't look that up. Check your connection and try again."); }
+  if (!l.exists() || millis(l.data().t) < Date.now() - LINK_MIN * 60000) return msg("That code didn't work. Codes last " + LINK_MIN + " minutes, so ask your child for a new one.");
+  const d = l.data();
+  if (d.u === me()) return msg("That's a code from this account. Sign in with your own account to link.");
+  const ref = m.doc(X.Cloud.db, "chessKids", d.u);
+  try { await m.setDoc(ref, { ps: { [me()]: pn }, kn: d.n, tg: d.tg, ap: true, ms: true, ok: {}, bk: {}, c: code, t: m.serverTimestamp() }); }
+  catch (e) {
+    // already linked to another parent: join as the second one
+    try { await m.updateDoc(ref, { ["ps." + me()]: pn, c: code, t: m.serverTimestamp() }); }
+    catch (e2) { console.warn("Off the Clock: link", e2.code || e2.message); return msg("Couldn't link with that code. Ask your child for a new one."); }
+  }
+  await saveMine((n) => { n.k[d.u] = d.n; }); const e = $("#chLinkIn"); if (e) e.value = "";
+  X.toast("Linked to " + d.n + ". New opponents now need your OK."); play("pop"); syncKids(); render();
+}
+async function kidAct(a, kid, opp, val) {
+  const m = X.Cloud.m, st = fam.kids.get(kid); if (!st || !st.doc) return;
+  const ref = m.doc(X.Cloud.db, "chessKids", kid), d = st.doc, t = m.serverTimestamp();
+  try {
+    if (a === "kok") { const ok = { ...d.ok, [opp]: val }, bk = { ...d.bk }; delete bk[opp]; await m.updateDoc(ref, { ok, bk, t }); X.toast(st.doc.kn + " can play " + val); }
+    else if (a === "kno") { const bk = { ...d.bk, [opp]: val }, ok = { ...d.ok }; delete ok[opp]; await m.updateDoc(ref, { ok, bk, t }); X.toast("OK. " + st.doc.kn + " won't play " + val); }
+    else if (a === "kundo") { const ok = { ...d.ok }, bk = { ...d.bk }; delete ok[opp]; delete bk[opp]; await m.updateDoc(ref, { ok, bk, t }); }
+    else if (a === "kap") await m.updateDoc(ref, { ap: val, t });
+    else if (a === "kms") await m.updateDoc(ref, { ms: val, t });
+    else if (a === "ktag") {
+      const was = st.tag; st.tag = { ...st.tag, ok: val };   // shown at once; put back if it doesn't go through
+      try { await m.updateDoc(m.doc(X.Cloud.db, "chessTags", d.tg), { ok: val, t }); } catch (e) { st.tag = was; throw e; }
+      render();
+    }
+    else if (a === "kunlink") {
+      const others = Object.keys(d.ps).filter((u) => u !== me());
+      if (!window.confirm("Unlink " + d.kn + "? " + (others.length ? "Their other parent stays linked." : "Your controls end, and " + d.kn + " can change their own settings again."))) return;
+      if (others.length) await m.updateDoc(ref, { ps: Object.fromEntries(others.map((u) => [u, d.ps[u]])), t }); else await m.deleteDoc(ref);
+      await saveMine((n) => { delete n.k[kid]; }); X.toast(d.kn + " was unlinked.");
+    }
+  } catch (e) { console.warn("Off the Clock: parent", e.code || e.message); X.toast("That didn't go through. Try again."); render(); }
+}
+
+function renderParent() { keepUi(X.root, paintParent); }
+function paintParent() {
+  const kids = Object.keys(fam.mine.k);
+  const res = (g, kid) => { const c = g.w === kid ? "w" : "b";
+    if (g.st === "done") return g.res === "d" ? "a draw" : g.res === c ? "won" : "lost";
+    return { open: "invited", play: "playing", declined: "said not now", cancelled: "cancelled" }[g.st] || g.st; };
+  const day = (t) => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const card = (kid) => {
+    const st = fam.kids.get(kid);
+    if (!st || (!st.doc && !st.gone)) return `<section class="ch-mode ch-kid"><h2>${esc(fam.mine.k[kid])}</h2><p class="note">Loading…</p></section>`;
+    if (st.gone) return `<section class="ch-mode ch-kid"><h2>${esc(fam.mine.k[kid])}</h2><p class="note">You're no longer linked to this account.</p><button type="button" class="btn ch-sm" data-ch="kforget" data-kid="${kid}">Remove from this page</button></section>`;
+    const d = st.doc, games = [...new Map([...st.w, ...st.b].map((g) => [g.id, g])).values()].sort((a, b) => b.lt - a.lt);
+    const oppOf = (g) => (g.w === kid ? [g.b, g.bn] : [g.w, g.wn]);
+    const waiting = new Map(); if (d.ap) for (const g of games) { const [u, n] = oppOf(g); if (u && (g.st === "open" || g.st === "play") && !d.ok[u] && !d.bk[u]) waiting.set(u, n); }
+    const chip = (u, n, undo) => `<li><span>${esc(n)}</span><button type="button" class="btn ch-sm" data-ch="kundo" data-kid="${kid}" data-u="${u}" aria-label="${undo} ${esc(n)}">${undo}</button></li>`;
+    const others = Object.entries(d.ps).filter(([u]) => u !== me()).map(([, n]) => n);
+    return `<section class="ch-mode ch-kid" aria-labelledby="chKid-${kid}">
+      <h2 id="chKid-${kid}">${esc(d.kn)}</h2>
+      <p class="note">Linked. ${esc(d.kn)} sees you as <b>${esc(d.ps[me()])}</b>${others.length ? ", and also " + esc(others.join(", ")) : ""}.</p>
+      <fieldset class="ch-set"><legend>Settings</legend>
+        ${d.tg ? `<label class="chk"><input type="checkbox" data-kset="ktag" data-kid="${kid}" ${st.tag && st.tag.ok ? "checked" : ""} ${st.tag ? "" : "disabled"}> Friends can invite ${esc(d.kn)} by tag (${esc(d.tg)})</label>` : ""}
+        <label class="chk"><input type="checkbox" data-kset="kap" data-kid="${kid}" ${d.ap ? "checked" : ""}> New opponents need my OK before a game starts</label>
+        <label class="chk"><input type="checkbox" data-kset="kms" data-kid="${kid}" ${d.ms ? "checked" : ""}> Preset messages in games (like "Good luck!")</label>
+      </fieldset>
+      ${waiting.size ? `<h3 class="ch-h3">Waiting for your OK</h3><ul class="ch-list">${[...waiting].map(([u, n]) => `<li><span><b>${esc(n)}</b> wants to play</span><span class="ch-row"><button type="button" class="btn primary ch-sm" data-ch="kok" data-kid="${kid}" data-u="${u}" data-n="${esc(n)}">OK</button><button type="button" class="btn ch-sm" data-ch="kno" data-kid="${kid}" data-u="${u}" data-n="${esc(n)}">Say no</button></span></li>`).join("")}</ul>` : ""}
+      ${Object.keys(d.ok).length ? `<h3 class="ch-h3">OK to play</h3><ul class="ch-chips">${Object.entries(d.ok).map(([u, n]) => chip(u, n, "Remove")).join("")}</ul>` : ""}
+      ${Object.keys(d.bk).length ? `<h3 class="ch-h3">You said no</h3><ul class="ch-chips">${Object.entries(d.bk).map(([u, n]) => chip(u, n, "Undo")).join("")}</ul>` : ""}
+      <h3 class="ch-h3">Recent games</h3>
+      ${games.length ? `<ul class="ch-list">${games.slice(0, 15).map((g) => `<li><span>vs <b>${esc(oppOf(g)[1] || "someone with a link")}</b> &middot; ${res(g, kid)} &middot; ${day(g.lt)}</span></li>`).join("")}</ul>` : `<p class="note">No games yet.</p>`}
+      <button type="button" class="btn ch-sm" data-ch="kunlink" data-kid="${kid}">Unlink ${esc(d.kn)}</button>
+    </section>`;
+  };
+  X.root.innerHTML = `
+    <div class="card ch-home ch-parent">
+      <div class="ch-top"><button type="button" class="backbtn" data-ch="home">&larr; Chess</button></div>
+      <h2 id="chTitle" class="ch-title">Parent page</h2>
+      <p class="note ch-lede">See who your child plays and who won, and choose who can play them. Chat in games is only a fixed list of friendly messages, never typing.</p>
+      ${online() ? `
+      <form class="ch-mode" data-ch-form="link" novalidate>
+        <h2>Link a child</h2>
+        <p class="note">On your child's device, open Chess and choose <b>Get a code for my parent</b>. Then enter the code here, signed in as yourself.</p>
+        <label class="fld" for="chLinkIn">Your child's code</label>
+        <input id="chLinkIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7QM 3XPD" maxlength="12" aria-describedby="chLinkMsg">
+        <label class="fld" for="chCallMe">What your child calls you</label>
+        <input id="chCallMe" autocomplete="off" maxlength="12" placeholder="Mum, Dad, Grandma…">
+        <button type="submit" class="btn primary">Link</button>
+        <p class="saved" id="chLinkMsg" role="status"></p>
+      </form>
+      <div class="ch-kids">${kids.map(card).join("")}</div>` : `
+      <p class="note">Sign in with your own account to link to your child's.</p><button type="button" class="btn primary" data-ch="signin">Sign in</button>`}
+    </div>`;
+}
+
+/* the Family and clubs and Parent or guardian sections on the chess page */
+function renderFam() { keepUi($("#chFam"), paintFam); }
+function paintFam() {
+  // a linked parent holds the tag switch
+  const sw = $("#chTagOk"), lock = $("#chTagLock");
+  if (sw) { sw.disabled = !!fam.kid; if (fam.kid && mine.tag) sw.checked = !!mine.tag.ok; } if (lock) lock.hidden = !fam.kid;
+  const el = $("#chFam"); if (!el) return;
+  if (!online()) { el.innerHTML = ""; return; }
+  const k = fam.kid, kids = Object.keys(fam.mine.k).length;
+  const grp = (g) => {
+    const mineG = g.o === me(), rows = table(g);
+    return `<div class="ch-grp" aria-labelledby="chG-${g.id}">
+      <h3 class="ch-h3" id="chG-${g.id}">${esc(g.n)} <span class="note">${g.k === "family" ? "Family" : "Club"} &middot; ${rows.length} member${rows.length === 1 ? "" : "s"}</span></h3>
+      <table class="ch-table"><caption class="sr">${esc(g.n)}: games and wins this month</caption>
+        <thead><tr><th scope="col">Player</th><th scope="col">Games</th><th scope="col">Wins</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+        <tbody>${rows.map((r, i) => `<tr><th scope="row">${i === 0 && r.wins ? '<span aria-hidden="true">🏆 </span>' : ""}${esc(r.n)}${r.u === me() ? " (you)" : ""}</th><td>${r.games}</td><td>${r.wins}</td><td class="ch-row">${r.u === me() ? "" : `<button type="button" class="btn ch-sm primary" data-ch="gplay" data-g="${g.id}" data-u="${r.u}" aria-label="Challenge ${esc(r.n)}">Play</button>${mineG ? `<button type="button" class="btn ch-sm" data-ch="gkick" data-g="${g.id}" data-u="${r.u}" aria-label="Remove ${esc(r.n)}">Remove</button>` : ""}`}</td></tr>`).join("")}</tbody></table>
+      <p class="note ch-month">Wins this month, from games played inside the group.</p>
+      ${mineG ? `<div class="ch-row"><span class="note">Join code</span> <b class="ch-tagid">${esc(showCode(g.jc))}</b>${g.op ? "" : ' <span class="note">(joining is closed)</span>'}</div>
+        <div class="ch-row"><button type="button" class="btn ch-sm" data-ch="gcopy" data-g="${g.id}">Share join link</button><button type="button" class="btn ch-sm" data-ch="gopen" data-g="${g.id}">${g.op ? "Close joining" : "Open joining"}</button><button type="button" class="btn ch-sm" data-ch="gcode" data-g="${g.id}">New code</button><button type="button" class="btn ch-sm" data-ch="gdel" data-g="${g.id}">Delete group</button></div>`
+        : `<button type="button" class="btn ch-sm" data-ch="gleave" data-g="${g.id}">Leave group</button>`}
+    </div>`;
+  };
+  const groups = [...fam.groups.values()].sort((a, b) => a.n.localeCompare(b.n));
+  el.innerHTML = `
+    <section class="ch-mode ch-wide" aria-labelledby="chGrpH">
+      <h2 id="chGrpH">Family and clubs</h2>
+      <p class="note">A group for your family or chess club. Members challenge each other with one tap and see who won the most games this month.</p>
+      ${groups.map(grp).join("")}
+      <div class="ch-grpforms">
+        <form data-ch-form="mkgrp" novalidate>
+          <label class="fld" for="chGrpName">Make a group</label>
+          <div class="ch-row"><input id="chGrpName" maxlength="24" autocomplete="off" placeholder="The Rivera family">
+          <span class="ch-colors" role="radiogroup" aria-label="Kind of group"><label><input type="radio" name="chGrpK" value="family" checked> Family</label><label><input type="radio" name="chGrpK" value="club"> Club</label></span>
+          <button type="submit" class="btn">Make it</button></div>
+        </form>
+        <form data-ch-form="join" novalidate>
+          <label class="fld" for="chJoinIn">Join with a code</label>
+          <div class="ch-row"><input id="chJoinIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7QM 3XPD" maxlength="12" aria-describedby="chJoinMsg"><button type="submit" class="btn">Join</button></div>
+          <p class="saved" id="chJoinMsg" role="status"></p>
+        </form>
+      </div>
+    </section>
+    <section class="ch-mode ch-wide" aria-labelledby="chParH">
+      <h2 id="chParH">Parent or guardian</h2>
+      ${k ? `<p class="note">Linked to <b>${esc(Object.values(k.ps).join(" and "))}</b>. They can see who you play and who won, and they choose:</p>
+        <ul class="ch-rules">
+          <li>Invites by tag: <b>${mine.tag && mine.tag.ok ? "on" : "off"}</b></li>
+          <li>New opponents: <b>${k.ap ? "need their OK before the game starts" : "no OK needed"}</b></li>
+          <li>Messages in games: <b>${k.ms ? "on" : "off"}</b></li>
+        </ul>`
+      : fam.code && fam.code.until > Date.now() ? `<p>Your code: <b class="ch-tagid">${esc(showCode(fam.code.c))}</b></p>
+        <p class="note">Your parent enters it on their own device, on the parent page. It works for ${LINK_MIN} minutes. Only give it to your parent or guardian.</p>`
+      : `<p class="note">A parent can link to your account to see your games and choose who can play you. Only give the code to your parent or guardian.</p>
+        <button type="button" class="btn" data-ch="mklink">Get a code for my parent</button>`}
+      <p class="note">${kids ? `You're linked to ${kids} child${kids === 1 ? "" : "ren"}. ` : "Are you the parent? "}<a href="#chess/parent" data-ch="parent">Open the parent page</a></p>
+    </section>`;
 }
 
 /* ---------------------------------------------------------------- events */
@@ -633,9 +987,14 @@ async function onClick(e) {
     const k = Number(b.dataset.k), side = G.me === "w" ? "mw" : "mb", cur = G.doc[side] || { k: -1, n: 0 };
     if (G.lastSay && Date.now() - G.lastSay < 1500) return;   // a gentle limit, so nobody gets flooded
     G.lastSay = Date.now();
-    if (await update({ [side]: { k, n: cur.n + 1 } })) X.toast("Sent: " + SAYINGS[k]);
+    if (await update({ [side]: { k, n: cur.n + 1 } }, "Messages are off in this game.")) X.toast("Sent: " + SAYINGS[k]);
   }
   else if (a === "rematch") rematch();
+  else if (a === "mklink") makeLink();
+  else if (/^g(play|copy|open|code|kick|leave|del)$/.test(a)) groupAct(a, b.dataset.g, b.dataset.u);
+  else if (a === "kok" || a === "kno" || a === "kundo") kidAct(a, b.dataset.kid, b.dataset.u, b.dataset.n || "");
+  else if (a === "kunlink") kidAct(a, b.dataset.kid);
+  else if (a === "kforget") saveMine((n) => { delete n.k[b.dataset.kid]; }).then(() => { syncKids(); render(); });
   else if (a === "again") startLocal(G.mode, G.level);
 }
 async function updateRef(id, d) {
@@ -646,6 +1005,7 @@ async function updateRef(id, d) {
 
 async function onChange(e) {
   if (e.target.id === "chCoach") { LS.set("otc-chess-coach", e.target.checked); return; }
+  if (e.target.dataset && e.target.dataset.kset) { kidAct(e.target.dataset.kset, e.target.dataset.kid, null, e.target.checked); return; }
   if (e.target.id !== "chTagOk" || !mine.tag) return;
   const m = X.Cloud.m, ok = e.target.checked;
   try { await m.updateDoc(m.doc(X.Cloud.db, "chessTags", mine.tag.id), { ok, t: m.serverTimestamp() }); mine.tag.ok = ok; X.toast(ok ? "Friends can invite you with your tag" : "Invites by tag are off. Links still work."); }
@@ -664,7 +1024,18 @@ function onKey(e) {
   X.root.querySelectorAll(".ch-sq").forEach((b) => { b.tabIndex = Number(b.dataset.sq) === to ? 0 : -1; });
   focusBoard();
 }
-document.addEventListener("submit", (e) => { if (X && e.target.matches && e.target.matches("[data-ch-form=tag]")) { e.preventDefault(); createOnline($("#chTagIn").value); } });
+document.addEventListener("submit", (e) => {
+  const f = X && e.target.matches && e.target.dataset.chForm; if (!f) return;
+  e.preventDefault();
+  if (f === "tag") createOnline($("#chTagIn").value);
+  else if (f === "join") joinGroup($("#chJoinIn").value);
+  else if (f === "link") linkKid($("#chLinkIn").value, $("#chCallMe").value);
+  else if (f === "mkgrp") {
+    const n = $("#chGrpName").value.replace(/[<>&"\x00-\x1f]/g, "").trim().slice(0, 24), k = (X.root.querySelector("input[name=chGrpK]:checked") || {}).value || "family";
+    if (!n) { X.toast("Give the group a name first."); $("#chGrpName").focus(); return; }
+    makeGroup(n, k).then((ok) => { if (ok) { const el = $("#chGrpName"); if (el) el.value = ""; } });
+  }
+});
 
 const CSS = `
 #chess .ch-title{font:600 30px var(--display, var(--body));margin:2px 0 4px}
@@ -698,8 +1069,30 @@ const CSS = `
 #chess .ch-colors{border:0;padding:0;margin:0;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 #chess .ch-colors legend{font-weight:600;margin-bottom:4px;float:left;margin-right:6px}
 #chess .ch-colors label{display:inline-flex;align-items:center;gap:6px;min-height:32px}
+#chess .ch-fam{display:grid;gap:12px;margin-top:14px}
+#chess .ch-grp{border-top:1px solid var(--line);padding-top:12px;width:100%;display:flex;flex-direction:column;gap:8px}
+#chess .ch-h3{font:600 16px var(--body);margin:6px 0 0}
+#chess .ch-h3 .note{font-weight:400;font-size:14px;margin-left:6px}
+#chess .ch-table{width:100%;border-collapse:collapse;font-size:15px}
+#chess .ch-table th,#chess .ch-table td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+#chess .ch-table thead th{font-size:13px;color:var(--muted);font-weight:600}
+#chess .ch-table td:nth-child(2),#chess .ch-table td:nth-child(3){font-variant-numeric:tabular-nums;width:3.5em}
+#chess .ch-table td.ch-row{justify-content:flex-end;gap:6px}
+#chess .ch-month{font-size:13px}
+#chess .ch-grpforms{display:grid;gap:12px;width:100%;border-top:1px solid var(--line);padding-top:12px}
+@media (min-width:700px){#chess .ch-grpforms{grid-template-columns:1fr 1fr}}
+#chess .ch-grpforms input[type=text],#chess .ch-grpforms input:not([type]){flex:1 1 160px;min-width:0}
+#chess .ch-rules{margin:0;padding-left:20px;display:grid;gap:4px}
+#chess .ch-set{border:0;padding:0;margin:0;display:grid;gap:6px}
+#chess .ch-set legend{font-weight:600;margin-bottom:4px}
+#chess .ch-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+#chess .ch-chips li{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 12px}
+#chess .ch-kids{display:grid;gap:12px;margin-top:12px}
+#chess .ch-parent form.ch-mode input{width:100%;max-width:320px}
 #chess .ch-colors input,#chess .ch-ok input{width:18px;height:18px;accent-color:var(--accent)}
 #chess .ch-byTag{width:100%}
+#chess .ch-fam input:not([type=radio]),#chess .ch-parent input:not([type=checkbox]){font:500 16px var(--body);padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+#chess #chJoinIn,#chess #chLinkIn{font-family:var(--mono, monospace);text-transform:uppercase;width:14ch}
 #chess .ch-byTag input{font:600 16px var(--mono, monospace);text-transform:uppercase;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;width:14ch;max-width:100%}
 #chess .ch-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 #chess .ch-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
