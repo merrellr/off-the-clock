@@ -518,6 +518,14 @@ body.full .pa-nav{display:none}
 @media (max-width:350px){.pa-tools .pa-search-btn{display:none}}
 /* Make it yours, Help: a sheet from the right */
 html:has(dialog.sheet[open]){overflow:hidden}   /* one scrollbar while Help or Your look is open: the sheet's */
+dialog.agr{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden}
+dialog.agr[open]{display:flex;flex-direction:column}dialog.agr::backdrop{background:rgba(8,12,20,.6)}
+html:has(dialog.agr[open]){overflow:hidden}
+.agr-head{padding:20px 22px 6px}.agr-head h2{margin:0 0 4px;font-size:1.2rem}.agr-date{margin:0;color:var(--muted);font-size:.85rem}
+.agr-body{padding:0 22px;overflow:auto;flex:1 1 auto;line-height:1.5}.agr-body p{margin:0 0 12px}.agr-list{margin:0 0 14px;padding-left:1.2em}.agr-list li{margin:0 0 6px}
+.agr-links{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}.agr-links a{color:var(--accent);font-weight:600}
+.agr-foot{padding:12px 22px 18px;border-top:1px solid var(--line)}.agr-row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.agr-err{margin:0 0 8px;color:#e5484d;min-height:0}
+.agr .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 dialog.sheet{margin:0 0 0 auto;width:min(440px,100vw);height:100dvh;max-height:100dvh;border:0;border-left:1px solid var(--line);border-radius:0;background:var(--bg);box-shadow:-20px 0 50px rgba(0,0,0,.2)}
 dialog.sheet>.dlg{padding:22px 24px 32px;gap:0}
 .sheet h2{font:400 30px/1.1 var(--display);margin:0}
@@ -937,7 +945,7 @@ html:not(.app) aside[data-at="learn"]>.panel:not([data-pane="learn"]),html:not(.
       </div>
     </aside>
   </main>
-  <footer data-pane="learn">Off the Clock &middot; finished games are saved automatically, and only your nickname appears on the boards. <button type="button" class="linkbtn" id="ideasFoot" style="font-size:inherit">Vote for the next game</button> · <button type="button" class="linkbtn" id="helpFoot" style="font-size:inherit">Help</button> · <button type="button" class="linkbtn" style="font-size:inherit" onclick="window.PAAnalytics&&PAAnalytics.settings()">Cookie settings</button><span class="legal"><a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a></span></footer>
+  <footer data-pane="learn">Off the Clock &middot; finished games are saved automatically, and only your nickname appears on the boards. <button type="button" class="linkbtn" id="ideasFoot" style="font-size:inherit">Vote for the next game</button> · <button type="button" class="linkbtn" id="helpFoot" style="font-size:inherit">Help</button> · <button type="button" class="linkbtn" style="font-size:inherit" onclick="window.PAAnalytics&&PAAnalytics.settings()">Cookie settings</button><span class="legal"><a href="https://www.productadvisory.co/agreement" target="_blank" rel="noopener">Agreement</a> · <a href="https://www.productadvisory.co/subprocessors" target="_blank" rel="noopener">Subprocessors</a></span></footer>
   <section class="morepane" id="morePane" data-pane="more" aria-labelledby="moreTitle">
     <h2 id="moreTitle">More</h2>
     <div class="mlist">
@@ -956,7 +964,7 @@ html:not(.app) aside[data-at="learn"]>.panel:not([data-pane="learn"]),html:not(.
       <a href="https://portfolio.productadvisory.co/contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4Z"/></svg><span><b>Send feedback</b><small>We read every note</small></span></a>
     </div>
     <p class="note mfoot">Off the Clock &middot; a side project by Robert Merrell &middot; Beta</p>
-    <p class="note mfoot legal"><a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a></p>
+    <p class="note mfoot legal"><a href="https://www.productadvisory.co/agreement" target="_blank" rel="noopener">Agreement</a> · <a href="https://www.productadvisory.co/subprocessors" target="_blank" rel="noopener">Subprocessors</a></p>
   </section>
 <section class="view" id="ideas" hidden aria-labelledby="idTitle" tabindex="-1">
   <button type="button" class="backbtn" id="idClose" data-back>&larr; Back to the games</button>
@@ -996,13 +1004,13 @@ html:not(.app) aside[data-at="learn"]>.panel:not([data-pane="learn"]),html:not(.
     <label class="fld" data-for="in up reset">Email <input id="siEmail" type="email" autocomplete="email" inputmode="email" maxlength="200"></label>
     <label class="fld" data-for="in up">Password <input id="siPw" type="password" autocomplete="current-password" maxlength="200"></label>
     <label class="fld" data-for="code">6 digit code <input id="siCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></label>
-    <label class="chk small" data-for="up"><input type="checkbox" id="siTerms"> <span>I agree to the <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+    <label class="chk small" data-for="up"><input type="checkbox" id="siTerms"> <span>I agree to the <a href="https://www.productadvisory.co/agreement" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/agreement#data" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
     <p class="err" id="siErr" role="alert"></p>
     <p class="ok" id="siMsg" role="status"></p>
     <div class="row"><button type="submit" class="btn primary" id="siSubmit">Sign in</button><button type="button" class="btn" id="siCancel">Not now</button></div>
     <p class="note links" data-for="in"><button type="button" class="linkbtn" data-go="reset">Forgot your password?</button></p>
     <p class="note links" data-for="reset"><span>Already have an account? <button type="button" class="linkbtn" data-go="in">Sign in</button></span></p>
-    <p class="note fine" data-for="in up">By continuing with Google you agree to the <a href="https://www.productadvisory.co/terms-of-use" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>. You can play without an account: your scores stay on this device.</p>
+    <p class="note fine" data-for="in up">By continuing with Google you agree to the <a href="https://www.productadvisory.co/agreement" target="_blank" rel="noopener">Terms of Use</a> and <a href="https://www.productadvisory.co/agreement#data" target="_blank" rel="noopener">Privacy Policy</a>. You can play without an account: your scores stay on this device.</p>
   </form>
 </section>
 </div>
@@ -1577,10 +1585,10 @@ const Cloud = {
       if (EMU){ m.connectAuthEmulator(this.auth, "http://127.0.0.1:9099", {disableWarnings:true}); m.connectFirestoreEmulator(this.db, "127.0.0.1", 8080); }
       this.user = await new Promise(res => { const off = m.onAuthStateChanged(this.auth, u => { off(); res(u); }); });
       this.ok = true;
-      m.onAuthStateChanged(this.auth, u => { const was = this.user && this.user.uid; this.user = u; try { if (u) PAAnalytics.identify(u.uid); else if (was) PAAnalytics.reset(); } catch(e){} Account.render(); Live.auth(); Chess.auth(); if (u && u.uid !== was) this.syncing = this.joined(); });
-      if (EMU) window.otcCloud = this;   // lets the emulator tests sign in without a pop-up
+      m.onAuthStateChanged(this.auth, u => { const was = this.user && this.user.uid; this.user = u; try { if (u) PAAnalytics.identify(u.uid); else if (was) PAAnalytics.reset(); } catch(e){} Account.render(); Live.auth(); Chess.auth(); if (u && u.uid !== was) this.syncing = this.joined(); if (u) Agreement.check(u); else Agreement.close(); });
+      if (EMU){ window.otcCloud = this; window.otcAgreement = Agreement; }   // lets the emulator tests sign in without a pop-up, and reach the Agreement gate
       Account.render(); Live.auth(); Chess.auth(); Live.poll();
-      if (this.user){ this.syncing = this.joined(); Rating.flush(); }
+      if (this.user){ this.syncing = this.joined(); Rating.flush(); Agreement.check(this.user); }
       return true;
     })().catch(e => { console.warn("Off the Clock: online scores are off.", e && (e.code || e.message)); this.ok = false; Account.render(); return false; });
   },
@@ -1698,6 +1706,67 @@ const AUTH_ERR = {
   "auth/missing-code":"Enter the 6 digit code from your authenticator app."
 };
 const QUIET = new Set(["auth/popup-closed-by-user", "auth/cancelled-popup-request", "auth/user-cancelled"]);
+/* The Product Advisory Agreement (one Terms of Use and Privacy Policy, www.productadvisory.co/agreement). Games uses
+   the same accounts and record as Product Advisory Learning and Guide: progress/{uid}.acceptedAgreementVersion. When
+   it is missing or older than AGREEMENT.version, a dialog covers the games until the person accepts (saving the
+   version and time) or signs out. When the Agreement gets a new version, copy version, date and changes from
+   productadvisory-site src/legal.py. Visible text uses no hyphens or dashes. */
+const AGREEMENT = {
+  version: "Version 4", date: "December 31, 2026",
+  changes: ["Our Terms of Use and Privacy Policy are now one Agreement that covers every Product Advisory website and app.",
+    "New sections on intellectual property, limits of liability, and refunds, billing and cancellation.",
+    "Enterprise customers can sign an Order Form with custom pricing and invoicing.",
+    "A public Subprocessors page lists the vendors that process data for us.",
+    "We ask you to accept each new version of the Agreement when you next sign in."],
+  url: "https://www.productadvisory.co/agreement", subprocessors: "https://www.productadvisory.co/subprocessors"
+};
+const Agreement = {
+  fields(){ const at = new Date().toISOString(); return {acceptedAgreementVersion:AGREEMENT.version, acceptedAgreementAt:at, agreedToTermsAt:at}; },
+  /** Asked when the saved version isn't this one. A brand new account is left alone while its sign up saves it. */
+  needed(data, user, now){
+    const made = Date.parse((user && user.metadata && user.metadata.creationTime) || "") || 0;
+    if (made && now - made < 10 * 60 * 1000) return false;
+    return !data || data.acceptedAgreementVersion !== AGREEMENT.version;
+  },
+  async check(u){
+    if (!Cloud.ok || !Cloud.m) return;
+    let data = null;
+    try { const x = await Cloud.m.getDoc(Cloud.ref("progress", u.uid)); data = x.exists() ? x.data() : null; } catch(e){ return; }   // offline: ask next time
+    if (!Cloud.user || Cloud.user.uid !== u.uid || !this.needed(data, u, Date.now())) return;
+    this.open(!!(data && (data.acceptedAgreementVersion || data.agreedToTermsAt)));
+  },
+  open(updated){
+    let d = $("#agreeDlg");
+    if (!d){
+      d = document.createElement("dialog"); d.id = "agreeDlg"; d.className = "agr"; d.setAttribute("aria-labelledby", "agrTitle"); d.setAttribute("aria-describedby", "agrLead");
+      d.innerHTML = '<div class="agr-head"><h2 id="agrTitle"></h2><p class="agr-date"></p></div><div class="agr-body"><p id="agrLead"></p><ul class="agr-list"></ul>' +
+        '<ul class="agr-links"><li><a href="' + AGREEMENT.url + '" target="_blank" rel="noopener">Read the full Agreement<span class="sr"> (opens in a new tab)</span></a></li>' +
+        '<li><a href="' + AGREEMENT.subprocessors + '" target="_blank" rel="noopener">See our Subprocessors<span class="sr"> (opens in a new tab)</span></a></li></ul>' +
+        '<p>Choose Accept and continue to keep playing with your account. Your scores and games stay just as they are. A parent or guardian should accept for a child.</p></div>' +
+        '<div class="agr-foot"><p class="agr-err" role="alert"></p><div class="agr-row"><button type="button" class="btn" data-agr="out">Sign out</button><button type="button" class="btn primary" data-agr="yes">Accept and continue</button></div></div>';
+      document.body.appendChild(d);
+      d.addEventListener("cancel", e => e.preventDefault());   // it can only be answered
+      d.addEventListener("click", async e => {
+        const b = e.target.closest("[data-agr]"); if (!b) return;
+        if (b.dataset.agr === "out"){ Cloud.signOut(); return; }   // signing out closes it (the auth listener); saying no to "Sign out?" keeps it
+        b.disabled = true; d.querySelector(".agr-err").textContent = "";
+        try {
+          await Cloud.m.setDoc(Cloud.ref("progress", Cloud.user.uid), this.fields(), {merge:true});
+          this.close();
+          try { PAAnalytics.capture("terms_accept", {version:AGREEMENT.version}); } catch(e2){}
+        } catch(e2){ b.disabled = false; d.querySelector(".agr-err").textContent = "That didn't save. Check your connection and try again."; }
+      });
+    }
+    d.querySelector("#agrTitle").textContent = updated ? "We have updated our Agreement" : "Please review our Agreement";
+    d.querySelector(".agr-date").textContent = AGREEMENT.version + ", effective " + AGREEMENT.date;
+    d.querySelector("#agrLead").textContent = updated ? "Here is what changed:" : "Our Terms of Use and Privacy Policy are one Agreement. In short:";
+    d.querySelector(".agr-list").innerHTML = AGREEMENT.changes.map(c => "<li>" + escH(c) + "</li>").join("");
+    if (!d.open) d.showModal();
+    d.querySelector('[data-agr="yes"]').focus();
+  },
+  close(){ const d = $("#agreeDlg"); if (d && d.open) d.close(); }
+};
+
 const SignIn = {
   mode:"in", mfa:null, back:null,
   open(then, mode){
@@ -1771,7 +1840,7 @@ const SignIn = {
         const cred = await m.createUserWithEmailAndPassword(a, email, pw);
         await m.updateProfile(cred.user, {displayName:name});
         m.sendEmailVerification(cred.user).catch(() => {});
-        await m.setDoc(Cloud.ref("progress", cred.user.uid), {courses:{}, agreedToTermsAt:new Date().toISOString()}, {merge:true});
+        await m.setDoc(Cloud.ref("progress", cred.user.uid), {courses:{}, ...Agreement.fields()}, {merge:true});
         this.busy(false); this.done(true);
       } catch(e){ this.busy(false); this.err(AUTH_ERR[e.code] || "Something went wrong creating your account. Please try again."); }
       return;
@@ -1785,7 +1854,7 @@ const SignIn = {
     try {
       const r = await this.twoStep(() => m.signInWithPopup(Cloud.auth, new m.GoogleAuthProvider()));
       const isNew = !!(m.getAdditionalUserInfo(r) || {}).isNewUser;
-      if (isNew) m.setDoc(Cloud.ref("progress", r.user.uid), {agreedToTermsAt:new Date().toISOString()}, {merge:true}).catch(() => {});
+      if (isNew) m.setDoc(Cloud.ref("progress", r.user.uid), Agreement.fields(), {merge:true}).catch(() => {});
       this.done(isNew);
     } catch(e){ if (!QUIET.has(e.code)) this.err(AUTH_ERR[e.code] || "Google sign in didn't work. Try again."); }
   }

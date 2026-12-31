@@ -20,7 +20,7 @@
   var POSTHOG_KEY = "phc_AaB4m6YugNZr7NzSWm5S5UshH2HiSudnPztfa5Tkia2k"; // public by design
   var POSTHOG_HOST = "https://us.i.posthog.com";
   var KEY = "pa_consent";
-  var PRIVACY_URL = "https://www.productadvisory.co/privacy-policy";
+  var PRIVACY_URL = "https://www.productadvisory.co/agreement#data";
   var KEEP = ["course", "lesson", "src", "who", "call", "tool", "game", "tour", "step"];
   var URL_PROPS = ["$current_url", "$referrer", "$initial_referrer", "$initial_current_url", "$session_entry_url", "$session_entry_referrer"];
   var opt = function (k) { return (me && me.getAttribute("data-" + k)) || ""; };
